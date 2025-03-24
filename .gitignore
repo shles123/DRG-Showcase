@@ -3,6 +3,7 @@ tom_murray_study.pdf
 myenv/
 .ipynb_checkpoints/
 /searxng
+.DS_Store
 
 
 # ==============================
