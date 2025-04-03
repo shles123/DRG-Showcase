@@ -4,6 +4,7 @@ myenv/
 .ipynb_checkpoints/
 /searxng
 .DS_Store
+/src/.DS_Store
 
 
 # ==============================
