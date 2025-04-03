@@ -1,47 +1,53 @@
 from langchain.schema import HumanMessage, SystemMessage
-from langchain.output_parsers import PydanticOutputParser
-from .types import (
-    State, 
-    ContextResponse, 
-    CritiqueContextResponse, 
-    PsychologicalMappingResponse, 
-    ResponseResponse, 
-    CtitiqueResponseResponse
-)
 from llms.llm import create_openai_llm
+from utils import extract_json_block
+from .types import State
+from agents.agents import (
+    context_executor
+)
+from parsers.parser import *
+
 
 llm = create_openai_llm()
 
-context_parser = PydanticOutputParser(pydantic_object=ContextResponse)
-critique_context_parser = PydanticOutputParser(pydantic_object=CritiqueContextResponse)
-psych_map_parser = PydanticOutputParser(pydantic_object=PsychologicalMappingResponse)
-response_parser = PydanticOutputParser(pydantic_object=ResponseResponse)
-critique_response_parser = PydanticOutputParser(pydantic_object=CtitiqueResponseResponse)
-
 def context_node(state: State):
-    format_instructions = context_parser.get_format_instructions()
+    agent_output = context_executor.invoke(state)
+    # print("\n\nINTERMEDIATE STEPS:")
+    # for step in agent_output["intermediate_steps"]:
+    #     print(step)
+    parsed = context_parser.parse(extract_json_block(agent_output['output']))
+    return {"context": parsed.model_dump()}
+
+# context_parser = PydanticOutputParser(pydantic_object=ContextResponse)
+# critique_context_parser = PydanticOutputParser(pydantic_object=CritiqueContextResponse)
+# psych_map_parser = PydanticOutputParser(pydantic_object=PsychologicalMappingResponse)
+# response_parser = PydanticOutputParser(pydantic_object=ResponseResponse)
+# critique_response_parser = PydanticOutputParser(pydantic_object=CtitiqueResponseResponse)
+
+# def context_node(state: State):
+#     format_instructions = context_parser.get_format_instructions()
     
-    system_prompt_template = """
-        You are an expert in analyzing and contextualizing social media posts. Your task is to examine the provided post, **Input Text**, 
-        extract key insights, and respond in a structured format. The desired description of each key and response format is given by the following:
-        Response Format: {format_instructions}
-    """
+#     system_prompt_template = """
+#         You are an expert in analyzing and contextualizing social media posts. Your task is to examine the provided post, **Input Text**, 
+#         extract key insights, and respond in a structured format. The desired description of each key and response format is given by the following:
+#         Response Format: {format_instructions}
+#     """
 
-    human_prompt_template = """
-        Input Text:{input_text}
-    """
+#     human_prompt_template = """
+#         Input Text:{input_text}
+#     """
 
-    system_prompt = system_prompt_template.format(
-        format_instructions=format_instructions 
-    )
+#     system_prompt = system_prompt_template.format(
+#         format_instructions=format_instructions 
+#     )
 
-    human_prompt = human_prompt_template.format(
-        input_text=state["input_text"] 
-    )
+#     human_prompt = human_prompt_template.format(
+#         input_text=state["input_text"] 
+#     )
     
-    chain = llm | context_parser
-    parsed_context = chain.invoke([SystemMessage(content=system_prompt), HumanMessage(content=human_prompt)])
-    return {"context": parsed_context.model_dump()}
+#     chain = llm | context_parser
+#     parsed_context = chain.invoke([SystemMessage(content=system_prompt), HumanMessage(content=human_prompt)])
+#     return {"context": parsed_context.model_dump()}
 
 def critique_context_node(state: State):
     format_instructions = critique_context_parser.get_format_instructions()
