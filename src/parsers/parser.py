@@ -1,15 +1,10 @@
 from langchain.output_parsers import PydanticOutputParser
-from graph.types import (
-    State, 
-    ContextResponse, 
-    CritiqueContextResponse, 
-    PsychologicalMappingResponse, 
-    ResponseResponse,
-    CtitiqueResponseResponse
+from .response_types import (
+    context_response,
+    crs_supervisor_response,
+    research_response
 )
 
-context_parser = PydanticOutputParser(pydantic_object=ContextResponse)
-critique_context_parser = PydanticOutputParser(pydantic_object=CritiqueContextResponse)
-psych_map_parser = PydanticOutputParser(pydantic_object=PsychologicalMappingResponse)
-response_parser = PydanticOutputParser(pydantic_object=ResponseResponse)
-critique_response_parser = PydanticOutputParser(pydantic_object=CtitiqueResponseResponse)
+crs_supervisor_parser = PydanticOutputParser(pydantic_object=crs_supervisor_response)
+context_parser = PydanticOutputParser(pydantic_object=context_response)
+research_parser = PydanticOutputParser(pydantic_object=research_response)
