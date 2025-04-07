@@ -1,34 +1,32 @@
-from langgraph.graph import StateGraph, END
-from .types import State
-from utils.routers import critique_context_router, critique_response_router
+from langgraph.graph import StateGraph, END, START
+from .types import Main_State, CRS_State
 from .nodes import (
     context_node,
-    # critique_context_node,
-    # psychological_mapping_node,
-    # response_node,
-    # critique_response_node
+    crs_supervisor_node,
+    research_node,
+    synthesize_node
 )
 
+def context_subgraph_builder():
+    context_subgraph = StateGraph(CRS_State)
+
+    context_subgraph.add_node("crs_supervisor_node", crs_supervisor_node)
+    context_subgraph.add_node("research_node", research_node)
+    context_subgraph.add_node("synthesize_node", synthesize_node)
+
+    context_subgraph.set_entry_point("crs_supervisor_node")
+
+    return context_subgraph.compile()
 
 def build_graph():
-    builder = StateGraph(State)
+    builder = StateGraph(Main_State)
+    context_subgraph = context_subgraph_builder()
 
     builder.add_node("context_node", context_node)
-    # builder.add_node("critique_context_node", critique_context_node)
-    # builder.add_node("psychological_mapping_node", psychological_mapping_node)
-    # builder.add_node("response_node", response_node)
-    # builder.add_node("critique_response_node", critique_response_node)
+    builder.add_node("context_subgraph", context_subgraph)
 
     builder.set_entry_point("context_node")
-    # builder.add_edge("context_node", END)
-    # builder.add_edge("context_node", "critique_context_node")
-    # builder.add_conditional_edges("critique_context_node", critique_context_router, 
-    #                             {"psychological_mapping_node": "psychological_mapping_node",
-    #                                 "context_node": "context_node" })
-    # builder.add_edge("psychological_mapping_node", "response_node")
-    # builder.add_edge("response_node", "critique_response_node")
-    # builder.add_conditional_edges("critique_response_node", critique_response_router,
-    #                                 {"response_node": "response_node",
-    #                                 "END": END })
+    builder.add_edge("context_node", "context_subgraph")
+    # builder.add_edge("context_subgraph", END)
 
     return builder.compile()

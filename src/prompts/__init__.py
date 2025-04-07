@@ -1,6 +1,9 @@
-from .template import get_prompt_template, get_prompt_template
+from .crs_supervisor import crs_supervisor_template
+from .research import research_template
+from .synthesize import synthesize_template
 
-__all__ = [
-    "get_partial_prompt",
-    "get_prompt_template",
-]
+TEMPLATES = {
+    "crs_supervisor": crs_supervisor_template,
+    "research": research_template,
+    "synthesize": synthesize_template,
+}
