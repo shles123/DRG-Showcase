@@ -81,11 +81,29 @@ def research_node(state: CRS_State) -> Command[Literal["crs_supervisor_node"]]:
         })
         logger.debug(f"Research agent response: {raw_response['output']}")
         parsed_response = research_response.model_validate(raw_response['output'])
-        print("Parsed research response:", parsed_response)
+        
+        existing_research = state.get("research", None)
+        if existing_research is None:
+            combined_research = parsed_response
+        else:
+            combined_research = {
+                "identified_topics": list( set(existing_research.get("identified_topics", [])) | set(parsed_response.identified_topics)),
+                "research_findings": {
+                    **existing_research.get("research_findings", {}),
+                    **parsed_response.research_findings
+                },
+                "sources": {
+                    **existing_research.get("sources", {}),
+                    **parsed_response.sources
+                }
+            }
+        
+        
+        print("Parsed research response:", combined_research)
         print("Research agent finished task")
         return Command(
             update={
-                "research": parsed_response
+                "research": combined_research
             },
             goto="crs_supervisor_node"
         )
