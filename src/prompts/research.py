@@ -14,6 +14,8 @@ research_template = {
             - Identify gaps or areas not yet covered
             - Determine if any key topics need further investigation
             - Refine or extend the current understanding
+            - Note: past research if available should be appended to the
+            current research, not replaced.
 
             Think through this step-by-step:
             1. What are the main claims being made?
@@ -21,9 +23,12 @@ research_template = {
             3. What specific facts need verification?
             ''',
             
-     "human":'''
+     "human":'''TOOLS
+            --------
             The following tools are available for the **assistant (LLM)** to use 
-            in order to gather relevant information:
+            in order to gather relevant information. The tavily tool takes as input 
+            a single string and returns a list of dictionaries with the keys. You can search 
+            any number of different quieires to gather information:
             Tools: {tools}
             Tool Names: {tool_names}
 
@@ -32,9 +37,6 @@ research_template = {
 
             # PAST RESEARCH:
             {past_research}
-
-            IMPORTANT: After completing your research, provide ONLY a final JSON 
-            response in this exact format:
 
             RESPONSE FORMAT INSTRUCTIONS:
             IMPORTANT: After completing your research, you must always return 

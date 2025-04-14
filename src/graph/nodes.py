@@ -1,39 +1,41 @@
 from langchain.schema import HumanMessage, SystemMessage
 from langgraph.types import Command
-from langchain.agents import AgentExecutor, create_react_agent, create_json_chat_agent
+from langchain.agents import AgentExecutor, create_json_chat_agent
 from typing import Literal
 from tools import tavily_tool
 from llms.llm import create_openai_llm
 from utils import extract_json_block
+from prompts.template import get_chatprompt_template
+from utils import in_memory_handler
+import logging
+from parsers import *
 from .types import (
     Main_State, 
     CRS_State, 
     PDMS_State, 
     RDS_State
 )
-import json
-import logging
-from prompts.template import get_prompt_template, get_chatprompt_template
-from parsers.parser import *
 
+# logging setup
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.DEBUG)
+logger.addHandler(in_memory_handler)
+
+# llm import
 llm = create_openai_llm()
 
-# context and its subgraph
+# Context and its Subgraph
 
 def context_node(state: Main_State) -> Main_State:
-    return {
-        **state,
-        "crs_state": {
-            "input_text": state["input_text"]
-        }
-    }
+    return state
 
 def crs_supervisor_node(state: CRS_State) -> Command[Literal["research_node", "synthesize_node", "__end__"]]:
     print("CRS supervisor agent starting task")
+    logger.info("CRS supervisor agent starting task")
     prompt = get_chatprompt_template("crs_supervisor")
     formatted_prompt = prompt.format_prompt(
         current_context=state.get("context", "No context done yet"),
+        critique=state.get("critique", "no critique done yet"),
         research=state.get("research", "No research done yet"),
         input_text=state["input_text"]
     )
@@ -44,19 +46,32 @@ def crs_supervisor_node(state: CRS_State) -> Command[Literal["research_node", "s
         parsed_response = crs_supervisor_response.model_validate(response_json)
         print("Parsed CRS supervisor response:", parsed_response)
         print("CRS supervisor agent finished task")
+        logger.info("CRS supervisor agent finished task")
         logger.debug(f"CRS supervisor response: {parsed_response}")
-        goto = "__end__" if parsed_response.next == "Done" else parsed_response.next
         
-        return Command(
-            update={
-                "next": parsed_response.next,
-                "status": parsed_response.status
-            },
-            goto=goto
-        )
+        if parsed_response.next == "Done":
+            # When done, update main state context with synthesized data
+            return Command(
+                update={
+                    "context": state.get("context", {}),
+                    "crs_state": {
+                        "research": state.get("research", {}),
+                        "context": state.get("context", {}),
+                        "critique": state.get("critique", {}),
+                    }
+                },
+                goto="__end__"
+            )
+        else:
+            return Command(
+                update={
+                    "next": parsed_response.next,
+                    "status": parsed_response.status
+                },
+                goto=parsed_response.next
+            )
     except Exception as e:
         print(f"Error parsing supervisor response: {e}")
-        print(f"Raw response: {raw_response.content}")
         raise
 
 def research_node(state: CRS_State) -> Command[Literal["crs_supervisor_node"]]:
@@ -79,123 +94,95 @@ def research_node(state: CRS_State) -> Command[Literal["crs_supervisor_node"]]:
             "tools": "tavily_tool",
             "tool_names": [tavily_tool.name]
         })
-        logger.debug(f"Research agent response: {raw_response['output']}")
         parsed_response = research_response.model_validate(raw_response['output'])
         
-        existing_research = state.get("research", None)
-        if existing_research is None:
-            combined_research = parsed_response
-        else:
-            combined_research = {
-                "identified_topics": list( set(existing_research.get("identified_topics", [])) | set(parsed_response.identified_topics)),
-                "research_findings": {
-                    **existing_research.get("research_findings", {}),
-                    **parsed_response.research_findings
-                },
-                "sources": {
-                    **existing_research.get("sources", {}),
-                    **parsed_response.sources
-                }
-            }
-        
-        
-        print("Parsed research response:", combined_research)
+        logger.debug(f"Research agent response: {parsed_response}")
+        print("Parsed research response:", parsed_response)
         print("Research agent finished task")
         return Command(
             update={
-                "research": combined_research
+                "research": parsed_response
             },
             goto="crs_supervisor_node"
         )
     except Exception as e:
         print(f"Error parsing research response: {e}")
-        print(f"Raw response: {parsed_response}")
         raise
 
-def synthesize_node(state: CRS_State):
-    prompt = get_prompt_template("synthesize")
-    formatted_prompt = prompt.format(
-        input_text=state["input_text"],
-        researcg=state.get("research", "No research done")
+def synthesize_node(state: CRS_State) -> Command[Literal["critique_node"]]:
+    print("Synthesize agent starting task")
+    prompt = get_chatprompt_template("synthesize")
+    synthesizer_agent = create_json_chat_agent(
+        llm,
+        tools=[],
+        prompt=prompt
     )
-    response = llm.invoke([SystemMessage(content=formatted_prompt)])
-    
-    return Command(
-        update={"context": response.content},
-        goto="crs_supervisor_node"
-    )
-
-def critique_node(state: CRS_State):
-    return None
-    
-
-
-# def context_node(state: Main_State):
-#     agent_output = context_executor.invoke(state)
-#     print("\n\nINTERMEDIATE STEPS:")
-#     for step in agent_output["intermediate_steps"]:
-#         print(step)
-#     parsed = context_parser.parse(extract_json_block(agent_output['output']))
-#     return {"context": parsed.model_dump()}
-
-# context_parser = PydanticOutputParser(pydantic_object=ContextResponse)
-# critique_context_parser = PydanticOutputParser(pydantic_object=CritiqueContextResponse)
-# psych_map_parser = PydanticOutputParser(pydantic_object=PsychologicalMappingResponse)
-# response_parser = PydanticOutputParser(pydantic_object=ResponseResponse)
-# critique_response_parser = PydanticOutputParser(pydantic_object=CtitiqueResponseResponse)
-
-# def context_node(state: State):
-#     format_instructions = context_parser.get_format_instructions()
-    
-#     system_prompt_template = """
-#         You are an expert in analyzing and contextualizing social media posts. Your task is to examine the provided post, **Input Text**, 
-#         extract key insights, and respond in a structured format. The desired description of each key and response format is given by the following:
-#         Response Format: {format_instructions}
-#     """
-
-#     human_prompt_template = """
-#         Input Text:{input_text}
-#     """
-
-#     system_prompt = system_prompt_template.format(
-#         format_instructions=format_instructions 
-#     )
-
-#     human_prompt = human_prompt_template.format(
-#         input_text=state["input_text"] 
-#     )
-    
-#     chain = llm | context_parser
-#     parsed_context = chain.invoke([SystemMessage(content=system_prompt), HumanMessage(content=human_prompt)])
-#     return {"context": parsed_context.model_dump()}
-
-def critique_context_node(state: Main_State):
-    format_instructions = critique_context_parser.get_format_instructions()
-
-    system_prompt_template = """
-        You are an expert in critically analyzing and evaluating contextual accuracy. Your task is to assess whether the provided 
-        **Context** accurately represents the **Input Text** while maintaining factual correctness, relevance, and completeness. 
-        The desired description of each key and response format is given by the following:
-        Response Format: {format_instructions}
-    """
-
-    human_prompt_template = """
-        Input Text: {input_text}
-        Context: {context}
-    """
-
-    system_prompt = system_prompt_template.format(
-        format_instructions=format_instructions  
+    synthesizer_exector = AgentExecutor(
+        agent=synthesizer_agent,
+        tools=[]
     )
 
-    human_prompt = human_prompt_template.format(
-        input_text=state["input_text"],
-        context=state["context"]
-    )
+    try:
+        raw_response = synthesizer_exector.invoke({
+            "input_text": state["input_text"],
+            "past_research": state.get("research", "No previous research"),
+            "tools": "",
+            "tool_names": []
+        })
+        parsed_response = synthesize_response.model_validate(raw_response['output'])
+        logger.debug(f"Synthesizer agent response: {parsed_response}")
+        print(f"Synthesizer agent response: {parsed_response}")
+        print("Synthesize agent finished task")
 
-    chain = llm | critique_context_parser
-    parsed_critique = chain.invoke([SystemMessage(content=system_prompt), HumanMessage(content=human_prompt)])
-    return {"critique_context": parsed_critique.model_dump()}
+        return Command(
+            update={    
+                "context": parsed_response
+            },
+            goto="critique_node"
+        )
+    
+    except Exception as e:
+        print(f"Error parsing research response: {e}")
+        raise
+
+def critique_node(state: CRS_State) -> Command[Literal["crs_supervisor_node"]]:
+    print("critique agent starting task")
+    prompt = get_chatprompt_template("critique")
+    critique_agent = create_json_chat_agent(
+        llm,
+        tools=[],
+        prompt=prompt
+    )
+    critique_exector = AgentExecutor(
+        agent=critique_agent,
+        tools=[]
+    )
+    try:
+        raw_response = critique_exector.invoke({
+            "current_context": state.get("context", "No previous context"),
+            "input_text": state["input_text"],
+            "tools": "",
+            "tool_names": []
+        })
+        parsed_response = critique_response.model_validate(raw_response['output'])
+        logger.debug(f"critique agent response: {parsed_response}")
+        print(f"Critique agent response: {parsed_response}")
+        print("Critique agent finished task")
+
+        return Command(
+            update={    
+                "critique": parsed_response
+            },
+            goto="crs_supervisor_node"
+        )
+    
+    except Exception as e:
+        print(f"Error parsing critique response: {e}")
+        raise
+
+
+
+### old code saved for future reference
 
 def psychological_mapping_node(state: Main_State):
     format_instructions = psych_map_parser.get_format_instructions()

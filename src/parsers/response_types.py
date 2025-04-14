@@ -11,7 +11,7 @@ class research_response(BaseModel):
     research_findings: dict[str, str] = Field(..., description="Dictionary mapping each topic to its factual summary")
     sources: dict[str, str] = Field(..., description="Dictionary mapping each to topic to url of primary sources used for research")
     
-class context_response(BaseModel):
+class synthesize_response(BaseModel):
     underlying_message: str = Field(..., description="The core idea or main takeaway that the text is trying to communicate")
     socio_political: str = Field(..., description="The political, and social factors that shape the situation being discussed")
     motivating_narratives: str = Field(..., description="The persuasive framing used to evoke emotions or drive action")
@@ -21,11 +21,11 @@ class context_response(BaseModel):
     current_events: str = Field(..., description="Related currented events the post refers too If at all")
     counterarguments: str = Field(..., description="Provide counterarguments to the main claims")
 
-# class CritiqueContextResponse(BaseModel):
-#     context_validity: str = Field(..., description="Determine whether the context is factually accurate and correctly represents the input text")
-#     context_relevance: str = Field(..., description="Evaluate if the generated context is actually relevant to the input text and provides meaningful analysis")
-#     missing_information: str = Field(..., description="Identifies any important details or new information that should be considered but are missing from the provided context")
-#     threshold: float = Field(..., description="based on context_validity, context_relevance and missing_information prove a float value in the range [0,1] representing how well the context meets these criteria")
+class critique_response(BaseModel):
+    context_validity: str = Field(..., description="Determine whether the context is factually accurate and correctly represents the input text")
+    context_relevance: str = Field(..., description="Evaluate if the generated context is actually relevant to the input text and provides meaningful analysis")
+    missing_information: str = Field(..., description="Identifies any important details or new information that should be considered but are missing from the provided context")
+    threshold: float = Field(..., description="based on context_validity, context_relevance and missing_information prove a float value in the range [0,1] representing how well the context meets these criteria")
 
 # class PsychologicalMappingResponse(BaseModel):
 #     cognitive_distortion: str = Field(..., description="Does the text engage in binary thinking or nuanced reasoning")

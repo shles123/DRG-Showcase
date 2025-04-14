@@ -5,27 +5,3 @@ myenv/
 /searxng
 .DS_Store
 /src/.DS_Store
-
-
-# ==============================
-# 📦 SearXNG-specific ignores
-# ==============================
-
-searxng/*.pyc
-searxng/*/*.pyc
-searxng/geckodriver.log
-searxng/.coverage
-searxng/coverage/
-searxng/.nvm/
-searxng/cache/
-searxng/build/
-searxng/dist/
-searxng/local/
-searxng/gh-pages/
-searxng/*.egg-info/
-searxng/package-lock.json
-searxng/node_modules/
-searxng/.idea/
-searxng/searx/version_frozen.py
-searxng/.python-version
-searxng/settings.yml

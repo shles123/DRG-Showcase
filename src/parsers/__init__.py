@@ -1,5 +1,5 @@
 from .parser import (
-    context_parser,
+    synthesize_parser,
     crs_supervisor_parser,
     research_parser,
 )
@@ -7,11 +7,13 @@ from .parser import (
 from .response_types import (
     crs_supervisor_response,
     research_response,
-    context_response,
+    synthesize_response,
+    critique_response
 )
 
 __all__ = [
     "crs_supervisor_response",
     "research_response",
-    "context_response",
+    "synthesize_response",
+    "critique_response",
 ]
