@@ -1,10 +1,11 @@
 from langchain.output_parsers import PydanticOutputParser
 from .response_types import (
-    context_response,
+    synthesize_response,
     crs_supervisor_response,
     research_response
 )
 
+# These parser are used for integrating directly with the LLM
 crs_supervisor_parser = PydanticOutputParser(pydantic_object=crs_supervisor_response)
-context_parser = PydanticOutputParser(pydantic_object=context_response)
+synthesize_parser = PydanticOutputParser(pydantic_object=synthesize_response)
 research_parser = PydanticOutputParser(pydantic_object=research_response)
