@@ -39,10 +39,8 @@ research_template = {
             {past_research}
 
             RESPONSE FORMAT INSTRUCTIONS:
-            IMPORTANT: After completing your research, you must always return 
-            valid JSON fenced by a markdown code block. 
-            Do not return any additional text.": 
             ---------------------------
+            Markdown code snippet formatted in the following schema:
             ```json
             {{
                 "action": "Final Answer",

@@ -10,4 +10,4 @@ def make_tool_executor(template_key: str, tools: list) -> AgentExecutor:
     """
     prompt = get_chatprompt_template(template_key)
     agent = create_json_chat_agent(llm=llm, tools=tools, prompt=prompt)
-    return AgentExecutor(agent=agent, tools=tools)
+    return AgentExecutor(agent=agent, tools=tools, handle_parsing_errors=True)

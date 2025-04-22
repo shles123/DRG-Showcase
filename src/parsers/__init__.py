@@ -12,7 +12,10 @@ from .response_types import (
     pdms_supervisor_response,
     stage_classifier_response,
     nudge_recommendation_response,
-    critique_psych_dev_response
+    critique_psych_dev_response,
+    rds_supervisor_response,
+    draft_generator_response,
+    critique_draft_response
 )
 
 __all__ = [
@@ -24,4 +27,7 @@ __all__ = [
     "stage_classifier_response",
     "nudge_recommendation_response",
     "critique_psych_dev_response",
+    "rds_supervisor_response",
+    "draft_generator_response",
+    "critique_draft_response"
 ]

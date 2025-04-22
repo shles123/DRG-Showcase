@@ -35,7 +35,7 @@ class critique_context_response(BaseModel):
 
 class pdms_supervisor_response(BaseModel):
     status: Literal['in_progress', 'classification_ready']
-    next: Literal['stage_classifier', 'Done']
+    next: Literal['stage_classifier_node', 'Done']
     justification: str = Field(..., description="Justification for the next step in the process")
 
 class stage_classifier_response(BaseModel):
@@ -67,18 +67,17 @@ class critique_psych_dev_response(BaseModel):
 ########################### RESPONSE PARSRER ###########################
 ########################################################################
 
-# class PsychologicalMappingResponse(BaseModel):
-#     cognitive_distortion: str = Field(..., description="Does the text engage in binary thinking or nuanced reasoning")
-#     emotional_tone: str = Field(..., description="Is the response emotionally reactive, balanced, or detached")
-#     perspective_taking: str = Field(..., description="Does the author consider multiple viewpoints, or is it a single-frame narrative")
-#     stages: str = Field(..., description="Based on the inputText, critque and psychological analysis classify where the individual falls within the STAGES model for psychological developement")
+class rds_supervisor_response(BaseModel):
+    status: Literal['in_progress', 'response_ready']
+    next: Literal['draft_generator_node', 'Done']
+    justification: str = Field(..., description="Justification for the next step in the process")
 
-# class ResponseResponse(BaseModel):
-#     response: str
+class draft_generator_response(BaseModel):
+    response: str
 
-# class CtitiqueResponseResponse(BaseModel):
-#     style_match: str = Field(..., description="Does the response match a human written social media comment")
-#     engagement: str = Field(..., description="How engaging is the response? varality potential")
-#     fact_checking: str = Field(..., description="Does the response include factual claims that can be verified by a reliable source")
-#     threshold: float = Field(..., description="Based on style_match, engagment and fact_checking, provide a float value in the range [0,1]  representing how well the response meets these criteria")
+class critique_draft_response(BaseModel):
+    style_match: str = Field(..., description="Does the response match a human written social media comment")
+    archetype_match: str = Field(..., description="Does the response match the recommended archetype response")
+    engagement: str = Field(..., description="How engaging is the response? varality potential")
+    threshold: float = Field(..., ge=0.0, le=1.0, description="Based on style_match, engagment and fact_checking, provide a float value in the range [0,1]  representing how well the response meets these criteria")
 
