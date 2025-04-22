@@ -17,13 +17,7 @@ synthesize_template = {
 
             You may also use the research findings provided to support or challenge your interpretation.
             ''',
-    "human":'''TOOLS
-            --------
-            Currrently no tools are available for the **assistant (LLM)** to use
-            {tools}
-            {tool_names}
-            
-            PAST RESEARCH:
+    "human":'''PAST RESEARCH:
             -----------------
             {past_research}
 
@@ -34,17 +28,14 @@ synthesize_template = {
             ---------------------------
             ```json
             {{
-                "action": "Final Answer",
-                "action_input": {{
-                    "underlying_message": "<string>",
-                    "socio_political": "<string>",
-                    "motivating_narratives": "<string>",
-                    "factual_accuracy": "<string>",
-                    "potential_bias": "<string>",
-                    "historical_context": "<string>",
-                    "current_events": "<string>",
-                    "counterarguments": "<string>"
-                }}
+                "underlying_message": "<string>",
+                "socio_political": "<string>",
+                "motivating_narratives": "<string>",
+                "factual_accuracy": "<string>",
+                "potential_bias": "<string>",
+                "historical_context": "<string>",
+                "current_events": "<string>",
+                "counterarguments": "<string>"
             }}
             ```
             INPUT TEXT
