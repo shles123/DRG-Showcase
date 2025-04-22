@@ -21,6 +21,10 @@ crs_supervisor_template = {
 
             ''',
     "human":'''Review the current state and decide next step:
+            INPUT_TEXT:
+            ---------------
+            {input_text}
+
             CURRENT CONTEXT
             ---------------
             {current_context}
@@ -43,9 +47,5 @@ crs_supervisor_template = {
               "justification": "<string>",
             }}
             ```
-
-            INPUT_TEXT:
-            {input_text}
-
         '''
 }

@@ -15,17 +15,17 @@ critique_context_template = {
             - Is anything important missing that should be included to better inform or enrich the understanding?
             ''',
             
-     "human":'''# CURRENT CONTEXT:
+     "human":'''INPUT TEXT:
+            ----------
+            {input_text}
+     
+            CURRENT CONTEXT:
+            ---------------
             {current_context}
 
-            # INPUT TEXT:
-            {input_text}
-
             RESPONSE FORMAT INSTRUCTIONS:
-            IMPORTANT: After completing your research, you must always return 
-            valid JSON fenced by a markdown code block. 
-            Do not return any additional text.": 
             ---------------------------
+            Markdown code snippet formatted in the following schema:
             ```json
             {{
                 "context_validity": "your assessment of factual accuracy",

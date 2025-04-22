@@ -16,8 +16,9 @@ class PDMSState(BaseModel):
     critique_psych: Optional["critique_psych_dev_response"] = None
 
 class RDSState(BaseModel):
-    draft_generation: Optional[str] = None
-    draft_critique: Optional[dict] = None
+    rds_supervisor: Optional["rds_supervisor_response"] = None
+    draft_generation: Optional["draft_generator_response"] = None
+    draft_critique: Optional["critique_draft_response"] = None
 
 class MainState(BaseModel):
     input_text: str

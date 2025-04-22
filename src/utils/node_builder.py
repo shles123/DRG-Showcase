@@ -28,6 +28,7 @@ def build_prompt_node(
     """
     A node factory for LLM‐only JSON calls (no tools).
     """
+    #for graph visualization i need to add -> Command[Literal["research_node", "synthesize_node", "__end__"]]:
     def node(state: MainState) -> Command:
         logger.info(f"{template_key} started task")
         print(f"{template_key} started task")
@@ -45,6 +46,7 @@ def build_prompt_node(
 
         # 4) log the response
         logger.info(f"{template_key} finished task")
+        logger.debug(f"{template_key} response: {parsed}")
         print(f"{template_key} finished task")
         
         # 5) Update and goto
@@ -86,6 +88,7 @@ def build_agent_node(
         
         # 4) log the response
         logger.info(f"{template_key} agent finished task")
+        logger.debug(f"{template_key} response: {parsed}")
         print(f"{template_key} agent finished task")
         
         # 5) update + goto
