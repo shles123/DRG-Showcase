@@ -9,11 +9,16 @@ class crs_supervisor_response(BaseModel):
     next: Literal['research_node', 'synthesize_node', 'Done']
     justification: str = Field(..., description="Justification for the next step in the process")
 
+class research_query(BaseModel):
+    query: str = Field(..., description="The search query to be used for fact-checking")
+    reason: str = Field(..., description="The context in which the query is being made")
+
+
 class research_response(BaseModel):
     identified_topics: list[str] = Field(..., description="List of key topics that require further research")
     research_findings: dict[str, str] = Field(..., description="Dictionary mapping each topic to its factual summary")
     sources: dict[str, str] = Field(..., description="Dictionary mapping each to topic to url of primary sources used for research")
-    
+
 class synthesize_response(BaseModel):
     underlying_message: str = Field(..., description="The core idea or main takeaway that the text is trying to communicate")
     socio_political: str = Field(..., description="The political, and social factors that shape the situation being discussed")
@@ -45,16 +50,17 @@ class stage_classifier_response(BaseModel):
 class nudge_recommendation_response(BaseModel):
     nudge_archetype: List[
         Literal[
-            "Shared Experience", 
-            "Reframe Question", 
+            "Shared Experience",
+            "Reframe Question",
             "Empathic Reflection", 
             "Alternative Perspective", 
             "Concrete Action", 
             "Gentle Inquiry", 
-            "Perspective Invitation", 
+            "Perspective Invitation",
             "Concrete Solution"
         ]
     ] = Field(..., description="One or more nudge archetypes best suited for the individual's psychological developement stage")
+    #change to reason instead of justification
     justification: str = Field(..., description="Justification for chosen nudge's and its relevance to the individual's stage")
 
 class critique_psych_dev_response(BaseModel):
