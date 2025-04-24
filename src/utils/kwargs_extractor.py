@@ -88,7 +88,7 @@ def extract_critique_draft_kwargs(state):
     }
 
 
-EXTRACTOR_BY_TEMPLATE = {
+KWARGS_BY_TEMPLATE = {
     "crs_supervisor": extract_crs_supervisor_kwargs,
     "research":       extract_research_kwargs,
     "synthesize":     extract_synthesize_kwargs,

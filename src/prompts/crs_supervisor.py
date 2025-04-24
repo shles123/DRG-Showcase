@@ -36,16 +36,5 @@ crs_supervisor_template = {
             RESEARCH
             ---------------
             {research}
-
-            RESPONSE FORMAT INSTRUCTIONS
-            ----------------------------
-            Markdown code snippet formatted in the following schema:
-            ```json
-            {{
-              "status": "in_progress"|"context_ready",
-              "next": "research_node"|"synthesize_node"|"Done",
-              "justification": "<string>",
-            }}
-            ```
         '''
 }

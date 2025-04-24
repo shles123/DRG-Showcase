@@ -21,21 +21,6 @@ synthesize_template = {
             -----------------
             {past_research}
 
-            RESPONSE FORMAT INSTRUCTIONS: 
-            ---------------------------
-            Markdown code snippet formatted in the following schema:
-            ```json
-            {{
-                "underlying_message": "<string>",
-                "socio_political": "<string>",
-                "motivating_narratives": "<string>",
-                "factual_accuracy": "<string>",
-                "potential_bias": "<string>",
-                "historical_context": "<string>",
-                "current_events": "<string>",
-                "counterarguments": "<string>"
-            }}
-            ```
             INPUT TEXT
             ----------
             This is the input text you will be working with:

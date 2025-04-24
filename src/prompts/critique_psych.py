@@ -22,18 +22,5 @@ critique_psych_template = {
         NUDGE RECOMMENDATION:
         ------------------------
         {nudge_recommendation}
-
-        RESPONSE FORMAT INSTRUCTIONS
-        ----------------------------
-        Markdown code snippet formatted in the following schema:
-        ```json
-        {{
-            "mapping_accuracy":        "<string: how accurate the stage mapping is>",
-            "classification_confidence": <float 0.0–1.0>,
-            "nudge_relevance":         "<string: degree to which the nudge fits the stage>",
-            "nudge_actionability":     "<string: how concrete and easy to enact the nudge is>",
-            "nudge_confidence":        <float 0.0–1.0>
-            "overall_confidence":        <float 0.0–1.0> (Use classification_confidence and nudge_confidence to calculate this)
-        }}```
     '''
 }

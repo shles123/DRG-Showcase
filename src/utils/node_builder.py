@@ -7,7 +7,8 @@ from prompts.template import get_chatprompt_template
 from llms.llm import create_openai_llm
 from graph.types import MainState
 from utils import in_memory_handler
-from .kwargs_extractor import EXTRACTOR_BY_TEMPLATE
+from .kwargs_extractor import KWARGS_BY_TEMPLATE
+from parsers import PARSER_BY_TEMPLATE
 import logging
 
 # logging setup
@@ -17,7 +18,6 @@ logger.addHandler(in_memory_handler)
 
 # llm import
 llm = create_openai_llm()
-
 
 def build_prompt_node(
     template_key: str,
@@ -34,21 +34,20 @@ def build_prompt_node(
         print(f"{template_key} started task")
 
         prompt = get_chatprompt_template(template_key)
-        extractor = EXTRACTOR_BY_TEMPLATE[template_key]
+        extractor = KWARGS_BY_TEMPLATE[template_key]
         kwargs   = extractor(state)
         formatted_prompt = prompt.format_prompt(**kwargs)
-
-        raw_response = llm.invoke(formatted_prompt.to_messages())
-        data = extract_json_block(raw_response.content)
-        parsed = parser_model.model_validate(data)
+        
+        llm_with_parser = llm.with_structured_output(parser_model)
+        raw_response = llm_with_parser.invoke(formatted_prompt.to_messages())
 
         logger.info(f"{template_key} finished task")
-        logger.debug(f"{template_key} response: {parsed}")
+        logger.debug(f"{template_key} response: {raw_response}")
         print(f"{template_key} finished task")
         
         return Command(
-            update=update_fn(parsed, state),
-            goto=next_fn(parsed)
+            update=update_fn(raw_response, state),
+            goto=next_fn(raw_response)
         )
     return node
 
@@ -67,14 +66,13 @@ def build_agent_node(
         logger.info(f"{template_key} agent starting task")
         print(f"{template_key} agent starting task")
     
-        extractor = EXTRACTOR_BY_TEMPLATE[template_key]
+        extractor = KWARGS_BY_TEMPLATE[template_key]
         kwargs   = extractor(state)
         executor = make_tool_executor(template_key, tools)
 
-        raw      = executor.invoke(kwargs)
-        data     = raw["output"]
-        parsed   = parser_model.model_validate(data)
-        
+        raw_response = executor.invoke(kwargs)
+        parsed = parser_model.model_validate(raw_response["output"])
+
         logger.info(f"{template_key} agent finished task")
         logger.debug(f"{template_key} response: {parsed}")
         print(f"{template_key} agent finished task")

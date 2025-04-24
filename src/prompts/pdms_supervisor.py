@@ -34,15 +34,6 @@ pdms_supervisor_template = {
             CRITIQUE
             --------
             {critique_psych}
-
-            RESPONSE FORMAT INSTRUCTIONS
-            ----------------------------
-            Markdown code snippet formatted in the following schema:
-            ```json
-            {{
-                "status": "in_progress"|"classification_ready",
-                "next": "stage_classifier_node"|"Done",
-                "justification": "<string>"
-            }}```
     '''
 }
+

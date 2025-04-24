@@ -6,12 +6,9 @@ from .types import MainState
 ############### Context and its Subgraph #################
 ##########################################################
 
-def context_node(state: MainState) -> MainState:
-    return state
-
 crs_supervisor_node = build_prompt_node(
     template_key="crs_supervisor",
-    parser_model=crs_supervisor_response,
+    parser_model=CrsSupervisorResponse,
     update_fn=lambda parsed, state: (
         {
           "context": state.crs.context,
@@ -25,7 +22,7 @@ crs_supervisor_node = build_prompt_node(
 
 research_node = build_agent_node(
     template_key="research",
-    parser_model=research_response,
+    parser_model=ResearchResponse,
     tools=[tavily_tool],
     update_fn=lambda parsed, state: {
         "crs": state.crs.copy(update={ "research": parsed })
@@ -35,7 +32,7 @@ research_node = build_agent_node(
 
 synthesize_node = build_prompt_node(
     template_key="synthesize",
-    parser_model=synthesize_response,
+    parser_model=SynthesizeResponse,
     update_fn=lambda parsed, state: {
         "crs": state.crs.copy(update={"context": parsed})
     },
@@ -44,7 +41,7 @@ synthesize_node = build_prompt_node(
 
 critique_context_node = build_prompt_node(
     template_key="critique_context",
-    parser_model=critique_context_response,
+    parser_model=CritiqueContextResponse,
     update_fn=lambda parsed, state: {
         "crs": state.crs.copy(update={"critique_context": parsed})
     }, 
@@ -54,12 +51,9 @@ critique_context_node = build_prompt_node(
 ############### Psych Mapping and its Subgraph ################
 ###############################################################
 
-def psych_dev_node(state: MainState) -> MainState:
-    return state
-
 pdms_supervisor_node = build_prompt_node(
     template_key="pdms_supervisor",
-    parser_model=pdms_supervisor_response,
+    parser_model=PdmsSupervisorResponse,
     update_fn=lambda parsed, state: (
         {
           "psych_stage": state.pdms.stage_classifier,
@@ -73,7 +67,7 @@ pdms_supervisor_node = build_prompt_node(
 
 stage_classifier_node = build_prompt_node(
     template_key="stage_classifier",
-    parser_model=stage_classifier_response,
+    parser_model=StageClassifierResponse,
     update_fn=lambda parsed, state: {
         "pdms": state.pdms.copy(update={"stage_classifier": parsed})
     },
@@ -82,7 +76,7 @@ stage_classifier_node = build_prompt_node(
 
 nudge_recommendation_node = build_prompt_node(
     template_key="nudge_recommendation",
-    parser_model=nudge_recommendation_response,
+    parser_model=NudgeRecommendationResponse,
     update_fn=lambda parsed, state: {
         "pdms": state.pdms.copy(update={"nudge_recommendation": parsed})
     },
@@ -91,7 +85,7 @@ nudge_recommendation_node = build_prompt_node(
 
 critique_psych_node = build_prompt_node(
     template_key="critique_psych",
-    parser_model=critique_psych_dev_response,
+    parser_model=CritiquePsychDevResponse,
     update_fn=lambda parsed, state: {
         "pdms": state.pdms.copy(update={"critique_psych": parsed})
     },
@@ -101,12 +95,9 @@ critique_psych_node = build_prompt_node(
 ################## Response and its Subgraph ##################
 ###############################################################
 
-def response_node(state: MainState) -> MainState:
-    return state
-
 rds_supervisor_node = build_prompt_node(
     template_key="rds_supervisor",
-    parser_model=rds_supervisor_response,
+    parser_model=RdsSupervisorResponse,
     update_fn=lambda parsed, state: (
         {
           "response": state.rds.draft_generation,
@@ -120,7 +111,7 @@ rds_supervisor_node = build_prompt_node(
 
 draft_generator_node = build_prompt_node(
     template_key="draft_generator",
-    parser_model=draft_generator_response,
+    parser_model=DraftGeneratorResponse,
     update_fn=lambda parsed, state: {
         "rds": state.rds.copy(update={"draft_generation": parsed})
     },
@@ -129,7 +120,7 @@ draft_generator_node = build_prompt_node(
 
 critique_draft_node = build_prompt_node(
     template_key="critique_draft",
-    parser_model=critique_draft_response,
+    parser_model=CritiqueDraftResponse,
     update_fn=lambda parsed, state: {
         "rds": state.rds.copy(update={"draft_critique": parsed})
     },

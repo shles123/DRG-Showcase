@@ -25,15 +25,5 @@ rds_supervisor_template = {
             PREVIOUS DRAFT CRITIQUE
             ---------------
             {draft_critique}
-
-            RESPONSE FORMAT INSTRUCTIONS
-            ----------------------------
-            Markdown code snippet formatted in the following schema:
-            ```json
-            {{
-                "status": "in_progress"|"response_ready",
-                "next":   "draft_generator_node"|"Done",
-                "justification": "<string explaining why we need another draft or why we’re done>"
-            }}
             ''',
 }
