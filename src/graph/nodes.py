@@ -6,9 +6,6 @@ from .types import MainState
 ############### Context and its Subgraph #################
 ##########################################################
 
-def context_node(state: MainState) -> MainState:
-    return state
-
 crs_supervisor_node = build_prompt_node(
     template_key="crs_supervisor",
     parser_model=CrsSupervisorResponse,
@@ -54,9 +51,6 @@ critique_context_node = build_prompt_node(
 ############### Psych Mapping and its Subgraph ################
 ###############################################################
 
-def psych_dev_node(state: MainState) -> MainState:
-    return state
-
 pdms_supervisor_node = build_prompt_node(
     template_key="pdms_supervisor",
     parser_model=PdmsSupervisorResponse,
@@ -100,9 +94,6 @@ critique_psych_node = build_prompt_node(
 
 ################## Response and its Subgraph ##################
 ###############################################################
-
-def response_node(state: MainState) -> MainState:
-    return state
 
 rds_supervisor_node = build_prompt_node(
     template_key="rds_supervisor",
