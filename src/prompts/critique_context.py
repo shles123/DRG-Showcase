@@ -22,17 +22,5 @@ critique_context_template = {
             CURRENT CONTEXT:
             ---------------
             {current_context}
-
-            RESPONSE FORMAT INSTRUCTIONS:
-            ---------------------------
-            Markdown code snippet formatted in the following schema:
-            ```json
-            {{
-                "context_validity": "your assessment of factual accuracy",
-                "context_relevance": "your assessment of how relevant the context is",
-                "missing_information": "what, if anything, was overlooked or left out",
-                "threshold": 0.0-1.0  (quality score where 1.0 is perfect)
-            }}
-            ```
             '''
 }

@@ -25,18 +25,5 @@ nudge_recommendation_template = {
         STAGE:
         ---------
         {psych_stage}
-
-
-        RESPONSE FORMAT INSTRUCTIONS:
-        -----------------------------
-        Markdown code snippet formatted in the following schema:
-        ```json
-        {{
-          "nudge_archetype": [
-            "<one or more of: Shared Experience | Reframe Question | Empathic Reflection | Alternative Perspective | Concrete Action | Gentle Inquiry | Perspective Invitation | Concrete Solution>"
-          ],
-          "justification": "<brief explanation of why these archetypes fit the stage and context>"
-        }}
-        ```
     '''
 }

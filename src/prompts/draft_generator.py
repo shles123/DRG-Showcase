@@ -35,14 +35,5 @@ draft_generator_template = {
             PREVIOUS DRAFT CRITIQUE
             -----------------------
             {draft_critique}
-
-            RESPONSE FORMAT INSTRUCTIONS
-            ----------------------------
-            Markdown code snippet formatted in the following schema:
-            ```json
-            {{
-                "response": "<your drafted reply here>"
-            }}
-            ```
     '''
 }

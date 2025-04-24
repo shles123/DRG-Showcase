@@ -31,17 +31,5 @@ critique_draft_template = {
             PREVIOUS DRAFT CRITIQUE
             ---------------
             {draft_critique}
-
-            RESPONSE FORMAT INSTRUCTIONS
-            ----------------------------
-            Markdown code snippet formatted in the following schema:
-            ```json
-            {{
-                "style_match":       "<string – how human‑like is the style?>",
-                "archetype_match":   "<string – how well it follows the recommended archetype?>",
-                "engagement":        "<string – commentary on engagement/virality?>",
-                "threshold":         <float 0.0–1.0>
-            }}
-            ```
     ''',
 }

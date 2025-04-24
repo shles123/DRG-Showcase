@@ -65,10 +65,10 @@ class NudgeRecommendationResponse(BaseModel):
 
 class CritiquePsychDevResponse(BaseModel):
     mapping_accuracy: str = Field(..., description="How well the STAGES label matches the evidence in context")
-    classification_confidence: float = Field(..., ge=0.0, le=1.0, description="Model’s confidence (0–1) in the chosen stage")
+    classification_confidence: float = Field(..., description="Model’s confidence (0–1) in the chosen stage")
     nudge_relevance: str = Field(..., description="Degree to which the nudge addresses the identified stage")
     nudge_actionability: str = Field(..., description="Whether the nudge is concrete and easy to enact")
-    nudge_confidence: float = Field(..., ge=0.0, le=1.0, description="Model’s confidence (0–1) in the proposed nudge")
+    nudge_confidence: float = Field(..., description="Model’s confidence (0–1) in the proposed nudge")
 
 ########################### RESPONSE PARSRER ###########################
 ########################################################################
@@ -85,5 +85,5 @@ class CritiqueDraftResponse(BaseModel):
     style_match: str = Field(..., description="Does the response match a human written social media comment")
     archetype_match: str = Field(..., description="Does the response match the recommended archetype response")
     engagement: str = Field(..., description="How engaging is the response? varality potential")
-    threshold: float = Field(..., ge=0.0, le=1.0, description="Based on style_match, engagment and fact_checking, provide a float value in the range [0,1]  representing how well the response meets these criteria")
+    threshold: float = Field(..., description="Based on style_match, engagment and fact_checking, provide a float value in the range [0,1]  representing how well the response meets these criteria")
 
