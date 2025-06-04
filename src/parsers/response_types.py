@@ -43,8 +43,19 @@ class PdmsSupervisorResponse(BaseModel):
     next: Literal['stage_classifier_node', 'Done']
     justification: str = Field(..., description="Justification for the next step in the process")
 
+Stage = Literal[
+    '1.0 Sensing', '1.5 Meta‑sensing', 
+    '2.0 Thinking', '2.5 Meta‑thinking', 
+    '3.0 Cognition', '3.5 Metacognition', 
+    '4.0 Awareness of Metacognition', '4.5 Met‑Awareness + focus', 
+    '5.0 Construct Aware', '5.5 Transpersonal', 
+    '6.0 Universal', '6.5 Illumined'
+]
+
 class StageClassifierResponse(BaseModel):
-    stage: Literal['1.0 Sensing', '1.5 Meta‑sensing', '2.0 Thinking', '2.5 Meta‑thinking', '3.0 Cognition', '3.5 Metacognition', '4.0 Awareness of Metacognition', '4.5 Met‑Awareness + focus', '5.0 Construct Aware', '5.5 Transpersonal', '6.0 Universal', '6.5 Illumined']
+    stage: Stage = Field(..., description="The psychological development stage assigned to the text")
+    pull: List[Stage] = Field(default_factory=list, description="A list of stages with a maximum of 2 items")
+    emotional_tone: str = Field(..., description="The emotional tone of the text for example but not limited too -- (positive, angry, dysregulated, sad, happy, etc)")
     justification: str = Field(..., description="Justification for the assigned stage")
 
 class NudgeRecommendationResponse(BaseModel):

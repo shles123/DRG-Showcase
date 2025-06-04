@@ -14,6 +14,9 @@ synthesize_template = {
             - Historical context: Give a brief historical background related to the claims.
             - Current events: Related current events the post refers to, if at all.
             - Counterarguments: Provide counterarguments to the main claims.
+            - Cognitive distortions & logical fallacies: Identify any distortions (e.g. black-and-white thinking, catastrophizing, 
+              mind-reading) and fallacies (e.g. strawman, false equivalence, ad hominem) used to manipulate perception or reasoning.
+
 
             You may also use the research findings provided to support or challenge your interpretation.
             ''',

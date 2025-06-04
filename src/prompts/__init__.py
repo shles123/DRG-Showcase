@@ -24,3 +24,17 @@ TEMPLATES = {
     "critique_draft": critique_draft_template
 
 }
+
+__all__ = [
+    "critique_context",
+    "critique_psych",
+    "critique_draft",
+    "crs_supervisor",
+    "research",
+    "synthesize",
+    "pdms_supervisor",
+    "stage_classifier",
+    "nudge_recommendation",
+    "rds_supervisor",
+    "draft_generator",
+]

@@ -22,7 +22,7 @@ nudge_recommendation_template = {
         --------
         {context}
 
-        STAGE:
+        PSYCH ANALYSIS:
         ---------
         {psych_stage}
     '''
