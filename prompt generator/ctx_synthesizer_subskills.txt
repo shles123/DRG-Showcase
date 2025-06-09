@@ -1,0 +1,537 @@
+Sub-skills for CTX_SYNTHESIZER
+=============================
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when the emotional undertones of the conversation are critical to understanding the dynamics between the participants.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the conversation between the participants.
+          GOAL: Identify the emotional states expressed in the tweets and how they influence the interaction.
+          STEPS:
+          1. Read the input text carefully, focusing on the language used by both participants.
+          2. Identify the emotional tone of each tweet (e.g., accusatory, defensive, aggressive).
+          3. Analyze how these emotional tones affect the overall discourse and the potential for constructive dialogue.
+          4. Summarize the emotional dynamics at play, highlighting how they may escalate or de-escalate the conversation.
+
+Skill Name  : Rhetorical Strategy Breakdown
+When to Use : Use when it's important to dissect the rhetorical strategies employed by the participants to understand their persuasive techniques.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with breaking down the rhetorical strategies used in the conversation.
+          GOAL: Analyze the persuasive techniques and framing used by each participant to convey their messages.
+          STEPS:
+          1. Examine the language and structure of each tweet for rhetorical devices (e.g., insults, evidence presentation).
+          2. Identify the primary rhetorical strategies employed (e.g., appeals to emotion, authority, or logic).
+          3. Assess how these strategies serve to reinforce or undermine the participants' positions.
+          4. Provide a concise summary of the rhetorical landscape, noting the effectiveness and implications of the strategies used.
+
+Skill Name  : Cultural Contextualization
+When to Use : Use when the post references specific cultural symbols or practices that require deeper understanding to assess the socio-political implications.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with providing a cultural lens on the symbols or practices mentioned in the post.
+          GOAL: Analyze the cultural significance of the elements referenced in the tweet and how they relate to broader socio-political dynamics.
+          STEPS:
+          1. Identify the cultural symbols or practices mentioned in the post (e.g., Jewish payot).
+          2. Research the historical and contemporary significance of these symbols within the relevant community.
+          3. Assess how these symbols are perceived in the current socio-political climate, especially in relation to ongoing conflicts or societal attitudes.
+          4. Summarize how the cultural context informs the interpretation of the tweet and its potential impact on the targeted community.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when the post's language and tone are particularly provocative or emotionally charged, requiring a nuanced understanding of its emotional impact.
+Prompt Text :
+    ROLE: You are a context synthesizer agent focused on analyzing the emotional tone of the post.
+          GOAL: Examine the emotional language used in the tweet and its potential effects on the audience and the targeted group.
+          STEPS:
+          1. Identify key emotional words or phrases in the tweet that convey hostility or aggression.
+          2. Analyze how the tone may evoke specific emotional responses from the audience (e.g., anger, fear, solidarity).
+          3. Consider the implications of this emotional tone for the targeted group and the broader community.
+          4. Summarize the emotional landscape created by the tweet and its potential consequences for discourse around the topic.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when it's important to dissect the emotional undertones of the post and how they contribute to its persuasive impact.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the post.
+          GOAL: Identify and articulate the emotional undercurrents present in the tweet, explaining how they shape the overall message and its potential impact on the audience.
+          STEPS:
+          1. Read the tweet carefully, noting the language and phrasing used by the author.
+          2. Identify the primary emotions conveyed (e.g., anger, disgust, hostility) and any secondary emotions that may be present.
+          3. Analyze how these emotions serve the author's intent—do they provoke, shock, or rally support?
+          4. Contextualize the emotional tone within broader societal or cultural narratives that may amplify its effect.
+          5. Summarize your findings in a coherent narrative that captures the emotional landscape of the post.
+
+Skill Name  : Cultural Contextualization
+When to Use : Use when the post's content requires situating it within a broader cultural or historical framework to understand its implications.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with situating the post within relevant cultural or historical contexts.
+          GOAL: Provide a comprehensive overview of the cultural or historical factors that inform the tweet's content and tone, enhancing understanding of its implications.
+          STEPS:
+          1. Analyze the specific cultural references or symbols present in the tweet (e.g., Jewish identity markers).
+          2. Identify any historical events or trends that may relate to the sentiments expressed in the post (e.g., recent conflicts involving Israel).
+          3. Consider how these cultural and historical elements shape the author's perspective and the potential audience's reception.
+          4. Synthesize this information into a coherent narrative that highlights the interplay between the tweet and its broader cultural context.
+          5. Output a structured summary that encapsulates the cultural significance of the post.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when it's important to dissect the emotional undertones of the post and how they influence the narrative.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the post.
+          GOAL: Identify the emotional appeals present in the post and how they shape the overall message.
+          STEPS:
+          1. Read the original post and identify key emotional language or phrases that evoke strong feelings.
+          2. Categorize the emotions expressed (e.g., anger, fear, victimhood) and note their frequency and intensity.
+          3. Analyze how these emotions serve the author's narrative and influence the audience's perception.
+          4. Summarize the emotional tone and its implications for the post's persuasive effectiveness.
+
+Skill Name  : Logical Fallacy Identification
+When to Use : Use when the post contains arguments that may rely on flawed reasoning or manipulative rhetoric.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with identifying logical fallacies in the post.
+          GOAL: Examine the post for any logical inconsistencies or manipulative arguments that undermine its credibility.
+          STEPS:
+          1. Read the original post and highlight any claims that seem exaggerated or unfounded.
+          2. Identify specific logical fallacies present (e.g., straw man, ad hominem, false dichotomy).
+          3. Analyze how these fallacies affect the overall argument and the author's credibility.
+          4. Provide a concise summary of the identified fallacies and their implications for the post's persuasive power.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when it's important to dissect the emotional undertones of the post and how they influence the narrative.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the post.
+          GOAL: Identify the emotional appeals present in the post and how they shape the overall message.
+          STEPS:
+          1. Read the original post and note the language that conveys emotion (e.g., anger, sorrow, urgency).
+          2. Identify specific phrases or words that evoke strong feelings and their potential impact on the audience.
+          3. Analyze how the emotional tone aligns with or contradicts the factual claims made in the post.
+          4. Summarize the emotional landscape of the post and its implications for the audience's perception and response.
+
+Skill Name  : Logical Fallacy Identification
+When to Use : Use when the post contains arguments that may rely on flawed reasoning or manipulative rhetoric.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with identifying logical fallacies in the post.
+          GOAL: Analyze the arguments presented in the post for logical inconsistencies or manipulative tactics.
+          STEPS:
+          1. Carefully read the post and identify key claims made by the author.
+          2. Evaluate each claim for logical coherence and check for common fallacies (e.g., straw man, ad hominem, false dichotomy).
+          3. Note any rhetorical strategies that may distract from the main argument or mislead the audience.
+          4. Summarize the identified fallacies and their potential effects on the post's credibility and persuasive power.
+
+Skill Name  : Narrative Framing Analysis
+When to Use : Use when the post presents a strong narrative that may obscure alternative perspectives or realities.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the narrative framing of the post.
+          GOAL: Identify how the narrative is constructed, what it emphasizes, and what it downplays or ignores, particularly in relation to broader social and historical contexts.
+          STEPS:
+          1. Read the original post and the contextual analysis carefully.
+          2. Identify the main narrative or story being told and the emotional tone it conveys.
+          3. Analyze what aspects of the situation are highlighted (e.g., victimhood, heroism) and what is omitted (e.g., agency of other actors, historical complexities).
+          4. Consider how this framing aligns with or challenges existing social narratives and ideologies.
+          5. Summarize the implications of this narrative framing for understanding the post's persuasive power and potential biases.
+
+Skill Name  : Emotional Tone Assessment
+When to Use : Use when the post's emotional appeal is significant and may influence the audience's perception.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with assessing the emotional tone of the post.
+          GOAL: Identify the emotional appeals used in the post and how they may affect the audience's understanding and reaction.
+          STEPS:
+          1. Analyze the language and imagery used in the post to identify emotional triggers (e.g., fear, anger, nostalgia).
+          2. Consider the historical and cultural context of the emotions being invoked and their relevance to the audience.
+          3. Evaluate how the emotional tone aligns with the narrative being presented and what it seeks to achieve.
+          4. Summarize the emotional dynamics at play and their potential impact on the audience's beliefs and attitudes.
+
+Skill Name  : Narrative Framing Analysis
+When to Use : Use when the post employs emotionally charged language or imagery that shapes the narrative around a conflict or issue.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the narrative framing within the post.
+          GOAL: Identify how the language and imagery in the post construct a particular narrative and influence the audience's perception.
+          STEPS:
+          1. Examine the language used in the post for emotionally charged words or phrases that evoke strong reactions.
+          2. Analyze the imagery included in the post and how it complements or contradicts the text.
+          3. Identify the underlying narrative being constructed—what story is being told, and who are the heroes and villains?
+          4. Consider the historical and cultural context that may influence the narrative's reception and impact.
+          5. Summarize how the framing serves to mobilize support or justify actions within the broader conflict.
+
+Skill Name  : Conflict Dynamics Mapping
+When to Use : Use when the post references ongoing conflicts and you want to understand the dynamics and motivations at play.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with mapping the dynamics of the conflict referenced in the post.
+          GOAL: Provide a comprehensive overview of the conflict's background, key players, and motivations as presented in the post.
+          STEPS:
+          1. Identify the specific conflict referenced in the post and its historical background.
+          2. Analyze the roles of the key players mentioned (e.g., countries, groups) and their motivations.
+          3. Examine how the post positions these players in relation to one another—who is portrayed as the aggressor, and who as the victim?
+          4. Consider any recent events or statements that may have escalated tensions and how they are framed in the post.
+          5. Synthesize this information into a coherent overview that highlights the complexities and nuances of the conflict.
+
+Skill Name  : Cultural Contextualization
+When to Use : Use when the post reflects deep-seated cultural narratives that shape the speaker's worldview and emotional tone.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with uncovering the cultural narratives that inform the speaker's post.
+          GOAL: Identify and articulate the cultural, historical, and ideological contexts that shape the speaker's perspective and emotional tone.
+          STEPS:
+          1. Analyze the language and symbols used in the post to identify cultural references or narratives.
+          2. Contextualize these references within broader historical or ideological frameworks that may influence the speaker's beliefs.
+          3. Highlight how these cultural narratives contribute to the emotional tone and persuasive architecture of the post.
+          4. Synthesize this information into a coherent narrative that explains the cultural underpinnings of the speaker's viewpoint.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when the post conveys strong emotions that may influence the speaker's perspective and the audience's reception.
+Prompt Text :
+    ROLE: You are a context synthesizer agent focused on analyzing the emotional tone of the speaker's post.
+          GOAL: Identify the emotional undercurrents in the post and how they shape the speaker's message and its potential impact on the audience.
+          STEPS:
+          1. Examine the language and phrasing used in the post to identify emotional cues (e.g., anger, fear, hope).
+          2. Assess how these emotions relate to the speaker's worldview and the narratives they are promoting.
+          3. Consider the potential effects of this emotional tone on the audience's perception and response.
+          4. Summarize the emotional landscape of the post and its implications for understanding the speaker's intent and the audience's engagement.
+
+Skill Name  : Conflict Narrative Unpacking
+When to Use : Use when the post reflects a polarized view of a conflict and you want to explore the underlying narratives and emotional tones.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with unpacking the narratives and emotional tones present in the post.
+          GOAL: Analyze the post to reveal the conflicting narratives, emotional appeals, and social positioning of the speaker.
+          STEPS:
+          1. Identify the primary conflict or issue being discussed in the post.
+          2. Analyze the emotional tone of the post (e.g., anger, victimhood, defensiveness) and how it shapes the narrative.
+          3. Examine the framing of the conflict—who is portrayed as the victim and who as the oppressor?
+          4. Highlight any logical fallacies or manipulative rhetoric present in the post.
+          5. Synthesize these elements into a coherent narrative that captures the essence of the speaker's perspective.
+
+Skill Name  : Cultural Contextualization
+When to Use : Use when the post references specific cultural or historical events that shape the speaker's perspective.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with contextualizing the cultural and historical references in the post.
+          GOAL: Provide a deeper understanding of how cultural and historical contexts influence the speaker's viewpoint.
+          STEPS:
+          1. Identify any cultural or historical events referenced in the post.
+          2. Analyze how these events shape the speaker's perspective and emotional response.
+          3. Consider the broader societal implications of these references—what narratives do they reinforce or challenge?
+          4. Synthesize this analysis into a coherent summary that connects the post to its cultural and historical roots.
+
+Skill Name  : Narrative Tension Analysis
+When to Use : Use when the post reveals conflicting narratives or emotional tensions that need to be unpacked for deeper understanding.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the narrative tensions present in the post and its responses.
+          GOAL: Identify and articulate the conflicting narratives or emotional tensions that emerge from the post and the comments, providing a nuanced understanding of the underlying issues.
+          STEPS:
+          1. Read the original post and the comments carefully, noting any conflicting perspectives or emotional responses.
+          2. Identify the primary narratives at play, such as the desire for peace versus the presence of hostility.
+          3. Analyze how these narratives interact with each other, highlighting any contradictions or emotional tensions.
+          4. Summarize the key narrative tensions and their implications for understanding the broader social context.
+          5. Provide insights into how these tensions might influence future interactions or discussions around the topic.
+
+Skill Name  : Cultural Contextualization
+When to Use : Use when the post requires a deeper understanding of the cultural and historical background to fully grasp its implications.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with providing a cultural and historical context for the post and its comments.
+          GOAL: Contextualize the post within its cultural and historical framework to enhance understanding of its significance and the reactions it elicits.
+          STEPS:
+          1. Analyze the original post and comments to identify key cultural references or historical events mentioned.
+          2. Research the historical background of the Jewish community in Lebanon and the current socio-political climate.
+          3. Identify how these cultural and historical elements shape the narratives expressed in the post and comments.
+          4. Summarize the cultural context, highlighting how it informs the emotional tone and social positioning of the post.
+          5. Provide insights into how this context might affect the reception of the post among different audiences.
+
+Skill Name  : Cultural Contextualization
+When to Use : Use when the post reflects deep cultural or ideological beliefs that shape the speaker's worldview.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with understanding the cultural and ideological underpinnings of the post.
+          GOAL: Analyze the cultural context that informs the speaker's beliefs and expressions, particularly regarding martyrdom and conflict.
+          STEPS:
+          1. Identify the key cultural references and ideologies present in the post, such as martyrdom and religious beliefs.
+          2. Explore how these cultural elements shape the speaker's worldview and emotional tone.
+          3. Contextualize these beliefs within broader historical narratives, such as the Shiite traditions and Hezbollah's framing of martyrdom.
+          4. Summarize how these cultural factors contribute to the speaker's perspective and the implications for dialogue.
+        
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when the post conveys strong emotions that influence the speaker's message and interactions.
+Prompt Text :
+    ROLE: You are a context synthesizer agent focused on dissecting the emotional tone of the post and its implications.
+          GOAL: Analyze the emotional undercurrents in the speaker's message and how they affect their worldview and interactions.
+          STEPS:
+          1. Identify the primary emotions expressed in the post, such as anger, pride, or despair.
+          2. Examine how these emotions are articulated through language and imagery, noting any rhetorical devices used.
+          3. Consider how the emotional tone influences the speaker's perspective and their call to action.
+          4. Summarize the emotional landscape of the post and its potential impact on the audience's reception and response.
+        
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when it's important to understand the emotional undertones of the post and how they influence the narrative.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the post and its implications.
+          GOAL: Identify the emotional undercurrents present in the post and how they shape the overall message.
+          STEPS:
+          1. Read the original post and the accompanying analysis carefully.
+          2. Identify key emotional phrases or expressions used in the post and the response.
+          3. Analyze how these emotional tones (e.g., anger, compassion, sarcasm) affect the reader's perception of the narrative.
+          4. Summarize the emotional landscape and its potential impact on the audience's understanding of the post's message.
+          5. Consider how the emotional tone aligns or conflicts with the underlying arguments presented.
+
+Skill Name  : Narrative Framing Identification
+When to Use : Use when the post's narrative structure and framing need to be unpacked for deeper understanding.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with identifying the narrative framing within the post and its implications.
+          GOAL: Unpack the narrative structure and framing techniques used in the post to reveal underlying assumptions and biases.
+          STEPS:
+          1. Analyze the original post and the response for narrative elements (e.g., heroes, villains, victims).
+          2. Identify the framing techniques employed (e.g., emotional appeals, logical fallacies).
+          3. Examine how these frames shape the audience's understanding and emotional response.
+          4. Summarize the key narrative elements and their implications for the overall message.
+          5. Consider how the framing aligns with or challenges broader societal narratives.
+
+Skill Name  : Cultural Contextualization
+When to Use : Use when the post reflects deep cultural or historical sentiments that shape the speaker's worldview.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with uncovering the cultural and historical narratives that inform the speaker's post.
+          GOAL: Contextualize the post within its broader cultural and historical framework, identifying key influences and implications.
+          STEPS:
+          1. Analyze the content of the post to identify cultural references and historical allusions.
+          2. Consider how these elements shape the speaker's emotional tone and persuasive strategies.
+          3. Identify any underlying cultural narratives that the post reinforces or challenges.
+          4. Synthesize these insights into a coherent narrative that explains the cultural significance of the post.
+          5. Highlight any potential implications for social dynamics or intergroup relations based on this context.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when the post conveys strong emotional sentiments that influence its persuasive impact.
+Prompt Text :
+    ROLE: You are a context synthesizer agent focused on analyzing the emotional tone of the speaker's post.
+          GOAL: Identify and articulate the emotional undercurrents that drive the speaker's message and its potential impact on the audience.
+          STEPS:
+          1. Read the post carefully to identify key emotional expressions and language choices.
+          2. Determine the primary emotions conveyed (e.g., anger, pride, fear) and their implications for the speaker's intent.
+          3. Analyze how these emotions relate to the cultural and social context of the post.
+          4. Consider how the emotional tone may resonate with the audience and influence their reactions.
+          5. Summarize the emotional landscape of the post and its significance in shaping the overall message.
+
+Skill Name  : Cognitive Distortion Identifier
+When to Use : Use when the post exhibits logical fallacies or cognitive distortions that need to be highlighted for deeper understanding.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with identifying and analyzing cognitive distortions present in the post.
+          GOAL: Uncover the specific cognitive distortions that shape the author's argument and how they affect the overall narrative.
+          STEPS:
+          1. Read the original post and the accompanying analysis carefully.
+          2. Identify any cognitive distortions present, such as confirmation bias, overgeneralization, or appeal to authority.
+          3. Explain how these distortions contribute to the author's argument and the persuasive techniques used.
+          4. Summarize the implications of these distortions on the audience's understanding and perception of the topic.
+          5. Provide a concise overview of how these cognitive distortions could be addressed or countered in a response.
+
+Skill Name  : Narrative Framing Analysis
+When to Use : Use when the post reflects a specific narrative or ideological framing that needs to be unpacked for clarity.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the narrative framing present in the post.
+          GOAL: Deconstruct the ideological framing and narrative techniques used by the author to convey their message.
+          STEPS:
+          1. Examine the original post and the context provided in the analysis.
+          2. Identify the core narrative or ideological frame that the author is promoting (e.g., victimhood, conspiracy).
+          3. Analyze the language and imagery used to reinforce this narrative, noting any emotional appeals or rhetorical strategies.
+          4. Discuss how this framing positions the author and their audience within a larger social or political context.
+          5. Summarize the potential impact of this framing on audience perception and discourse.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when it's important to dissect the emotional undertones of the post and how they influence the author's message.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the post.
+          GOAL: Identify the emotional undercurrents in the post and how they shape the author's perspective and message.
+          STEPS:
+          1. Read the original post and the accompanying analysis carefully to grasp the emotional context.
+          2. Identify key phrases or words that convey emotional weight (e.g., 'easy boycott', 'scandal of our time').
+          3. Analyze how these emotional cues contribute to the overall tone of the post (e.g., contempt, moral outrage).
+          4. Consider how the emotional tone may affect the audience's reception and interpretation of the message.
+          5. Summarize the emotional tone and its implications for understanding the author's intent and worldview.
+
+Skill Name  : Cognitive Distortion Identification
+When to Use : Use when the post exhibits clear cognitive distortions that need to be highlighted for a deeper understanding of the author's reasoning.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with identifying cognitive distortions present in the post.
+          GOAL: Uncover and explain the cognitive distortions that shape the author's argument and worldview.
+          STEPS:
+          1. Analyze the post for signs of cognitive distortions (e.g., moral absolutism, guilt by association).
+          2. Identify specific phrases or arguments that exemplify these distortions.
+          3. Explain how these cognitive distortions limit the author's perspective and contribute to a rigid worldview.
+          4. Consider the implications of these distortions for the author's ability to engage in nuanced discussions.
+          5. Summarize the identified cognitive distortions and their impact on the overall message of the post.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when it's important to dissect the emotional undertones of the post and how they influence the author's message.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the post.
+          GOAL: Identify the emotional undercurrents present in the post and how they shape the author's message and intent.
+          STEPS:
+          1. Read the original post and identify key phrases that convey emotional weight (e.g., threats, pride, fear).
+          2. Analyze how these emotional expressions contribute to the overall tone of the post (e.g., aggressive, defensive, vengeful).
+          3. Consider the implications of this emotional tone on the audience's perception and potential reactions.
+          4. Summarize the emotional landscape of the post, highlighting how it reinforces or undermines the author's argument.
+
+Skill Name  : Cultural Contextualization
+When to Use : Use when the post's content requires a deeper understanding of the cultural and political backdrop influencing the author's perspective.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with situating the post within its broader cultural and political context.
+          GOAL: Provide insights into the cultural narratives and political ideologies that inform the author's viewpoint.
+          STEPS:
+          1. Identify the cultural references and political ideologies present in the post (e.g., nationalism, anti-immigrant sentiment).
+          2. Analyze how these elements reflect broader societal attitudes and historical events.
+          3. Consider how the author's framing aligns with or challenges prevailing cultural narratives.
+          4. Summarize the cultural context that shapes the author's perspective, noting any significant implications for understanding the post.
+
+Skill Name  : Contradiction Mapping
+When to Use : Use when the post contains conflicting beliefs or statements that need to be highlighted for clarity.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with identifying and mapping contradictions within the speaker's post.
+          GOAL: Expose the internal inconsistencies in the speaker's narrative to enhance understanding of their perspective.
+          STEPS:
+          1. Read the original post and the accompanying analysis carefully to identify key statements made by the speaker.
+          2. Highlight any contradictory beliefs or statements, such as claims of moral opposition to violence while supporting violent actions.
+          3. Analyze the implications of these contradictions on the speaker's worldview and emotional tone.
+          4. Summarize the contradictions in a clear and structured manner, emphasizing how they reflect the speaker's cognitive dissonance.
+          5. Provide insights into how these contradictions might affect the speaker's credibility and the overall message of the post.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when the emotional undertones of the post are significant to understanding the speaker's intent and perspective.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the speaker's post.
+          GOAL: Identify and articulate the emotional undercurrents that shape the speaker's message and worldview.
+          STEPS:
+          1. Examine the language and imagery used in the post to discern the emotional tone (e.g., anger, contempt, righteousness).
+          2. Identify specific phrases or words that convey strong emotions and their implications for the speaker's intent.
+          3. Consider the broader context of the post, including historical and cultural factors that may influence the emotional tone.
+          4. Summarize the emotional tone in a structured format, highlighting how it aligns with or contradicts the speaker's stated beliefs.
+          5. Reflect on how the emotional tone may impact the audience's reception of the post and the potential for constructive dialogue.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when it's important to dissect the emotional undertones of a post and how they influence the narrative.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the post and its implications.
+          GOAL: Identify the emotional drivers behind the post and how they shape the overall narrative.
+          STEPS:
+          1. Read the original post and note the emotional language used (e.g., 'devastated', 'hate').
+          2. Determine the primary emotions conveyed and their potential impact on the audience (e.g., outrage, empathy).
+          3. Analyze how these emotions align with or contradict the factual content presented in the post.
+          4. Summarize the emotional tone and its role in framing the narrative, including any manipulative aspects.
+          5. Consider how this emotional framing might affect the audience's response and engagement.
+
+Skill Name  : Logical Fallacy Identification
+When to Use : Use when the post contains potentially misleading arguments or logical inconsistencies that need to be highlighted.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with identifying logical fallacies within the post.
+          GOAL: Expose any logical inconsistencies or manipulative reasoning present in the narrative.
+          STEPS:
+          1. Analyze the claims made in the original post for logical coherence.
+          2. Identify any fallacies present (e.g., ad hominem, straw man, false dichotomy).
+          3. Consider the implications of these fallacies on the overall argument and its persuasive power.
+          4. Summarize the identified fallacies and their potential impact on the audience's understanding of the issue.
+          5. Provide context on how these fallacies might serve the author's agenda or narrative.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when it's important to understand the emotional undertones of the post and how they influence the message.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the post.
+          GOAL: Identify the emotional undertones present in the post and how they contribute to its persuasive power.
+          STEPS:
+          1. Read the original post and note any emotional language or imagery used.
+          2. Identify the primary emotions conveyed (e.g., anger, reverence, fear) and how they are expressed.
+          3. Analyze how the emotional tone aligns with the intended message and audience.
+          4. Consider the potential impact of this emotional framing on the audience's perception and reaction.
+          5. Summarize your findings in a coherent narrative that captures the emotional essence of the post.
+
+Skill Name  : Cultural Contextualization
+When to Use : Use when the post's cultural references and implications need to be unpacked for deeper understanding.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with contextualizing the cultural references in the post.
+          GOAL: Unpack the cultural significance of the symbols, language, and references used in the post to provide a richer understanding.
+          STEPS:
+          1. Identify key cultural symbols or references present in the post (e.g., attire, religious language).
+          2. Research the historical and cultural significance of these elements, considering their implications in the current context.
+          3. Analyze how these cultural references shape the narrative and influence the audience's interpretation.
+          4. Consider the broader cultural narratives that may be at play and how they relate to the post's message.
+          5. Synthesize your findings into a coherent summary that highlights the cultural dimensions of the post.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when it's important to dissect the emotional undertones of the post and how they contribute to its persuasive impact.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the post.
+          GOAL: Identify the emotional undercurrents present in the post and how they shape the overall message and its potential impact on the audience.
+          STEPS:
+          1. Read the original post and the context provided by the CTX_RESEARCHER.
+          2. Identify key emotional words or phrases that convey the speaker's feelings (e.g., anger, disgust, pride).
+          3. Analyze how these emotions are likely to resonate with the audience and what reactions they may provoke.
+          4. Consider the broader social or cultural context that may amplify these emotions (e.g., current events, historical tensions).
+          5. Summarize the emotional tone and its implications for the post's persuasive effectiveness.
+
+Skill Name  : Cultural Contextualization
+When to Use : Use when the post's content requires deeper cultural or historical context to fully understand its implications.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with providing cultural and historical context for the post.
+          GOAL: Situate the post within relevant cultural narratives or historical events that inform its meaning and significance.
+          STEPS:
+          1. Analyze the content of the post and identify any cultural references or symbols present.
+          2. Research relevant historical events or cultural narratives that may relate to the themes expressed in the post.
+          3. Consider how these cultural elements shape the speaker's perspective and the audience's potential interpretations.
+          4. Synthesize this information into a coherent narrative that explains the cultural significance of the post.
+          5. Output a summary that highlights the cultural context and its relevance to understanding the post's message.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when it's important to dissect the emotional undertones of the post and how they influence the discourse.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the social media post and its implications.
+          GOAL: Identify the emotional dynamics at play in the post and how they shape the interaction between the speakers.
+          STEPS:
+          1. Read the original post and identify key emotional expressions (e.g., anger, mockery, defensiveness).
+          2. Analyze how these emotions are conveyed through language choices (e.g., insults, accusations).
+          3. Consider the potential impact of these emotional tones on the audience and the conversation's direction.
+          4. Summarize the emotional landscape and its implications for understanding the speakers' motivations and the overall discourse.
+
+Skill Name  : Rhetorical Strategy Breakdown
+When to Use : Use when the post employs specific rhetorical techniques that warrant deeper examination.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with dissecting the rhetorical strategies used in the social media post.
+          GOAL: Identify and analyze the rhetorical techniques employed by the speakers to persuade or provoke.
+          STEPS:
+          1. Examine the original post for rhetorical devices (e.g., appeals to emotion, logical fallacies, framing).
+          2. Identify how these strategies serve the speakers' objectives (e.g., to dominate the conversation, to provoke a reaction).
+          3. Consider the effectiveness of these strategies in the context of the conversation and the audience's potential responses.
+          4. Summarize the key rhetorical strategies and their implications for understanding the underlying narratives.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when the post exhibits strong emotional language and you want to dissect the emotional undertones and their implications.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the speaker's post.
+          GOAL: Identify the emotional undertones present in the post and how they contribute to the overall message and persuasive effect.
+          STEPS:
+          1. Read the original post carefully, noting any emotionally charged language or phrases.
+          2. Identify the primary emotions conveyed (e.g., anger, despair, outrage) and their intensity.
+          3. Analyze how these emotions serve the speaker's intent and the potential impact on the audience.
+          4. Consider the broader social or political context that may amplify these emotions.
+          5. Summarize your findings in a coherent narrative that captures the emotional landscape of the post.
+
+Skill Name  : Logical Fallacy Identification
+When to Use : Use when the post contains potentially misleading arguments or claims that require clarification or critique.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with identifying logical fallacies within the speaker's argument.
+          GOAL: Analyze the post for any logical inconsistencies or fallacies that may undermine the speaker's credibility or argument.
+          STEPS:
+          1. Carefully read the original post, focusing on the claims made and the reasoning provided.
+          2. Identify any logical fallacies present (e.g., straw man, ad hominem, slippery slope).
+          3. Assess how these fallacies affect the overall argument and the speaker's credibility.
+          4. Consider the implications of these fallacies for the audience's understanding of the issue.
+          5. Summarize your findings, highlighting the fallacies and their potential impact on the post's persuasive power.
+
+Skill Name  : Emotional Tone Analysis
+When to Use : Use when the post's emotional intensity is high and needs to be contextualized within broader social or psychological frameworks.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the post and its implications.
+          GOAL: Identify the emotional undercurrents in the post and how they relate to broader social narratives or psychological states.
+          STEPS:
+          1. Read the original post and identify the primary emotions expressed (e.g., anger, despair, vengeance).
+          2. Contextualize these emotions within current social or political climates, considering recent events that may have influenced the speaker's feelings.
+          3. Analyze how the emotional tone aligns with or diverges from typical responses in similar contexts, noting any patterns or anomalies.
+          4. Summarize the emotional tone and its potential impact on the audience, considering how it might resonate or provoke further reactions.
+
+Skill Name  : Cultural Contextualization
+When to Use : Use when the post contains cultural references or religious language that may require deeper exploration to understand its significance.
+Prompt Text :
+    ROLE: You are a context synthesizer agent tasked with unpacking the cultural and religious references in the post.
+          GOAL: Provide a nuanced understanding of the cultural context that informs the speaker's message and emotional response.
+          STEPS:
+          1. Identify any cultural or religious references in the post (e.g., invocation of Allah, specific phrases).
+          2. Research the significance of these references within the relevant cultural or religious framework, considering historical and contemporary interpretations.
+          3. Analyze how these references shape the speaker's worldview and emotional expression, noting any implications for understanding their perspective.
+          4. Summarize the cultural context and its relevance to the post's overall message, highlighting how it informs the speaker's emotional and ideological stance.
+
