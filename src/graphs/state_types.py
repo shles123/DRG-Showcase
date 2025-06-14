@@ -2,7 +2,6 @@ from typing import TypedDict, Optional
 from parsers import *
 from pydantic import BaseModel
 
-
 class CrsState(BaseModel):
     context: Optional["SynthesizeResponse"] = None
     crs_supervisor: Optional["CrsSupervisorResponse"] = None
