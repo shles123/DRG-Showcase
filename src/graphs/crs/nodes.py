@@ -11,7 +11,11 @@ crs_supervisor_node = build_prompt_node(
           "crs":     state.crs
         }
     ) if parsed.next == "Done" else (
-        { "crs": state.crs.copy(update={ "crs_supervisor": parsed }) }
+        { 
+            "crs": state.crs.copy(update={"crs_supervisor": parsed}),
+            "cur_subgraph": "crs",
+            "cur_node": parsed.next
+        }
     ),
     next_fn=lambda parsed: "__end__" if parsed.next == "Done" else parsed.next
 )

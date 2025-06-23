@@ -1,18 +1,44 @@
 from pydantic import BaseModel, Field
-from typing import Literal, List
+from typing import Literal, List, Optional
+
+class CrsSupervisorResponse(BaseModel):
+    next: Literal['research', 'synthesize', 'Done']
+    justification: str = Field(..., description="Justification for the next step in the process")
+
+class PdmsSupervisorResponse(BaseModel):
+    status: Literal['in_progress', 'classification_ready']
+    next: Literal['stage_classifier', 'Done']
+    justification: str = Field(..., description="Justification for the next step in the process")
+
+class RdsSupervisorResponse(BaseModel):
+    status: Literal['in_progress', 'response_ready']
+    next: Literal['draft_generator', 'Done']
+    justification: str = Field(..., description="Justification for the next step in the process")
+
+class SubSkillResponse(BaseModel):
+    subskill: str
+    justification: str = Field(..., description="Justification for the chosen subskill and its relevance to the current context")
+
+class PlannerResponse(BaseModel):
+    selected_subskills: List[SubSkillResponse] = Field(..., description="List of subskills to apply in this order")
+
+
+class ResearchFinding(BaseModel):
+    title: str
+    summary: str
+    sources: Optional[List[str]] = None
+
+class ResearchSkillOutput(BaseModel):
+    skill_name: str
+    findings: List[ResearchFinding]
+    conclusion: Optional[str] = None
 
 ######################## CONTEXT PARSERS ##############################
 #######################################################################
 
-class CrsSupervisorResponse(BaseModel):
-    status: Literal['in_progress', 'context_ready']
-    next: Literal['research_node', 'synthesize_node', 'Done']
-    justification: str = Field(..., description="Justification for the next step in the process")
-
-# class research_query(BaseModel):
-#     query: str = Field(..., description="The search query to be used for fact-checking")
-#     reason: str = Field(..., description="The context in which the query is being made")
-
+# class CrsSupervisorResponse(BaseModel):
+#     next: Literal['research', 'synthesize_node', 'Done']
+#     justification: str = Field(..., description="Justification for the next step in the process")
 
 class ResearchResponse(BaseModel):
     identified_topics: list[str] = Field(..., description="List of key topics that require further research")
@@ -38,10 +64,10 @@ class CritiqueContextResponse(BaseModel):
 ######################## PSYCHCOLOGICAL PARSERS ########################
 ########################################################################
 
-class PdmsSupervisorResponse(BaseModel):
-    status: Literal['in_progress', 'classification_ready']
-    next: Literal['stage_classifier_node', 'Done']
-    justification: str = Field(..., description="Justification for the next step in the process")
+# class PdmsSupervisorResponse(BaseModel):
+#     status: Literal['in_progress', 'classification_ready']
+#     next: Literal['stage_classifier_node', 'Done']
+#     justification: str = Field(..., description="Justification for the next step in the process")
 
 Stage = Literal[
     '1.0 Sensing', '1.5 Meta‑sensing', 
@@ -84,10 +110,10 @@ class CritiquePsychDevResponse(BaseModel):
 ########################### RESPONSE PARSRER ###########################
 ########################################################################
 
-class RdsSupervisorResponse(BaseModel):
-    status: Literal['in_progress', 'response_ready']
-    next: Literal['draft_generator_node', 'Done']
-    justification: str = Field(..., description="Justification for the next step in the process")
+# class RdsSupervisorResponse(BaseModel):
+    # status: Literal['in_progress', 'response_ready']
+    # next: Literal['draft_generator_node', 'Done']
+    # justification: str = Field(..., description="Justification for the next step in the process")
 
 class DraftGeneratorResponse(BaseModel):
     response: str
