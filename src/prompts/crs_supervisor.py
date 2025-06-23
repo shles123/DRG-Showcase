@@ -7,9 +7,9 @@ crs_supervisor_template = {
 
             ALLOWED DECISION:
             ---------------
-            1) "research_node": extract information from the internet, using a web search tool
-            2) "synthesize_node": generate a structured context based on retrieved data and input_text
-            4) "Done": the context is complete sufficient (meets the completion criteria below)
+            1) "research": extract information from the internet, using a web search tool
+            2) "synthesize": generate a structured context based on retrieved data and input_text
+            3) "Done": the context is complete sufficient (meets the completion criteria below)
 
             COMPLETION CRITERIA:
             ---------------
@@ -18,9 +18,8 @@ crs_supervisor_template = {
             2. Current context provides a coherent narrative that addresses the input text
             3. If critique threshold >= 0.65 you must move to 'Done'
             4. No significant gaps in understanding remain
-
             ''',
-    "human":'''Review the current state and decide next step:
+    "human":'''Review the current CRS state and decide the next step:
             INPUT_TEXT:
             ---------------
             {input_text}

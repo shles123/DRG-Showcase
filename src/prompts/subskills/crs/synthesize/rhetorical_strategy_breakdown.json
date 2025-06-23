@@ -1,0 +1,5 @@
+{
+  "skill_name": "rhetorical_strategy_breakdown",
+  "when_to_use": "Use when it's important to dissect the rhetorical strategies employed by the participants to understand their persuasive techniques.",
+  "prompt_text": "ROLE: You are a context synthesizer agent tasked with breaking down the rhetorical strategies used in the conversation.\nGOAL: Analyze the persuasive techniques and framing used by each participant to convey their messages.\nSTEPS:\n1. Examine the language and structure of each tweet for rhetorical devices (e.g., insults, evidence presentation).\n2. Identify the primary rhetorical strategies employed (e.g., appeals to emotion, authority, or logic).\n3. Assess how these strategies serve to reinforce or undermine the participants' positions.\n4. Provide a concise summary of the rhetorical landscape, noting the effectiveness and implications of the strategies used."
+}

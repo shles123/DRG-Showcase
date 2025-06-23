@@ -1,4 +1,4 @@
-from typing import TypedDict, Optional
+from typing import TypedDict, Optional, Literal, List
 from parsers import *
 from pydantic import BaseModel
 
@@ -20,6 +20,9 @@ class RdsState(BaseModel):
     draft_critique: Optional["CritiqueDraftResponse"] = None
 
 class MainState(BaseModel):
+    cur_subgraph: Optional[Literal["crs", "pdms", "rds"]] = None
+    cur_canonical_node: Optional[Literal["research", "synthesize", "critique_context", "psych_dev", "nudge", "critique_psych", "draft_generator", "draft_finalizer", "critique_draft"]] = None
+    selected_subskills: Optional["PlannerResponse"] = None
     input_text: str
     context: Optional["SynthesizeResponse"] = None
     psych_stage: Optional[str] = None
