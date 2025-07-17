@@ -1,5 +1,5 @@
 from prompts.planner_template import get_template_and_fields
-from utils.subskill_extractor import load_subskill_metadata
+from utils.subskill_extractor import load_all_subskill
 from typing import Any
 from pydantic import BaseModel
 
@@ -17,8 +17,8 @@ def extract_field_value(state: BaseModel, field_name: str) -> Any:
 def build_planner_prompt(state: BaseModel, canonical_node: str) -> str:
     template = get_template_and_fields(canonical_node)
     explanation = template["explanation"]
-    subgraph = template["subgraph"]
-    subskills = load_subskill_metadata(template["subgraph"], canonical_node)
+    stage = state.cur_stage
+    subskills = load_all_subskill(stage, canonical_node)
 
     
     required_fields = template["required_fields"]
@@ -30,7 +30,7 @@ def build_planner_prompt(state: BaseModel, canonical_node: str) -> str:
     skill_lines = [f"- {s['skill_name']}: {s['when_to_use']}" for s in subskills]
     skill_listing = "\n".join(skill_lines)
 
-    prompt = f"""You are the planning agent for the canonical node `{canonical_node}` within the `{subgraph}` subgraph.
+    prompt = f"""You are the planning agent for the canonical node `{canonical_node}` within the `{stage}` stage.
 
 Canonical Node Purpose:
 -------------
