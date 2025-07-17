@@ -1,29 +1,19 @@
 from .response_types import (
-    CrsSupervisorResponse,
-    ResearchResponse,
-    SynthesizeResponse,
-    CritiqueContextResponse,
-    PdmsSupervisorResponse,
-    StageClassifierResponse,
-    NudgeRecommendationResponse,
-    CritiquePsychDevResponse,
-    RdsSupervisorResponse,
-    DraftGeneratorResponse,
-    CritiqueDraftResponse,
-    PlannerResponse
+    PlannerOutput,
+    ResearchSkillOutput,
+    AggregatedResearch,
+    SynthesizeSkillOutput,
+    AggregatedSynthesis,
+    CritiqueContextSkillOutput,
+    AggregatedCritiqueContext
 )
 
 __all__ = [
-    "CrsSupervisorResponse",
-    "ResearchResponse",
-    "SynthesizeResponse",
-    "CritiqueContextResponse",
-    "PdmsSupervisorResponse",
-    "StageClassifierResponse",
-    "NudgeRecommendationResponse",
-    "CritiquePsychDevResponse",
-    "RdsSupervisorResponse",
-    "DraftGeneratorResponse",
-    "CritiqueDraftResponse",
-    "PlannerResponse"
+    "PlannerOutput",
+    "ResearchSkillOutput",
+    "AggregatedResearch",
+    "SynthesizeSkillOutput",
+    "AggregatedSynthesis",
+    "CritiqueContextSkillOutput",
+    "AggregatedCritiqueContext"
 ]
