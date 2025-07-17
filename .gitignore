@@ -1,6 +1,7 @@
 .env
 tom_murray_study.pdf
 myenv/
+venv/
 .ipynb_checkpoints/
 /searxng
 .DS_Store
