@@ -1,7 +1,5 @@
 🚀 Installation
 
-
-
 # 1. Clone the repository (requires SSH key access)
 git clone git@github.com:shles123/DRG.git
 cd DRG
