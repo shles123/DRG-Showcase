@@ -1,10 +1,14 @@
 from parsers import *
 from prompts.planner_prompt import build_planner_prompt
 from graph.state_types import MainState
-from typing import Callable
+from typing import Callable, List
 from llms.llm import create_openai_llm
 from utils.logger import get_logger
-from utils.subskill_extractor import load_subskill
+from prompts.subskill_extractor import load_subskill
+from prompts.executor_prompt import build_executor_prompt
+from tools.tool_loader import get_tools
+from langchain.prompts import PromptTemplate
+from langchain_core.runnables import RunnableSequence
 
 logger = get_logger(__name__)
 
@@ -32,6 +36,7 @@ def crs_supervisor_node(state: MainState) -> MainState:
 
     if state.cur_canonical_node is None:
         state.cur_canonical_node = "research"
+        state.crs.status = "in_progress"
         return state
 
     if state.cur_canonical_node == "research":
@@ -59,7 +64,7 @@ def crs_supervisor_node(state: MainState) -> MainState:
 
 
 def planner_node(state: MainState) -> Callable:
-    # logger.info(f"{template_key} started task")
+    # logger.debug(planner started task")
     print("planner started task")
     cur_canonical_node = state.cur_canonical_node
     prompt = build_planner_prompt(state, cur_canonical_node)
@@ -67,30 +72,38 @@ def planner_node(state: MainState) -> Callable:
     structured_llm = llm.with_structured_output(PlannerOutput)
     response = structured_llm.invoke(prompt)
 
-    # logger.info(f"{template_key} started task")
-    print("planner finished task")
-
+    # logger.debug(planner finished task")
     state.selected_subskills = response.selected_subskills
+    print("planner finished task")
     return state
 
 
-def execute_skills(state: MainState) -> MainState:
+def execute_skills_node(state: MainState) -> MainState:
+    print("executor started task")
     results = []
-    for skill_name in state.selected_subskills:
+    for selected_skill in state.selected_subskills:
+        metadata = load_subskill(state.cur_stage, state.cur_canonical_node, selected_skill.skill_name)
+        raw_prompt = build_executor_prompt(state, metadata)
+        prompt = PromptTemplate.from_template(raw_prompt)
         
-        metadata = load_subskill(skill_name)
-        prompt = build_skill_prompt(metadata["prompt_text"], state)
+        llm_to_use = llm
+        if metadata.get("requires_tool", False):
+            tools = get_tools(metadata["tool_names"])
+            llm_to_use = llm.bind_tools(tools).with_config({"tool_choice": "auto"}) 
         
-        if metadata.get("requires_tool"):
-            tool = get_tool(metadata["tool_name"])
-            agent = create_react_agent(llm, tools=[tool])
-            llm_to_use = agent
+        parser = OUTPUT_SCHEMA_REGISTRY[metadata["output_schema"]]
 
-        
-        llm_to_use = llm.with_structured_output(metadata["output_schema"])
-
-        response = llm_to_use.invoke({"input": prompt})
-        results.append({"skill": skill_name, "output": response})
+        chain: RunnableSequence = prompt | llm_to_use | parser
+        response = chain.invoke({"input": raw_prompt})
+        results.append(response)
     
-    state.crs.research = results  # or however your output is routed
+    output = CanonicalNodeOutput(
+        outputs=results,
+        summary=None
+    )
+    stage = state.cur_stage
+    substate = getattr(state, stage)
+    
+    setattr(substate, state.cur_canonical_node, output)
+    print("executor finished task")
     return state

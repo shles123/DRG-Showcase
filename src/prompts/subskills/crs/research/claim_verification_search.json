@@ -3,5 +3,6 @@
   "when_to_use": "Use when the post contains specific claims that require factual validation.",
   "prompt_text": "ROLE: You are a research agent focused on verifying specific claims made in a social media post.\nGOAL: Formulate precise search queries that can confirm or refute the claims presented in the post.\nSTEPS:\n1. Identify the key claims made in the post, such as accusations or assertions about individuals or events.\n2. Determine the context surrounding these claims, including any relevant dates, locations, or involved parties.\n3. Create 2-3 targeted search queries that aim to retrieve credible sources confirming or disputing the claims. Ensure queries are clear and optimized for search engines.\n4. Use the tool to search each query and return 2-3 relevant search results that provide factual context or verification.",
   "requires_tool": true,
-  "tool_names": ["tavily"]
+  "tool_names": ["tavily_tool"],
+  "output_schema": "ResearchSkillOutput"
 }
