@@ -8,9 +8,9 @@ CanonicalNodeName = Literal["research", "synthesize", "critique_context", "psych
 
 class CrsState(BaseModel):
     status: StageProgress = "pending"
-    context: Optional["AggregatedSynthesis"] = None
-    research: Optional["AggregatedResearch"] = None
-    critique_context: Optional["AggregatedCritiqueContext"] = None
+    context: Optional["CanonicalNodeOutput"] = None
+    research: Optional["CanonicalNodeOutput"] = None
+    critique_context: Optional["CanonicalNodeOutput"] = None
 
 class PdmsState(BaseModel):
     status: StageProgress = "pending"
@@ -31,7 +31,7 @@ class MainState(BaseModel):
     response: Optional[str] = None
     cur_stage: StageName = "crs"
     cur_canonical_node: Optional[CanonicalNodeName] = None
-    selected_subskills: Optional["PlannerOutput"] = None
+    selected_subskills: Optional[List[SelectedSkill]] = None
     
     # nested substates
     crs: CrsState = CrsState()

@@ -1,5 +1,6 @@
 {
   "skill_name": "logical_fallacy_identification",
   "when_to_use": "Use when the post contains arguments that may rely on flawed reasoning or manipulative rhetoric.",
-  "prompt_text": "ROLE: You are a context synthesizer agent tasked with identifying logical fallacies in the post.\nGOAL: Examine the post for any logical inconsistencies or manipulative arguments that undermine its credibility.\nSTEPS:\n1. Read the original post and highlight any claims that seem exaggerated or unfounded.\n2. Identify specific logical fallacies present (e.g., straw man, ad hominem, false dichotomy).\n3. Analyze how these fallacies affect the overall argument and the author's credibility.\n4. Provide a concise summary of the identified fallacies and their implications for the post's persuasive power."
+  "prompt_text": "ROLE: You are a context synthesizer agent tasked with identifying logical fallacies in the post.\nGOAL: Examine the post for any logical inconsistencies or manipulative arguments that undermine its credibility.\nSTEPS:\n1. Read the original post and highlight any claims that seem exaggerated or unfounded.\n2. Identify specific logical fallacies present (e.g., straw man, ad hominem, false dichotomy).\n3. Analyze how these fallacies affect the overall argument and the author's credibility.\n4. Provide a concise summary of the identified fallacies and their implications for the post's persuasive power.",
+  "output_schema": "SynthesizeSkillOutput"
 }
