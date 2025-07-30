@@ -37,7 +37,6 @@ def extract_pdms_supervisor_kwargs(state):
         "stage_classification": state.pdms.stage_classifier or "No stage classifier done yet",
         "nudge_recommendation": state.pdms.nudge_recommendation or "No nudge recommendation done yet",
         "critique_psych": state.pdms.critique_psych or "No critique done yet",
-        "input_text": state.input_text
     }
 
 def extract_stage_classifier_kwargs(state):

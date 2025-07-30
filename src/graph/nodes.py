@@ -79,6 +79,9 @@ def planner_node(state: MainState) -> Callable:
 
 
 def execute_skills_node(state: MainState) -> MainState:
+    """
+    Executes the selected skills for the current stage and canonical node.
+    """
     print("executor started task")
     results = []
     for selected_skill in state.selected_subskills:
