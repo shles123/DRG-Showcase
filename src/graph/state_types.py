@@ -4,19 +4,19 @@ from pydantic import BaseModel
 
 StageProgress = Literal["pending", "in_progress", "done"]
 StageName = Literal["crs", "pdms", "rds"]
-CanonicalNodeName = Literal["research", "synthesize", "critique_context", "psych_dev", "nudge", "critique_psych", "draft_generator", "draft_finalizer", "critique_draft"]
+CanonicalNodeName = Literal["ctx_researcher", "ctx_synthesize", "ctx_critique", "psy_classifier", "psy_nudge", "psy_critique", "draft_generator", "draft_finalizer", "draft_critique"]
 
 class CrsState(BaseModel):
     status: StageProgress = "pending"
-    context: Optional["CanonicalNodeOutput"] = None
-    research: Optional["CanonicalNodeOutput"] = None
-    critique_context: Optional["CanonicalNodeOutput"] = None
+    ctx_research: Optional["CanonicalNodeOutput"] = None
+    ctx_synthesis: Optional["CanonicalNodeOutput"] = None
+    ctx_critique: Optional["CanonicalNodeOutput"] = None
 
 class PdmsState(BaseModel):
     status: StageProgress = "pending"
-    stage_classifier: Optional[str] = None
-    nudge_recommendation: Optional[str] = None
-    critique_psych: Optional[str] = None
+    psy_classifier: Optional[str] = None
+    psy_nudge: Optional[str] = None
+    psy_critique: Optional[str] = None
 
 class RdsState(BaseModel):
     status: StageProgress = "pending"
@@ -27,7 +27,7 @@ class RdsState(BaseModel):
 class MainState(BaseModel):
     input_text: str
     context: Optional[str] = None
-    psych_stage: Optional[str] = None
+    psy_analysis: Optional[str] = None
     response: Optional[str] = None
     cur_stage: StageName = "crs"
     cur_canonical_node: Optional[CanonicalNodeName] = None

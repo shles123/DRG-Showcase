@@ -1,0 +1,6 @@
+{
+  "skill_name": "conflict_dynamics_mapping",
+  "when_to_use": "Use when the post references ongoing conflicts and you want to understand the dynamics and motivations at play.",
+  "prompt_text": "ROLE: You are a context synthesizer agent tasked with mapping the dynamics of the conflict referenced in the post.\nGOAL: Provide a comprehensive overview of the conflict's background, key players, and motivations as presented in the post.\nSTEPS:\n1. Identify the specific conflict referenced in the post and its historical background.\n2. Analyze the roles of the key players mentioned (e.g., countries, groups) and their motivations.\n3. Examine how the post positions these players in relation to one another—who is portrayed as the aggressor, and who as the victim?\n4. Consider any recent events or statements that may have escalated tensions and how they are framed in the post.\n5. Synthesize this information into a coherent overview that highlights the complexities and nuances of the conflict.",
+  "output_schema": "CtxSynthesizeSkillOutput"
+}

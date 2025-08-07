@@ -1,0 +1,8 @@
+{
+  "skill_name": "emotional_context_search",
+  "when_to_use": "Use when the post expresses strong emotions tied to specific individuals or events.",
+  "prompt_text": "ROLE: You are a research agent tasked with understanding the emotional context behind a social media post that expresses strong feelings towards a public figure.\nGOAL: Generate search queries that uncover the emotional landscape and recent events related to the individual mentioned in the post.\nSTEPS:\n1. Identify the individual mentioned in the post and the emotional tone conveyed (e.g., anger, grief).\n2. Consider recent events or controversies involving this individual that may have triggered such emotions.\n3. Formulate 2-3 search queries that focus on recent news articles, opinion pieces, or social media discussions that reflect public sentiment towards this individual.\n4. Use the tool to search each query and return 2-3 relevant search results that provide insight into the emotional context.",
+  "requires_tool": true,
+  "tool_names": ["tavily_tool"],
+  "output_schema": "CtxResearchSkillOutput"
+}

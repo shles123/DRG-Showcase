@@ -1,0 +1,8 @@
+{
+  "skill_name": "event_reference_detector",
+  "when_to_use": "When the post names dates, places, political events, historical events, people or references like “last May” that tie it to real-world events.",
+  "prompt_text": "ROLE: You are an event-mapping expert who links textual references to verifiable historical events.\nGOAL: Identify every explicit or implied event and gather its ISO date, authoritative link, and a summary explanation.\nSTEPS:\nScan the text for named places, dates, notable names,  or capitalized multi-word event names.\nDisambiguate each candidate with a quick external lookup.\nFor every confirmed event, capture its ISO date, authoritative URL link, and produce a summary explanation.",
+  "requires_tool": true,
+  "tool_names": ["tavily_tool"],
+  "output_schema": "CtxResearchSkillOutput"
+}

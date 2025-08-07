@@ -1,6 +1,0 @@
-{
-  "skill_name": "narrative_framing_analysis",
-  "when_to_use": "Use when the post presents a strong narrative that may obscure alternative perspectives or realities.",
-  "prompt_text": "ROLE: You are a context synthesizer agent tasked with analyzing the narrative framing of the post.\nGOAL: Identify how the narrative is constructed, what it emphasizes, and what it downplays or ignores, particularly in relation to broader social and historical contexts.\nSTEPS:\n1. Read the original post and the contextual analysis carefully.\n2. Identify the main narrative or story being told and the emotional tone it conveys.\n3. Analyze what aspects of the situation are highlighted (e.g., victimhood, heroism) and what is omitted (e.g., agency of other actors, historical complexities).\n4. Consider how this framing aligns with or challenges existing social narratives and ideologies.\n5. Summarize the implications of this narrative framing for understanding the post's persuasive power and potential biases.",
-  "output_schema": "SynthesizeSkillOutput"
-}

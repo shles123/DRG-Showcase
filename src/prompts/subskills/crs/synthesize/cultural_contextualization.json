@@ -1,6 +1,0 @@
-{
-  "skill_name": "cultural_contextualization",
-  "when_to_use": "Use when the post reflects deep cultural or ideological beliefs that shape the speaker's worldview.",
-  "prompt_text": "ROLE: You are a context synthesizer agent tasked with understanding the cultural and ideological underpinnings of the post.\nGOAL: Analyze the cultural context that informs the speaker's beliefs and expressions, particularly regarding martyrdom and conflict.\nSTEPS:\n1. Identify the key cultural references and ideologies present in the post, such as martyrdom and religious beliefs.\n2. Explore how these cultural elements shape the speaker's worldview and emotional tone.\n3. Contextualize these beliefs within broader historical narratives, such as the Shiite traditions and Hezbollah's framing of martyrdom.\n4. Summarize how these cultural factors contribute to the speaker's perspective and the implications for dialogue.",
-  "output_schema": "SynthesizeSkillOutput"
-}
