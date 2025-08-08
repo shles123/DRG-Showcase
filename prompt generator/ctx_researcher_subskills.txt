@@ -1,4 +1,4 @@
-Sub-skills for CTX_RESEARCHER
+Sub-skills for CTX_RESEARCH
 ============================
 
 Skill Name  : Emotional Context Search

@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 StageProgress = Literal["pending", "in_progress", "done"]
 StageName = Literal["crs", "pdms", "rds"]
-CanonicalNodeName = Literal["ctx_researcher", "ctx_synthesize", "ctx_critique", "psy_classifier", "psy_nudge", "psy_critique", "draft_generator", "draft_finalizer", "draft_critique"]
+CanonicalNodeName = Literal["ctx_research", "ctx_synthesis", "ctx_critique", "psy_classifier", "psy_nudge", "psy_critique", "draft_generator", "draft_finalizer", "draft_critique"]
 
 class CrsState(BaseModel):
     status: StageProgress = "pending"

@@ -9,7 +9,8 @@ from prompts.executor_prompt import build_executor_prompt
 from prompts.aggregator_prompt import build_aggregator_prompt
 from tools.tool_loader import get_tools
 from chains.research_chain import ResearchChain
-from utils.critique_utils import is_critique_node, handle_critique_completion
+from utils.critique_utils import is_critique_node
+from utils.debug_utils import state_tracker
 from utils.print_utils import *
 
 
@@ -40,29 +41,32 @@ def crs_supervisor_node(state: MainState) -> MainState:
     print("CRS supervisor entered.")
 
     if state.cur_canonical_node is None:
-        state.cur_canonical_node = "ctx_researcher"
+        state.cur_canonical_node = "ctx_research"
         state.crs.status = "in_progress"
         return state
 
-    if state.cur_canonical_node == "ctx_researcher":
-        state.cur_canonical_node = "ctx_synthesizer"
+    if state.cur_canonical_node == "ctx_research":
+        state.cur_canonical_node = "ctx_synthesis"
 
-    elif state.cur_canonical_node == "ctx_synthesizer":
+    elif state.cur_canonical_node == "ctx_synthesis":
         state.cur_canonical_node = "ctx_critique"
 
     elif state.cur_canonical_node == "ctx_critique":
-
-        threshold = state.crs.critique_context.threshold or 0.0
+        critique_node = getattr(state.crs, 'ctx_critique', None)
+        threshold = getattr(critique_node, 'threshold', None)
+        threshold = threshold or 0.0
         if threshold >= 0.65:
             print(f"Critique threshold {threshold} passed. Marking CRS done.")
             state.crs.status = "done"
+            state.context = state.crs.ctx_synthesis.aggregate_summary
         else:
             print(f"Critique threshold {threshold} too low. Looping back to research.")
-            state.cur_canonical_node = "ctx_researcher"
+            state.cur_canonical_node = "ctx_research"
 
     else:
         raise ValueError(f"Unexpected CRS step: {state.cur_canonical_node}")
 
+    state_tracker.update(state)
     logger.debug("CRS supervisor exiting. Next step: %s", state.cur_canonical_node)
     print("CRS supervisor exiting. Next step:", state.cur_canonical_node)
     return state
@@ -72,14 +76,20 @@ def planner_node(state: MainState) -> Callable:
     logger.debug("planner started task")
     print(f"planner started task for {state.cur_canonical_node}")
 
-    cur_canonical_node = state.cur_canonical_node
-    prompt = build_planner_prompt(state, cur_canonical_node)
+    try:
+        cur_canonical_node = state.cur_canonical_node
+        prompt = build_planner_prompt(state, cur_canonical_node)
+        
+        structured_llm = llm.with_structured_output(PlannerOutput)
+        response = structured_llm.invoke(prompt)
+        
+        state.selected_subskills = response.selected_subskills
     
-    structured_llm = llm.with_structured_output(PlannerOutput)
-    response = structured_llm.invoke(prompt)
+    except Exception as e:
+        state_tracker.capture_error_state()
+        raise
     
-    state.selected_subskills = response.selected_subskills
-
+    state_tracker.update(state)
     print_planner_results(response.selected_subskills)
     logger.debug("planner finished task")
     print(f"planner finished task for {state.cur_canonical_node}")
@@ -90,54 +100,76 @@ def execute_skills_node(state: MainState) -> MainState:
     print(f"executor started task for {state.cur_canonical_node}")
     results = []
     
-    for i, selected_skill in enumerate(state.selected_subskills):
-        print(f"\nProcessing skill {i+1}: {selected_skill.skill_name}")
+    try:
+        for i, selected_skill in enumerate(state.selected_subskills):
+            print(f"\nProcessing skill {i+1}: {selected_skill.skill_name}")
+            
+            metadata = load_subskill(state.cur_stage, state.cur_canonical_node, selected_skill.skill_name)
+            parser = OUTPUT_SCHEMA_REGISTRY[metadata["output_schema"]]
+            format_instructions = parser.get_format_instructions()
+            raw_prompt = build_executor_prompt(state, metadata, format_instructions)
+            print(f"Raw prompt for {selected_skill.skill_name}: {raw_prompt}")
+            if metadata.get("requires_tool", False):
+                tools = get_tools(metadata["tool_names"])
+                research_chain = ResearchChain(llm, tools)
+                response = research_chain.execute(raw_prompt, parser)
+            else:
+                structured_llm = llm.with_structured_output(parser.pydantic_object)
+                response = structured_llm.invoke(raw_prompt)
+            
+            print_skill_completion(response, state.cur_canonical_node)
+            logger.debug(f"✅ Skill complete: {response}")
+            results.append(response)
         
-        metadata = load_subskill(state.cur_stage, state.cur_canonical_node, selected_skill.skill_name)
-        parser = OUTPUT_SCHEMA_REGISTRY[metadata["output_schema"]]
-        format_instructions = parser.get_format_instructions()
-        raw_prompt = build_executor_prompt(state, metadata, format_instructions)
-        
-        if metadata.get("requires_tool", False):
-            tools = get_tools(metadata["tool_names"])
-            research_chain = ResearchChain(llm, tools)
-            response = research_chain.execute(raw_prompt, parser)
-        else:
-            structured_llm = llm.with_structured_output(parser.pydantic_object)
-            response = structured_llm.invoke(raw_prompt)
-        
-        print_skill_completion(response, state.cur_canonical_node)
-        logger.debug(f"✅ Skill complete: {response}")
-        results.append(response)
+        output = CanonicalNodeOutput(outputs=results, summary=None)
+        stage = state.cur_stage
+        substate = getattr(state, stage)
+        setattr(substate, state.cur_canonical_node, output)
+        state_tracker.update(state)
     
-    output = CanonicalNodeOutput(outputs=results, summary=None)
-    stage = state.cur_stage
-    substate = getattr(state, stage)
-    setattr(substate, state.cur_canonical_node, output)
-    
+    except Exception as e:
+        state_tracker.capture_error_state()
+        raise
+
     print(f"executor finished task for {state.cur_canonical_node}")
     return state
 
 def aggregator_node(state: MainState) -> MainState:
     print(f"Aggregator node entered for {state.cur_canonical_node}")
     
-    stage_state = getattr(state, state.cur_stage)
-    canonical_output = getattr(stage_state, state.cur_canonical_node)
+    try:
+        stage_state = getattr(state, state.cur_stage)
+        canonical_output = getattr(stage_state, state.cur_canonical_node)
 
-    prompt = build_aggregator_prompt(state, canonical_output.outputs)
-    aggregated_result = llm.invoke(prompt)
+        if is_critique_node(state.cur_canonical_node):
+            individual_thresholds = []
+            print("🔍 Extracting individual thresholds:")
+            
+            for output in canonical_output.outputs:
+                if hasattr(output, 'threshold'):
+                    individual_thresholds.append(output.threshold)
+                    print(f"   📊 {output.skill_name}: {output.threshold}")
+                else:
+                    print(f"   ⚠️ {output.skill_name}: NO THRESHOLD FOUND")
+            
+            if individual_thresholds:
+                avg_threshold = sum(individual_thresholds) / len(individual_thresholds)
+                canonical_output.threshold = avg_threshold
+                print(f"✅ Calculated average threshold: {avg_threshold}")
+            else:
+                print("❌ ERROR: No individual thresholds found!")
+                canonical_output.threshold = 0.0
+        
+        prompt = build_aggregator_prompt(state, canonical_output.outputs)
+        aggregated_result = llm.invoke(prompt)
+        
+        canonical_output.aggregate_summary = aggregated_result.content
+        setattr(stage_state, state.cur_canonical_node, canonical_output)
+        state_tracker.update(state)
+        print_aggregation_details(state.cur_canonical_node, canonical_output.outputs, aggregated_result)
     
-    canonical_output.aggregate_output = aggregated_result
-    setattr(stage_state, state.cur_canonical_node, canonical_output)
-
-    print_aggregation_details(state.cur_canonical_node, canonical_output.outputs, aggregated_result)
-
-    if is_critique_node(state.cur_canonical_node):
-        handle_critique_completion(state)
-
-        threshold = getattr(canonical_output, 'threshold', None)
-        threshold_passed = getattr(canonical_output, 'threshold_passed', None)
-        print_critique_completion(state.cur_canonical_node, threshold, threshold_passed)
-
+    except Exception as e:
+        state_tracker.capture_error_state()
+        raise
     print(f"Aggregator finished task for {state.cur_canonical_node}")
     return state
