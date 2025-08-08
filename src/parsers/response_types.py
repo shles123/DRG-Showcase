@@ -12,7 +12,7 @@ class PlannerOutput(BaseModel):
 
 class CanonicalNodeOutput(BaseModel):
     outputs: list[BaseModel]  # different types allowed (ResearchSkillOutput, SynthesizeSkillOutput, etc...)
-    aggregate_output: Optional[str] = None
+    aggregate_summary: Optional[str] = None
     threshold: Optional[float] = Field(None, description="Aggregate quality score (0.0-1.0) for critique nodes")
 
 # CRS Pydantic Objects
@@ -39,11 +39,24 @@ class CtxCritiqueSkillOutput(BaseModel):
     concern_flag: bool = Field(..., description="Flag indicating whether the critique identified a serious concern")
 
 # PDMS Pydantic Objects
-class StageClassifierOutput(BaseModel):
-    stage: str = Field(..., description="Psychological development stage assigned to the text")
-    pull: list[str] = Field(default_factory=list, description="List of stages with a maximum of 2 items")
-    emotional_tone: str = Field(..., description="Emotional tone of the text (e.g., positive, angry, sad)")
-    justification: str = Field(..., description="Justification for the assigned stage")
+class PsyClassifierOutput(BaseModel):
+    skill_name: str = Field(..., description="Name of the skill used for psychological classification")
+    developmental_signal: str = Field(..., description="Key developmental pattern, level, or trait identified")
+    explanation: str = Field(..., description="Reasoning behind the classification")
+
+class PsyNudgeOutput(BaseModel):
+    skill_name: str = Field(..., description="Name of the skill used for nudge recommendation")
+    nudge_archetype: list[str] = Field(..., description="One or more nudge archetypes best suited for the individual's psychological development stage")
+    justification: str = Field(..., description="Justification for chosen nudge's and its relevance to the individual's stage")
+
+class PsyNudgeSkillOutput(BaseModel):
+    skill_name: str = Field(..., description="Name of the skill used for nudge recommendation")
+    nudge_text: str = Field(..., description="The generated comment for nudging the user.")
+    target_psychological_shift: str = Field(..., description="Optional string representing the desired developmental move (e.g., '2.5 → 3.5')")
+    addressed_issue: str = Field(..., description="Brief description of what the nudge targets (e.g., 'binary thinking', 'vengeance drive')")
+    embedded_values: list[str] = Field(..., description="Key values expressed in the nudge (e.g., ['compassion', 'nonviolence'])")
+    followup_invitation: Optional[str] = Field(None, description="If the nudge includes a reflective question or invitation to respond")
+
 
 
 OUTPUT_SCHEMA_REGISTRY = {

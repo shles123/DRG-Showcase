@@ -50,7 +50,7 @@ class ResearchChain:
         
         if tool_name in self.tools:
             result = self.tools[tool_name].invoke(tool_args)
-            print(f"📊 Result: {str(result)[:100]}...")
+            print(f"📊 Result: {str(result)}...")
             return str(result)
         else:
             return f"Error: Tool {tool_name} not found"

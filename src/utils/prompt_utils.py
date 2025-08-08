@@ -1,15 +1,15 @@
 
 CANONICAL_NODE_TEMPLATES = {
     # CRS Stage Templates
-    "ctx_researcher": {
-        "explanation": "The CTX_RESEARCHER node acts as a dynamic research assistant that parses the social media post to identify underlying references, implied worldviews, or claims needing deeper contextual understanding. It selectively leverages search tools—not just for fact-checking, but to investigate the broader informational and psychological environment in which the post operates. This includes uncovering relevant events, cultural signals, ideological frameworks, audience history, or subtle mass influence strategies. It integrates relevant data from both internet sources and a predefined knowledge base, augmenting rather than overwriting prior insights. The output is a concise, structured JSON payload containing facts, definitions, circumstantial insights, and auxiliary perspectives—designed to help subsequent steps grasp the full weight and intent behind the post, not just its surface content.",
+    "ctx_research": {
+        "explanation": "The CTX_RESEARCH node acts as a dynamic research assistant that parses the social media post to identify underlying references, implied worldviews, or claims needing deeper contextual understanding. It selectively leverages search tools—not just for fact-checking, but to investigate the broader informational and psychological environment in which the post operates. This includes uncovering relevant events, cultural signals, ideological frameworks, audience history, or subtle mass influence strategies. It integrates relevant data from both internet sources and a predefined knowledge base, augmenting rather than overwriting prior insights. The output is a concise, structured JSON payload containing facts, definitions, circumstantial insights, and auxiliary perspectives—designed to help subsequent steps grasp the full weight and intent behind the post, not just its surface content.",
         "required_fields": ["input_text", "ctx_research", "ctx_synthesis"],
         "aggregator_task": "Consolidate research findings from multiple research subskills into a coherent summary",
         "aggregator_focus": "Synthesize information from all sources, identify key patterns, and highlight the most credible findings",
         "aggregator_output": "Provide a comprehensive summary that combines insights from all research subskills"
     },
-    "ctx_synthesizer": {
-        "explanation": "The CTX_SYNTHESIZER node acts as an interpretive expert that integrates the original post, contextual findings from CTX_RESEARCHER, and its own reasoning to construct a coherent narrative. Rather than merely summarizing factual content, it aims to expose the post’s core essence—its persuasive architecture, emotional tone, social positioning, and implied worldview. It contextualizes the post historically, culturally, and psychologically; identifies motivating narratives and framings; flags logical fallacies or manipulations; and synthesizes all this into a unified, structured output. This comprehensive report is not constrained by retrieved content alone but is grounded in an integrative logic that prepares later modules to respond in psychologically precise, socially aware ways.",
+    "ctx_synthesis": {
+        "explanation": "The CTX_SYNTHESIS node acts as an interpretive expert that integrates the original post, contextual findings from CTX_RESEARCH, and its own reasoning to construct a coherent narrative. Rather than merely summarizing factual content, it aims to expose the post’s core essence—its persuasive architecture, emotional tone, social positioning, and implied worldview. It contextualizes the post historically, culturally, and psychologically; identifies motivating narratives and framings; flags logical fallacies or manipulations; and synthesizes all this into a unified, structured output. This comprehensive report is not constrained by retrieved content alone but is grounded in an integrative logic that prepares later modules to respond in psychologically precise, socially aware ways.",
         "required_fields": ["input_text", "ctx_research", "ctx_synthesis"],
         "aggregator_task": "Combine synthesis outputs into a unified contextual understanding",
         "aggregator_focus": "Create a coherent narrative that integrates all synthesis perspectives",
@@ -86,54 +86,3 @@ def get_aggregator_template(canonical_name: str) -> dict:
         "aggregation_focus": template.get("aggregator_focus", "Synthesize and consolidate all subskill outputs"),
         "output_format": template.get("aggregator_output", "Provide a comprehensive summary")
     }
-
-
-# def get_planner_prompt(canonical_node: str, stage: str, explanation: str, field_blocks: list, skill_listing: str):
-#     return f"""You are the planning agent for the canonical node `{canonical_node}` within the `{stage}` stage.
-
-# Canonical Node Purpose:
-# -------------
-# {explanation}
-
-# EXTRACTED INFORMATION:
-# ---------------------
-# Below is current generated information from the life cycle of the agent. Use this information to plan the next steps.
-
-# {"".join(field_blocks)}
-
-# AVAILABLE SUBSKILLS:
-# --------------------
-# choose from the following subskills to plan the next steps. 
-# Each subskill has a skill_name and a description of when_to_use it (format - <skill_name>: <when_to_use>).
-# {skill_listing}
-
-# Return a list of subskills to apply in this order. Format:
-# ["skill_1", "skill_2", ...]
-# """
-    
-# def get_executor_prompt(canonical_node: str, stage: str, explanation: str, field_blocks: list, skill_name: str, when_to_use: str, prompt_text: str, output_schema: str) -> str:
-#     return f"""You are the Executor agent for the canonical node `{canonical_node}` within the `{stage}` stage.
-
-# CANONICAL NODE PURPOSE:
-# -------------
-# {explanation}
-
-# EXTRACTED INFORMATION:
-# ---------------------
-# Below is current information generated during the agent’s lifecycle. Use it to perform the subskill task:
-
-# {"".join(field_blocks)}
-
-# Subskill to Execute
-# - **Skill Name**: {skill_name}  
-# - **When to Use**: {when_to_use}
-
-# SUBSKILL PROMPT
-# --------------
-# Now, perform the following subskill based on the EXTRACTED INFORMATION and prompt.
-
-# {prompt_text}
-
-# OUTPUT FORMAT:
-# {output_schema}
-# """
