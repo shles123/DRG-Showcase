@@ -9,4 +9,20 @@ venv/
 # Virtual envs
 .venv/
 venv/
+# Packaging artifacts
+*.egg-info/
 
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Packaging artifacts
+*.egg-info/
+build/
+dist/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# LangGraph dev artifacts
+.langgraph_api/
