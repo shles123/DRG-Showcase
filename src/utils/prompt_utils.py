@@ -26,21 +26,21 @@ CANONICAL_NODE_TEMPLATES = {
     # PDMS Stage Templates
     "psy_classifier": {
         "explanation": "The PSY_CLASSIFIER node receives the full synthesized context and the original social media post. It performs an in-depth psychological analysis through the lens of Terri O’Fallon’s STAGES model. This includes identifying the author’s dominant emotional tones, cognitive complexity, rhetorical style, implicit reasoning patterns, and communicative intent. It detects pulls toward higher or lower stages and classifies the speaker’s current developmental position within the framework. The output is a structured psychological profile that captures the contours of how the individual is making sense of their world—laying the foundation for personalized, stage-appropriate interventions.",
-        "required_fields": ["input_text", "context"],
+        "required_fields": ["input_text", "context", "psy_classifier", "psy_nudge"],
         "aggregator_task": "Consolidate psychological development analyses into a unified understanding",
         "aggregator_focus": "Synthesize insights about motivational factors, psychological drivers, and developmental patterns",
         "aggregator_output": "Provide a comprehensive psychological profile and development assessment"
     },
     "psy_nudge": {
         "explanation": "The PSY_NUDGE node interprets the psychological profile from PSY_CLASSIFIER and, using the full synthesized context, formulates a stage-appropriate psychological intervention. Rather than composing the actual response, it outlines a skeletal strategy—a guiding frame or rhetorical orientation based on developmental psychology. This includes the direction of intended growth, psychological levers to activate (e.g., empathy, dissonance, reframe), and communication principles that honor the subject’s current stage. It does not adopt the linguistic tone of the original post, but rather defines the deeper psychological posture the eventual reply should express. This provides the blueprint for downstream response generators to translate into effective messaging.",
-        "required_fields": ["input_text", "context", "psych_dev"],
+        "required_fields": ["input_text", "context", "psy_classifier", "psy_nudge"],
         "aggregator_task": "Combine nudge recommendations into a coherent intervention strategy",
         "aggregator_focus": "Create an integrated approach that addresses multiple psychological factors",
         "aggregator_output": "Provide a unified nudge strategy with clear implementation recommendations"
     },
     "psy_critique": {
         "explanation": "The PSY_CRITIQUE node acts as a psychological quality-control layer. It audits the classification and nudge plan in light of the full context—searching not necessarily for bias but for misinterpretations, mismatched stage assumptions, oversights, or insufficiently justified interventions. Like the earlier critique node, it embraces recursive reasoning, operating from the understanding that AI-generated psychological analysis is prone to distortion. Its task is to ensure that the chosen developmental framing is sound, coherent, and constructive—so that any follow-up response remains grounded in authentic psychological insight.",
-        "required_fields": ["input_text", "context", "psych_dev", "nudge"],
+        "required_fields": ["input_text", "context", "psy_classifier", "psy_nudge"],
         "aggregator_task": "Aggregate psychological critique assessments into an overall evaluation",
         "aggregator_focus": "Evaluate the quality and effectiveness of psychological analysis and nudge recommendations",
         "aggregator_output": "Provide consolidated feedback on psychological accuracy and intervention viability"

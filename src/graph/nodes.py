@@ -23,8 +23,6 @@ def global_supervisor_node(state: MainState) -> MainState:
     print("Global supervisor entered. Current stage:", state.cur_stage)
     
     if state.cur_stage == "crs" and state.crs.status == "done":
-        state.context = state.crs.synthesize.summary
-        print(f"Updated context with synthesis summary:\n\n{state.context}")
         state.cur_stage = "pdms"
     elif state.cur_stage == "pdms" and state.pdms.status == "done":
         state.cur_stage = "rds"
@@ -58,6 +56,7 @@ def crs_supervisor_node(state: MainState) -> MainState:
         if threshold >= 0.65:
             print(f"Critique threshold {threshold} passed. Marking CRS done.")
             state.crs.status = "done"
+            state.cur_canonical_node = None # update cur_canonical_node when stage is finished
             state.context = state.crs.ctx_synthesis.aggregate_summary
         else:
             print(f"Critique threshold {threshold} too low. Looping back to research.")
@@ -72,6 +71,44 @@ def crs_supervisor_node(state: MainState) -> MainState:
     return state
 
 
+def pdms_supervisor_node(state: MainState) -> MainState:
+    logger.debug("PDMS supervisor entered.")
+    print("PDMS supervisor entered.")
+
+    if state.cur_canonical_node is None:
+        state.cur_canonical_node = "psy_classifier"
+        state.pdms.status = "in_progress"
+        return state
+
+    if state.cur_canonical_node == "psy_classifier":
+        state.cur_canonical_node = "psy_nudge"
+
+    elif state.cur_canonical_node == "psy_nudge":
+        state.cur_canonical_node = "psy_critique"
+
+    elif state.cur_canonical_node == "psy_critique":
+        critique_node = getattr(state.pdms, 'psy_critique', None)
+        threshold = getattr(critique_node, 'threshold', None)
+        threshold = threshold or 0.0
+        if threshold >= 0.65:
+            print(f"Critique threshold {threshold} passed. Marking PDMS done.")
+            state.pdms.status = "done"
+            state.cur_canonical_node = None # update cur_canonical_node to None when stage is finished
+            state.psy_analysis = state.pdms.psy_classifier.aggregate_summary
+            state.psy_nudge = state.pdms.psy_nudge.aggregate_summary
+        else:
+            print(f"Critique threshold {threshold} too low. Looping back to research.")
+            state.cur_canonical_node = "psy_classifier"
+
+    else:
+        raise ValueError(f"Unexpected PDMS step: {state.cur_canonical_node}")
+
+    state_tracker.update(state)
+    logger.debug("PDMS supervisor exiting. Next step: %s", state.cur_canonical_node)
+    print("PDMS supervisor exiting. Next step:", state.cur_canonical_node)
+    return state
+
+
 def planner_node(state: MainState) -> Callable:
     logger.debug("planner started task")
     print(f"planner started task for {state.cur_canonical_node}")
@@ -79,7 +116,7 @@ def planner_node(state: MainState) -> Callable:
     try:
         cur_canonical_node = state.cur_canonical_node
         prompt = build_planner_prompt(state, cur_canonical_node)
-        
+        print(f"Raw prompt for {cur_canonical_node} planner: {prompt}")
         structured_llm = llm.with_structured_output(PlannerOutput)
         response = structured_llm.invoke(prompt)
         
@@ -98,9 +135,9 @@ def planner_node(state: MainState) -> Callable:
 def execute_skills_node(state: MainState) -> MainState:
     logger.debug(f"executor started task for {state.cur_canonical_node}")
     print(f"executor started task for {state.cur_canonical_node}")
-    results = []
     
     try:
+        results = []
         for i, selected_skill in enumerate(state.selected_subskills):
             print(f"\nProcessing skill {i+1}: {selected_skill.skill_name}")
             
@@ -121,7 +158,14 @@ def execute_skills_node(state: MainState) -> MainState:
             logger.debug(f"✅ Skill complete: {response}")
             results.append(response)
         
-        output = CanonicalNodeOutput(outputs=results, summary=None)
+                
+        print(f"\n{'='*60}")
+        print(f"🎯 SUBSKILL RESULTS FOR: {state.cur_canonical_node.upper()}")
+        print(f"{'='*60}")
+        print(results)
+        print(f"{'='*60}\n")
+
+        output = CanonicalNodeOutput(subskill_outputs=results, summary=None)
         stage = state.cur_stage
         substate = getattr(state, stage)
         setattr(substate, state.cur_canonical_node, output)
@@ -145,7 +189,7 @@ def aggregator_node(state: MainState) -> MainState:
             individual_thresholds = []
             print("🔍 Extracting individual thresholds:")
             
-            for output in canonical_output.outputs:
+            for output in canonical_output.subskill_outputs:
                 if hasattr(output, 'threshold'):
                     individual_thresholds.append(output.threshold)
                     print(f"   📊 {output.skill_name}: {output.threshold}")
@@ -160,14 +204,14 @@ def aggregator_node(state: MainState) -> MainState:
                 print("❌ ERROR: No individual thresholds found!")
                 canonical_output.threshold = 0.0
         
-        prompt = build_aggregator_prompt(state, canonical_output.outputs)
+        prompt = build_aggregator_prompt(state, canonical_output.subskill_outputs)
         aggregated_result = llm.invoke(prompt)
         
         canonical_output.aggregate_summary = aggregated_result.content
         setattr(stage_state, state.cur_canonical_node, canonical_output)
         state_tracker.update(state)
-        print_aggregation_details(state.cur_canonical_node, canonical_output.outputs, aggregated_result)
-    
+        print_aggregation_details(state.cur_canonical_node, canonical_output.subskill_outputs, aggregated_result)
+
     except Exception as e:
         state_tracker.capture_error_state()
         raise

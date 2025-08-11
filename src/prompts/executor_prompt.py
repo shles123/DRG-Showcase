@@ -13,12 +13,14 @@ def build_executor_prompt(state: BaseModel, metadata: dict, format_instructions:
     for field in required_fields:
         value = extract_state_value(state, field)
         field_blocks.append(f"{field.upper()}:\n---------\n{value}\n")
+    
+    field_blocks_text = "".join(field_blocks)
 
     prompt = EXECUTOR_PROMPT_TEMPLATE.format(
         canonical_node=state.cur_canonical_node,
         stage=state.cur_stage,
         explanation=explanation,
-        field_blocks=field_blocks,
+        field_blocks=field_blocks_text,
         skill_name=metadata["skill_name"],
         when_to_use=metadata["when_to_use"],
         prompt_text=metadata["prompt_text"],

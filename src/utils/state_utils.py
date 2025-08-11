@@ -12,7 +12,7 @@ def extract_state_value(state: BaseModel, field_name: str) -> Any:
             if hasattr(sub, field_name):
                 value =  getattr(sub, field_name)
                 return _extract_clean_content(value)
-    return f"[Missing: {field_name}]"
+    return f"[Currently no available data for: {field_name}]"
 
 
 def _extract_clean_content(value):
