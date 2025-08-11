@@ -27,7 +27,7 @@ def print_skill_completion(response: Any, canonical_node: str):
     skill_name = getattr(response, 'skill_name', 'Unknown')
     print(f"✅ Skill complete: skill_name='{skill_name}'")
     
-    if canonical_node == "research":
+    if canonical_node == "ctx_research":
         topics = getattr(response, 'identified_topics', [])
         info = getattr(response, 'extracted_info', '')
         sources = getattr(response, 'sources', [])
@@ -35,17 +35,49 @@ def print_skill_completion(response: Any, canonical_node: str):
         print(f"   📊 Extracted info: {info}")
         print(f"   📚 Sources found: {len(sources)}")
         
-    elif canonical_node == "synthesize":
+    elif canonical_node == "ctx_synthesis":
         message = getattr(response, 'synthesized_message', '')
         print(f"   🔄 Synthesized message: {message}")
         
-    elif canonical_node == "critique_context":
+    elif canonical_node == "ctx_critique":
+        analysis = getattr(response, 'critique_analysis', '')
+        threshold = getattr(response, 'threshold', 'N/A')
+        meets_threshold = getattr(response, 'concern_flag', 'N/A')
+        print(f"   🔍 Critique analysis: {analysis}")
+        print(f"   ⭐ Critique score: {threshold}")
+        print(f"   ✅ Meets threshold: {meets_threshold}")
+
+        # ✅ PDMS Nodes
+    elif canonical_node == "psy_classifier":
+        # For psychological classification/profiling skills
+        developmental_signal = getattr(response, 'developmental_signal', '')
+        stage_label = getattr(response, 'stage_label', '')
+        reasoning = getattr(response, 'reasoning', 'N/A')
+        print(f"   🧠 Psychological profile: {developmental_signal}")
+        print(f"   🏷️ Classification: {stage_label}")
+        print(f"   📈 Confidence: {reasoning}")
+        
+    elif canonical_node == "psy_nudge":
+        # For nudge strategy generation skills
+        strategy = getattr(response, 'nudge_strategy', '')
+        target_psychological_shift = getattr(response, 'target_psychological_shift', '')
+        addressed_issue = getattr(response, 'addressed_issue', 'N/A')
+        nudge_text = getattr(response, 'nudge_text', 'N/A')
+        print(f"   🎯 Nudge strategy: {strategy}")
+        print(f"   📋 Target psychological shift: {target_psychological_shift}")
+        print(f"   📊 Addressed issue: {addressed_issue}")
+        print(f"   💬 Nudge text: {nudge_text}")
+
+    elif canonical_node == "psy_critique":
+        # For psychological critique skills
         analysis = getattr(response, 'critique_analysis', '')
         score = getattr(response, 'critique_score', 'N/A')
-        threshold = getattr(response, 'meets_threshold', 'N/A')
-        print(f"   🔍 Critique analysis: {analysis}")
+        threshold = getattr(response, 'threshold', 'N/A')
+        recommendations = getattr(response, 'recommendations', [])
+        print(f"   🔍 Psychological critique: {analysis}")
         print(f"   ⭐ Critique score: {score}")
-        print(f"   ✅ Meets threshold: {threshold}")
+        print(f"   📊 Threshold: {threshold}")
+        print(f"   💡 Recommendations: {len(recommendations)}")
 
 def print_executor_state_change(stage: str, canonical_node: str, num_results: int):
     """Print executor state changes"""
@@ -64,7 +96,7 @@ def print_aggregation_details(canonical_node: str, outputs: List[Any], aggregate
     else:
         result_text = str(aggregated_result)
 
-    print(f"🔄 Aggregation result: {aggregated_result}")
+    print(f"🔄 Aggregation result: {result_text}")
     print(f"📦 State updated: aggregate_output set for {canonical_node}")
 
 def print_critique_completion(canonical_node: str, threshold: Optional[float], threshold_passed: Optional[bool]):

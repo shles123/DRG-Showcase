@@ -6,3 +6,7 @@ venv/
 /searxng
 .DS_Store
 /src/.DS_Store
+# Virtual envs
+.venv/
+venv/
+
