@@ -58,6 +58,22 @@ class PsyCritiqueSkillOutput(BaseModel):
     threshold: float = Field(..., description="Threshold value based on the critique analysis")
     concern_flag: bool = Field(..., description="Flag indicating whether the critique identified a serious concern")
 
+# RDS Pydantic Objects
+class DraftGeneratorSkillOutput(BaseModel):
+    skill_name: str = Field(..., description="Name of the skill used for draft generation")
+    draft_content: str = Field(..., description="The generated draft content")
+    feedback: Optional[str] = Field(None, description="Optional feedback or notes on the draft content")
+
+class DraftFinalizerSkillOutput(BaseModel):
+    skill_name: str = Field(..., description="Name of the skill used for draft finalization")
+    finalized_draft: str = Field(..., description="The finalized draft content")
+
+class DraftCritiqueSkillOutput(BaseModel):
+    skill_name: str = Field(..., description="Name of the skill used for draft critique")
+    critique_analysis: str = Field(..., description="Critique or evaluation of the draft content")
+    threshold: float = Field(..., description="Threshold value based on the critique analysis")
+    concern_flag: bool = Field(..., description="Flag indicating whether the critique identified a serious concern")
+
 OUTPUT_SCHEMA_REGISTRY = {
     "CtxResearchSkillOutput": PydanticOutputParser(pydantic_object=CtxResearchSkillOutput),
     "CtxSynthesizeSkillOutput": PydanticOutputParser(pydantic_object=CtxSynthesizeSkillOutput),
@@ -65,4 +81,7 @@ OUTPUT_SCHEMA_REGISTRY = {
     "PsyClassifierSkillOutput": PydanticOutputParser(pydantic_object=PsyClassifierSkillOutput),
     "PsyNudgeSkillOutput": PydanticOutputParser(pydantic_object=PsyNudgeSkillOutput),
     "PsyCritiqueSkillOutput": PydanticOutputParser(pydantic_object=PsyCritiqueSkillOutput),
+    "DraftGeneratorSkillOutput": PydanticOutputParser(pydantic_object=DraftGeneratorSkillOutput),
+    "DraftFinalizerSkillOutput": PydanticOutputParser(pydantic_object=DraftFinalizerSkillOutput),
+    "DraftCritiqueSkillOutput": PydanticOutputParser(pydantic_object=DraftCritiqueSkillOutput)
 }
