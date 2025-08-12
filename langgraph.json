@@ -1,0 +1,8 @@
+{
+  "$schema": "https://raw.githubusercontent.com/langchain-ai/langgraph/refs/heads/main/libs/cli/schemas/schema.json",
+  "dependencies": ["-r requirements.txt", "-e ."],
+  "graphs": {
+    "drg": "graph.builder:build_graph"
+  },
+  "env": ".env"
+}

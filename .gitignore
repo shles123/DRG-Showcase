@@ -1,12 +1,24 @@
 .env
-tom_murray_study.pdf
-myenv/
-venv/
-.ipynb_checkpoints/
-/searxng
 .DS_Store
 /src/.DS_Store
+
 # Virtual envs
 .venv/
 venv/
 
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Packaging artifacts
+*.egg-info/
+drg.egg-info/
+src/drg.egg-info/
+build/
+dist/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# LangGraph dev artifacts
+.langgraph_api/
