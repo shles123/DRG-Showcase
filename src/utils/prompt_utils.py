@@ -1,4 +1,6 @@
 
+psychological_development_definition = """"""
+
 CANONICAL_NODE_TEMPLATES = {
     # CRS Stage Templates
     "ctx_research": {
