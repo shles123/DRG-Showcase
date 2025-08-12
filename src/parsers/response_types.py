@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, Any
 from langchain.output_parsers import PydanticOutputParser
 
 # Generic Pydantic Objects
@@ -11,7 +11,7 @@ class PlannerOutput(BaseModel):
     selected_subskills: list[SelectedSkill]
 
 class CanonicalNodeOutput(BaseModel):
-    subskill_outputs: list[BaseModel]  # different types allowed (ResearchSkillOutput, SynthesizeSkillOutput, etc...)
+    subskill_outputs: list[dict[str, Any]]  # different types allowed (ResearchSkillOutput, SynthesizeSkillOutput, etc...)
     aggregate_summary: Optional[str] = None
     threshold: Optional[float] = Field(None, description="Aggregate quality score (0.0-1.0) for critique nodes")
 

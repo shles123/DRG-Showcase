@@ -116,7 +116,7 @@ def planner_node(state: MainState) -> Callable:
     try:
         cur_canonical_node = state.cur_canonical_node
         prompt = build_planner_prompt(state, cur_canonical_node)
-        print(f"Raw prompt for {cur_canonical_node} planner: {prompt}")
+        print(f"Raw prompt for {state.cur_canonical_node}: {prompt}")
         structured_llm = llm.with_structured_output(PlannerOutput)
         response = structured_llm.invoke(prompt)
         
@@ -145,7 +145,7 @@ def execute_skills_node(state: MainState) -> MainState:
             parser = OUTPUT_SCHEMA_REGISTRY[metadata["output_schema"]]
             format_instructions = parser.get_format_instructions()
             raw_prompt = build_executor_prompt(state, metadata, format_instructions)
-            print(f"Raw prompt for {selected_skill.skill_name}: {raw_prompt}")
+            print(f"Raw prompt for {state.cur_canonical_node}: {raw_prompt}")
             if metadata.get("requires_tool", False):
                 tools = get_tools(metadata["tool_names"])
                 research_chain = ResearchChain(llm, tools)
@@ -153,12 +153,20 @@ def execute_skills_node(state: MainState) -> MainState:
             else:
                 structured_llm = llm.with_structured_output(parser.pydantic_object)
                 response = structured_llm.invoke(raw_prompt)
-            
-            print_skill_completion(response, state.cur_canonical_node)
+
             logger.debug(f"✅ Skill complete: {response}")
-            results.append(response)
-        
-                
+            
+            # Convert BaseModel to dict before storing
+            if hasattr(response, 'model_dump'):  # Pydantic v2
+                serialized_response = response.model_dump()
+            elif hasattr(response, 'dict'):  # Pydantic v1
+                serialized_response = response.dict()
+            else:
+                serialized_response = dict(response)
+
+            print_skill_completion(serialized_response, state.cur_canonical_node)
+            results.append(serialized_response)
+
         print(f"\n{'='*60}")
         print(f"🎯 SUBSKILL RESULTS FOR: {state.cur_canonical_node.upper()}")
         print(f"{'='*60}")
@@ -190,11 +198,13 @@ def aggregator_node(state: MainState) -> MainState:
             print("🔍 Extracting individual thresholds:")
             
             for output in canonical_output.subskill_outputs:
-                if hasattr(output, 'threshold'):
-                    individual_thresholds.append(output.threshold)
-                    print(f"   📊 {output.skill_name}: {output.threshold}")
+                if 'threshold' in output:
+                    individual_thresholds.append(output['threshold'])
+                    skill_name = output.get('skill_name', 'Unknown')
+                    print(f"   📊 {skill_name}: {output['threshold']}")
                 else:
-                    print(f"   ⚠️ {output.skill_name}: NO THRESHOLD FOUND")
+                    skill_name = output.get('skill_name', 'Unknown')
+                    print(f"   ⚠️ {skill_name}: NO THRESHOLD FOUND")
             
             if individual_thresholds:
                 avg_threshold = sum(individual_thresholds) / len(individual_thresholds)
@@ -205,6 +215,7 @@ def aggregator_node(state: MainState) -> MainState:
                 canonical_output.threshold = 0.0
         
         prompt = build_aggregator_prompt(state, canonical_output.subskill_outputs)
+        print(f"Raw prompt for {state.cur_canonical_node}: {prompt}")
         aggregated_result = llm.invoke(prompt)
         
         canonical_output.aggregate_summary = aggregated_result.content

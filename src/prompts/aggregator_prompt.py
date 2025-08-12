@@ -34,27 +34,45 @@ def _format_outputs_text(outputs: list) -> str:
     """Format outputs for display in prompt"""
     outputs_text = ""
     for i, output in enumerate(outputs, 1):
-        skill_name = getattr(output, 'skill_name', f'Skill_{i}')
+        skill_name = output.get('skill_name', f'Skill_{i}')
         outputs_text += f"\n--- {skill_name.upper()} ---\n"
-        
+
         # Research outputs
-        if hasattr(output, 'extracted_info'):
-            outputs_text += f"Analysis: {output.extracted_info}\n"
-        if hasattr(output, 'identified_topics'):
-            outputs_text += f"Topics: {output.identified_topics}\n"
-        if hasattr(output, 'sources'):
-            outputs_text += f"Sources: {len(output.sources)} sources\n"
+        if 'extracted_info' in output:
+            outputs_text += f"Analysis: {output['extracted_info']}\n"
+        if 'identified_topics' in output:
+            outputs_text += f"Topics: {output['identified_topics']}\n"
+        if 'sources' in output:
+            outputs_text += f"Sources: {len(output['sources'])} sources\n"
             
         # Synthesis outputs  
-        if hasattr(output, 'synthesized_message'):
-            outputs_text += f"Synthesis: {output.synthesized_message}\n"
+        if 'synthesized_message' in output:
+            outputs_text += f"Synthesis: {output['synthesized_message']}\n"
             
-        # Critique outputs
-        if hasattr(output, 'critique_analysis'):
-            outputs_text += f"Critique: {output.critique_analysis}\n"
-        if hasattr(output, 'threshold'):
-            outputs_text += f"Score: {output.threshold}\n"
-        if hasattr(output, 'concern_flag'):
-            outputs_text += f"Concerns: {'Yes' if output.concern_flag else 'No'}\n"
+        # Critique outputs (both Ctx and Psy)
+        if 'critique_analysis' in output:
+            outputs_text += f"Critique: {output['critique_analysis']}\n"
+        if 'threshold' in output:
+            outputs_text += f"Score: {output['threshold']}\n"
+        if 'concern_flag' in output:
+            outputs_text += f"Concerns: {'Yes' if output['concern_flag'] else 'No'}\n"
+            
+        # Psychological classifier outputs
+        if 'stage_label' in output:
+            outputs_text += f"Stage: {output['stage_label']}\n"
+        if 'developmental_signal' in output:
+            outputs_text += f"Signal: {output['developmental_signal']}\n"
+        if 'reasoning' in output:
+            outputs_text += f"Reasoning: {output['reasoning']}\n"
+            
+        # Psychological nudge outputs
+        if 'nudge_strategy' in output:
+            outputs_text += f"Strategy: {output['nudge_strategy']}\n"
+        if 'target_psychological_shift' in output:
+            outputs_text += f"Target Shift: {output['target_psychological_shift']}\n"
+        if 'addressed_issue' in output:
+            outputs_text += f"Addressed Issue: {output['addressed_issue']}\n"
+        if 'nudge_text' in output:
+            outputs_text += f"Nudge: {output['nudge_text']}\n"
     
     return outputs_text
