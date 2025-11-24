@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Optional, Any
-from langchain.output_parsers import PydanticOutputParser
+from langchain_core.output_parsers import PydanticOutputParser
 
 # Generic Pydantic Objects
 class SelectedSkill(BaseModel):
@@ -61,12 +61,12 @@ class PsyCritiqueSkillOutput(BaseModel):
 # RDS Pydantic Objects
 class DraftGeneratorSkillOutput(BaseModel):
     skill_name: str = Field(..., description="Name of the skill used for draft generation")
-    draft_content: str = Field(..., description="The generated draft content")
+    draft_content: str = Field(..., description="The generated potential draft response")
     feedback: Optional[str] = Field(None, description="Optional feedback or notes on the draft content")
 
 class DraftFinalizerSkillOutput(BaseModel):
     skill_name: str = Field(..., description="Name of the skill used for draft finalization")
-    finalized_draft: str = Field(..., description="The finalized draft content")
+    finalized_draft: str = Field(..., description="The polished draft response")
 
 class DraftCritiqueSkillOutput(BaseModel):
     skill_name: str = Field(..., description="Name of the skill used for draft critique")

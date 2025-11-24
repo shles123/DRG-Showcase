@@ -51,21 +51,21 @@ CANONICAL_NODE_TEMPLATES = {
     # RDS Stage Templates  
     "draft_generator": {
         "explanation": "The DRAFT_GENERATOR node takes the contextual synthesis, psychological profile, and nudge skeleton and crafts 2–3 semi-structured response drafts. These drafts are grounded in developmental theory but rendered in the rhetorical language of the original post—embedding empathy, challenge, and growth triggers into persuasive forms. While it does not yet polish the language for realism, it captures key psychological strategies and cognitive levers (e.g., tonal mimicry, irony, contradiction, gentle dissonance) appropriate for the author’s current level of awareness. This step is a bridge—translating abstract psychological intent into tangible rhetorical form.",
-        "required_fields": ["input_text", "context", "psych_stage", "nudge_recommendation"],
+        "required_fields": ["input_text", "context", "psy_analysis", "psy_nudge"],
         "aggregator_task": "Consolidate multiple draft approaches into refined response options",
         "aggregator_focus": "Synthesize different drafting strategies and perspectives into cohesive alternatives",
         "aggregator_output": "Provide consolidated draft responses that incorporate all strategic approaches"
     },
     "draft_finalizer": {
         "explanation": "The DRAFT_FINALIZER node selects and refines elements from the response drafts, combining them into a single coherent message that reads as human-authored. Its core competency is style realism: translating pre-designed psychological structure into a linguistically and socially seamless reply. It does not reframe psychological goals but masks them effectively—mirroring the tone, rhythm, and cultural idioms of the original post’s community. Subskills like the Virality Optimizer or Humanize module may be used to enhance engagement, relatability, or warmth, but always in service of the original nudge’s intent.",
-        "required_fields": ["input_text", "context", "psych_stage", "draft_generation"],
+        "required_fields": ["input_text", "context", "psy_analysis", "psy_nudge", "draft_generator"],
         "aggregator_task": "Combine finalization approaches into a single polished response",
         "aggregator_focus": "Integrate all finalization perspectives to create the most effective final response",
         "aggregator_output": "Provide the definitive final response that incorporates all refinements"
     },
-    "draft_draft_critique": {
+    "draft_critique": {
         "explanation": "The DRAFT_CRITIQUE node performs a final red-team evaluation of the finished draft response. It assesses alignment with the context, psychological frame, and nudge logic, and identifies any last-mile issues—tone mismatches, rhetorical inconsistencies, factual errors, or weaker-than-necessary phrasings. Like other critique nodes, it uses recursive questioning and AI-aware sensitivity to catch the kinds of errors human editors might miss in auto-generated outputs. Its feedback closes the loop, ensuring the final response remains effective, developmentally appropriate, and psychologically attuned.",
-        "required_fields": ["input_text", "context", "psych_stage", "draft_generation", "draft_finalizer"],
+        "required_fields": ["input_text", "context", "psy_analysis", "psy_nudge", "draft_generator", "draft_finalizer"],
         "aggregator_task": "Aggregate draft critique assessments into an overall quality evaluation",
         "aggregator_focus": "Evaluate the final response quality across multiple criteria and perspectives",
         "aggregator_output": "Provide consolidated feedback on response quality and recommendations for improvement"
