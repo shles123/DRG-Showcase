@@ -97,7 +97,7 @@ def pdms_supervisor_node(state: MainState) -> MainState:
             state.psy_analysis = state.pdms.psy_classifier.aggregate_summary
             state.psy_nudge = state.pdms.psy_nudge.aggregate_summary
         else:
-            print(f"Critique threshold {threshold} too low. Looping back to research.")
+            print(f"Critique threshold {threshold} too low. Looping back to psy_classifier.")
             state.cur_canonical_node = "psy_classifier"
 
     else:
@@ -108,6 +108,40 @@ def pdms_supervisor_node(state: MainState) -> MainState:
     print("PDMS supervisor exiting. Next step:", state.cur_canonical_node)
     return state
 
+def rds_supervisor_node(state: MainState) -> MainState:
+    logger.debug("RDS supervisor entered.")
+    print("RDS supervisor entered.")
+
+    if state.cur_canonical_node is None:
+        state.cur_canonical_node = "draft_generator"
+        state.rds.status = "in_progress"
+        return state
+
+    if state.cur_canonical_node == "draft_generator":
+        state.cur_canonical_node = "draft_finalizer"
+
+    elif state.cur_canonical_node == "draft_finalizer":
+        state.cur_canonical_node = "draft_critique"
+
+    elif state.cur_canonical_node == "draft_critique":
+        critique_node = getattr(state.rds, 'draft_critique', None)
+        threshold = getattr(critique_node, 'threshold', None)
+        threshold = threshold or 0.0
+        if threshold >= 0.65:
+            print(f"Critique threshold {threshold} passed. Marking RDS done.")
+            state.rds.status = "done"
+            state.response = state.rds.draft_finalizer.aggregate_summary
+        else:
+            print(f"Critique threshold {threshold} too low. Looping back to draft_generator.")
+            state.cur_canonical_node = "draft_generator"
+
+    else:
+        raise ValueError(f"Unexpected RDMS step: {state.cur_canonical_node}")
+
+    state_tracker.update(state)
+    logger.debug("RDS supervisor exiting. Next step: %s", state.cur_canonical_node)
+    print("RDS supervisor exiting. Next step:", state.cur_canonical_node)
+    return state
 
 def planner_node(state: MainState) -> Callable:
     logger.debug("planner started task")
@@ -173,7 +207,7 @@ def execute_skills_node(state: MainState) -> MainState:
         print(results)
         print(f"{'='*60}\n")
 
-        output = CanonicalNodeOutput(subskill_outputs=results, summary=None)
+        output = CanonicalNodeOutput(subskill_outputs=results)
         stage = state.cur_stage
         substate = getattr(state, stage)
         setattr(substate, state.cur_canonical_node, output)

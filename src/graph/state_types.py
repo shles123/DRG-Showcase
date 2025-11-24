@@ -3,11 +3,11 @@ from parsers import *
 from pydantic import BaseModel
 
 StageProgress = Literal["pending", "in_progress", "done"]
-StageName = Literal["crs", "pdms", "rds"]
+StageName = Literal["crs", "pdms", "rds", "done"]
 CanonicalNodeName = Literal["ctx_research", "ctx_synthesis", "ctx_critique", "psy_classifier", "psy_nudge", "psy_critique", "draft_generator", "draft_finalizer", "draft_critique"]
 
 class CrsState(BaseModel):
-    status: StageProgress = "done"
+    status: StageProgress = "pending"
     ctx_research: Optional["CanonicalNodeOutput"] = None
     ctx_synthesis: Optional["CanonicalNodeOutput"] = None
     ctx_critique: Optional["CanonicalNodeOutput"] = None
@@ -20,7 +20,7 @@ class PdmsState(BaseModel):
 
 class RdsState(BaseModel):
     status: StageProgress = "pending"
-    draft_generation: Optional["CanonicalNodeOutput"] = None
+    draft_generator: Optional["CanonicalNodeOutput"] = None
     draft_finalizer: Optional["CanonicalNodeOutput"] = None
     draft_critique: Optional["CanonicalNodeOutput"] = None
 
@@ -30,7 +30,7 @@ class MainState(BaseModel):
     psy_analysis: Optional[str] = None
     psy_nudge: Optional[str] = None
     response: Optional[str] = None
-    cur_stage: StageName = "pdms"
+    cur_stage: StageName = "crs"
     cur_canonical_node: Optional[CanonicalNodeName] = None
     selected_subskills: Optional[List[SelectedSkill]] = None
     
