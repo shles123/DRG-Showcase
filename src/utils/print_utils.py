@@ -1,51 +1,65 @@
+import logging
 from typing import Any, List, Optional
+from utils.logging_utils import get_logger
 
-def print_node_start(node_name: str, canonical_node: str = None):
-    """Print when a node starts"""
+
+def _resolve_logger(logger: Optional[logging.Logger]) -> logging.Logger:
+    return logger or get_logger(__name__)
+
+
+def print_node_start(node_name: str, canonical_node: str = None, logger: Optional[logging.Logger] = None):
+    """Log when a node starts"""
+    log = _resolve_logger(logger)
     if canonical_node:
-        print(f"{node_name} started task for {canonical_node}")
+        log.info("%s started task", node_name, extra={"canonical_node": canonical_node})
     else:
-        print(f"{node_name} started task")
+        log.info("%s started task", node_name)
 
-def print_node_end(node_name: str, canonical_node: str = None):
-    """Print when a node finishes"""
+
+def print_node_end(node_name: str, canonical_node: str = None, logger: Optional[logging.Logger] = None):
+    """Log when a node finishes"""
+    log = _resolve_logger(logger)
     if canonical_node:
-        print(f"{node_name} finished task for {canonical_node}")
+        log.info("%s finished task", node_name, extra={"canonical_node": canonical_node})
     else:
-        print(f"{node_name} finished task")
+        log.info("%s finished task", node_name)
 
-def print_planner_results(selected_skills: List[Any]):
-    """Print planner skill selections with state changes"""
-    print(f"📋 Planner selected {len(selected_skills)} subskills:")
+
+def print_planner_results(selected_skills: List[Any], logger: Optional[logging.Logger] = None):
+    """Log planner skill selections with state changes"""
+    log = _resolve_logger(logger)
+    log.info("Planner selected %s subskills", len(selected_skills))
     for i, skill in enumerate(selected_skills, 1):
-        print(f"   {i}. {skill.skill_name}")
-        print(f"      Justification: {skill.justification}")
-    print(f"📦 State updated: selected_subskills = {len(selected_skills)} skills")
+        log.debug("Selected skill %s: %s", i, skill.skill_name)
+        log.debug("Justification: %s", skill.justification)
+    log.info("State updated: selected_subskills = %s skills", len(selected_skills))
 
-def print_skill_completion(response: Any, canonical_node: str):
-    """Print skill completion details based on canonical node type"""
+
+def print_skill_completion(response: Any, canonical_node: str, logger: Optional[logging.Logger] = None):
+    """Log skill completion details based on canonical node type"""
+    log = _resolve_logger(logger)
     skill_name = response.get('skill_name', 'Unknown Skill Name')
-    print(f"✅ Skill complete: skill_name='{skill_name}'")
+    log.info("Skill complete", extra={"skill_name": skill_name, "canonical_node": canonical_node})
     
     if canonical_node == "ctx_research":
         topics = response.get('identified_topics', [])
         info = response.get('extracted_info', '')
         sources = response.get('sources', [])
-        print(f"   📋 Topics identified: {topics}")
-        print(f"   📊 Extracted info: {info}")
-        print(f"   📚 Sources found: {len(sources)}")
+        log.debug("Topics identified: %s", topics)
+        log.debug("Extracted info: %s", info)
+        log.debug("Sources found: %s", len(sources))
         
     elif canonical_node == "ctx_synthesis":
         message = response.get('synthesized_message', '')
-        print(f"   🔄 Synthesized message: {message}")
+        log.debug("Synthesized message: %s", message)
         
     elif canonical_node == "ctx_critique":
         analysis = response.get('critique_analysis', '')
         threshold = response.get('threshold', 'N/A')
         concern_flag = response.get('concern_flag', 'N/A')
-        print(f"   🔍 Critique analysis: {analysis}")
-        print(f"   ⭐ Critique score: {threshold}")
-        print(f"   ✅ Meets threshold: {concern_flag}")
+        log.debug("Critique analysis: %s", analysis)
+        log.debug("Critique score: %s", threshold)
+        log.debug("Threshold met: %s", concern_flag)
 
         # ✅ PDMS Nodes
     elif canonical_node == "psy_classifier":
@@ -53,9 +67,9 @@ def print_skill_completion(response: Any, canonical_node: str):
         developmental_signal = response.get('developmental_signal', '')
         stage_label = response.get('stage_label', '')
         reasoning = response.get('reasoning', 'N/A')
-        print(f"   🧠 Psychological profile: {developmental_signal}")
-        print(f"   🏷️ Classification: {stage_label}")
-        print(f"   📈 Confidence: {reasoning}")
+        log.debug("Psychological profile: %s", developmental_signal)
+        log.debug("Classification: %s", stage_label)
+        log.debug("Confidence: %s", reasoning)
         
     elif canonical_node == "psy_nudge":
         # For nudge strategy generation skills
@@ -63,30 +77,32 @@ def print_skill_completion(response: Any, canonical_node: str):
         target_shift = response.get('target_psychological_shift', '')
         addressed_issue = response.get('addressed_issue', 'N/A')
         nudge_text = response.get('nudge_text', 'N/A')
-        print(f"   🎯 Nudge strategy: {strategy}")
-        print(f"   📋 Target psychological shift: {target_shift}")
-        print(f"   📊 Addressed issue: {addressed_issue}")
-        print(f"   💬 Nudge text: {nudge_text}")
+        log.debug("Nudge strategy: %s", strategy)
+        log.debug("Target psychological shift: %s", target_shift)
+        log.debug("Addressed issue: %s", addressed_issue)
+        log.debug("Nudge text: %s", nudge_text)
 
     elif canonical_node == "psy_critique":
         # For psychological critique skills
         analysis = response.get('critique_analysis', '')
         threshold = response.get('threshold', 'N/A')
         concern_flag = response.get('concern_flag', 'N/A')
-        print(f"   🔍 Psychological critique: {analysis}")
-        print(f"   ⭐ Critique score: {threshold}")
-        print(f"   📊 Threshold: {concern_flag}")
+        log.debug("Psychological critique: %s", analysis)
+        log.debug("Critique score: %s", threshold)
+        log.debug("Threshold flag: %s", concern_flag)
 
-def print_executor_state_change(stage: str, canonical_node: str, num_results: int):
-    """Print executor state changes"""
-    print(f"📦 State updated: {stage}.{canonical_node} now contains {num_results} outputs")
+def print_executor_state_change(stage: str, canonical_node: str, num_results: int, logger: Optional[logging.Logger] = None):
+    """Log executor state changes"""
+    log = _resolve_logger(logger)
+    log.info("State updated: %s.%s now contains %s outputs", stage, canonical_node, num_results)
 
-def print_aggregation_details(canonical_node: str, outputs: List[Any], aggregated_result: str):
-    """Print aggregation inputs, outputs and state changes"""
-    print(f"📊 Aggregating {len(outputs)} outputs:")
+def print_aggregation_details(canonical_node: str, outputs: List[Any], aggregated_result: str, logger: Optional[logging.Logger] = None):
+    """Log aggregation inputs, outputs and state changes"""
+    log = _resolve_logger(logger)
+    log.info("Aggregating %s outputs", len(outputs), extra={"canonical_node": canonical_node})
     for i, output in enumerate(outputs, 1):
         skill_name = output.get('skill_name', f'Output_{i}')
-        print(f"   {i}. {skill_name}")
+        log.debug("Aggregation input %s: %s", i, skill_name)
 
     # Handle AIMessage content extraction
     if hasattr(aggregated_result, 'content'):
@@ -94,12 +110,14 @@ def print_aggregation_details(canonical_node: str, outputs: List[Any], aggregate
     else:
         result_text = str(aggregated_result)
 
-    print(f"🔄 Aggregation result: {result_text}")
-    print(f"📦 State updated: aggregate_output set for {canonical_node}")
+    log.info("Aggregation result captured", extra={"canonical_node": canonical_node})
+    log.debug("Aggregated summary: %s", result_text)
+    log.info("State updated: aggregate_summary set", extra={"canonical_node": canonical_node})
 
-def print_critique_completion(canonical_node: str, threshold: Optional[float], threshold_passed: Optional[bool]):
-    """Print critique completion details and state changes"""
-    print(f"🎯 Processing critique completion for {canonical_node}")
-    print(f"📈 Critique threshold calculated: {threshold}")
-    print(f"✅ Threshold passed: {threshold_passed}")
-    print(f"📦 State updated: threshold = {threshold}, threshold_passed = {threshold_passed}")
+def print_critique_completion(canonical_node: str, threshold: Optional[float], threshold_passed: Optional[bool], logger: Optional[logging.Logger] = None):
+    """Log critique completion details and state changes"""
+    log = _resolve_logger(logger)
+    log.info("Processing critique completion", extra={"canonical_node": canonical_node})
+    log.debug("Critique threshold calculated: %s", threshold)
+    log.debug("Threshold passed: %s", threshold_passed)
+    log.info("State updated: threshold metrics stored", extra={"canonical_node": canonical_node})
