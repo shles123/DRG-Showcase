@@ -171,7 +171,7 @@ def planner_node(state: MainState) -> Callable:
         raise
     
     state_tracker.update(state)
-    print_planner_results(response.selected_subskills, logger=logger)
+    # print_planner_results(response.selected_subskills, logger=logger)
     logger.info(
         "Planner finished task",
         extra={"canonical_node": state.cur_canonical_node},
@@ -215,7 +215,6 @@ def execute_skills_node(state: MainState) -> MainState:
             else:
                 serialized_response = dict(response)
 
-            print_skill_completion(serialized_response, state.cur_canonical_node, logger=logger)
             results.append(serialized_response)
 
         logger.info(
@@ -277,12 +276,12 @@ def aggregator_node(state: MainState) -> MainState:
         canonical_output.aggregate_summary = aggregated_result.content
         setattr(stage_state, state.cur_canonical_node, canonical_output)
         state_tracker.update(state)
-        print_aggregation_details(
-            state.cur_canonical_node,
-            canonical_output.subskill_outputs,
-            aggregated_result,
-            logger=logger,
-        )
+        # print_aggregation_details(
+        #     state.cur_canonical_node,
+        #     canonical_output.subskill_outputs,
+        #     aggregated_result,
+        #     logger=logger,
+        # )
 
     except Exception as e:
         state_tracker.capture_error_state()

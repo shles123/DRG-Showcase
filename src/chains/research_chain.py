@@ -49,7 +49,7 @@ class ResearchChain:
         tool_name = tool_call['name']
         tool_args = tool_call['args']
         
-        logger.debug("Invoking tool", extra={"tool_name": tool_name, "args": tool_args})
+        logger.debug("Invoking tool", extra={"tool_name": tool_name, "tool_args": tool_args})
 
         if tool_name in self.tools:
             result = self.tools[tool_name].invoke(tool_args)
