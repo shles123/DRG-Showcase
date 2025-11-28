@@ -1,6 +1,10 @@
 from typing import List, Dict, Any
 from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_core.tools import BaseTool
+from utils.logging_utils import get_logger
+
+
+logger = get_logger(__name__)
 
 class ResearchChain:
     """Handles research skills with tool calling"""
@@ -15,16 +19,17 @@ class ResearchChain:
         messages = [HumanMessage(content=prompt)]
         
         for iteration in range(self.max_iterations):
-            print(f"=== Research Iteration {iteration + 1} ===")
+            logger.info("Research iteration", extra={"iteration": iteration + 1})
             
-            # Get LLM response with tools
             llm_with_tools = self.llm.bind_tools(list(self.tools.values()))
             response = llm_with_tools.invoke(messages)
             messages.append(response)
             
-            # Execute any tool calls
             if response.tool_calls:
-                print(f"Executing {len(response.tool_calls)} tool calls")
+                logger.info(
+                    "Executing tool calls",
+                    extra={"num_tool_calls": len(response.tool_calls)},
+                )
                 for tool_call in response.tool_calls:
                     result = self._execute_tool(tool_call)
                     tool_message = ToolMessage(
@@ -34,10 +39,8 @@ class ResearchChain:
                     messages.append(tool_message)
                 continue
             else:
-                # No more tools needed, parse final response
                 return output_parser.parse(response.content)
         
-        # Fallback: structured output
         structured_llm = self.llm.with_structured_output(output_parser.pydantic_object)
         return structured_llm.invoke(messages)
     
@@ -46,11 +49,11 @@ class ResearchChain:
         tool_name = tool_call['name']
         tool_args = tool_call['args']
         
-        print(f"🔍 {tool_name}: {tool_args}")
-        
+        logger.debug("Invoking tool", extra={"tool_name": tool_name, "tool_args": tool_args})
+
         if tool_name in self.tools:
             result = self.tools[tool_name].invoke(tool_args)
-            print(f"📊 Result: {str(result)}...")
+            logger.debug("Tool result", extra={"tool_name": tool_name})
             return str(result)
         else:
             return f"Error: Tool {tool_name} not found"
