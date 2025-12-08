@@ -14,10 +14,10 @@ AVAILABLE SUBSKILLS:
 --------------------
 choose from the following subskills to plan the next steps. 
 Each subskill has a skill_name and a description of when_to_use it (format - <skill_name>: <when_to_use>).
+
 {subskills_text}
 
-Return a list of subskills to apply in this order. Format:
-["skill_1", "skill_2", ...]
+Return the 2-3 most relevant subskills (no fewer than two, no more than three) in execution order. For each, provide a justification for why it is needed now.
 """
 
 EXECUTOR_PROMPT_TEMPLATE = """You are the Executor agent for the canonical node `{canonical_node}` within the `{stage}` stage.
@@ -60,11 +60,6 @@ AGGREGATION TASK:
 SUBSKILL OUTPUTS TO AGGREGATE {num_outputs} outputs):
 {outputs_text}
 
-AGGREGATION INSTRUCTIONS:
-{aggregator_focus}
-
 OUTPUT REQUIREMENTS:
 {aggregator_output}
-
-Provide a consolidated result that synthesizes all subskill outputs into a coherent summary.
 """

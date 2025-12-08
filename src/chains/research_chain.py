@@ -9,7 +9,7 @@ logger = get_logger(__name__)
 class ResearchChain:
     """Handles research skills with tool calling"""
     
-    def __init__(self, llm, tools: List[BaseTool], max_iterations: int = 2):
+    def __init__(self, llm, tools: List[BaseTool], max_iterations: int = 1):
         self.llm = llm
         self.tools = {tool.name: tool for tool in tools}
         self.max_iterations = max_iterations

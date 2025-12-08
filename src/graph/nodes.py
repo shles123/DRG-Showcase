@@ -11,11 +11,7 @@ from tools.tool_loader import get_tools
 from chains.research_chain import ResearchChain
 from utils.critique_utils import is_critique_node
 from utils.debug_utils import state_tracker
-from utils.print_utils import (
-    print_planner_results,
-    print_skill_completion,
-    print_aggregation_details,
-)
+
 
 
 logger = get_logger(__name__)
@@ -164,7 +160,11 @@ def planner_node(state: MainState) -> Callable:
         structured_llm = llm.with_structured_output(PlannerOutput)
         response = structured_llm.invoke(prompt)
         
-        state.selected_subskills = response.selected_subskills
+        selected = response.selected_subskills[:3]
+        if len(selected) < 2:
+            raise ValueError("Planner must select at least two subskills")
+
+        state.selected_subskills = selected
     
     except Exception as e:
         state_tracker.capture_error_state()
@@ -276,12 +276,6 @@ def aggregator_node(state: MainState) -> MainState:
         canonical_output.aggregate_summary = aggregated_result.content
         setattr(stage_state, state.cur_canonical_node, canonical_output)
         state_tracker.update(state)
-        # print_aggregation_details(
-        #     state.cur_canonical_node,
-        #     canonical_output.subskill_outputs,
-        #     aggregated_result,
-        #     logger=logger,
-        # )
 
     except Exception as e:
         state_tracker.capture_error_state()
