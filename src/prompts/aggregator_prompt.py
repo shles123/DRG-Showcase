@@ -10,7 +10,6 @@ def build_aggregator_prompt(state: BaseModel, outputs: list) -> str:
     template = get_canonical_template(state.cur_canonical_node)
     explanation = template["explanation"]
     aggregator_task = template["aggregator_task"]
-    aggregator_focus = template["aggregator_focus"]
     aggregator_output = template["aggregator_output"]
     
     # Format outputs
@@ -24,7 +23,6 @@ def build_aggregator_prompt(state: BaseModel, outputs: list) -> str:
         aggregator_task=aggregator_task,
         num_outputs=len(outputs),
         outputs_text=outputs_text,
-        aggregator_focus=aggregator_focus,
         aggregator_output=aggregator_output
     )
     
@@ -74,5 +72,13 @@ def _format_outputs_text(outputs: list) -> str:
             outputs_text += f"Addressed Issue: {output['addressed_issue']}\n"
         if 'nudge_text' in output:
             outputs_text += f"Nudge: {output['nudge_text']}\n"
+
+        # Response drafting outputs
+        if 'draft_content' in output:
+            outputs_text += f"Draft: {output['draft_content']}\n"
+        if 'feedback' in output and output['feedback']:
+            outputs_text += f"Feedback: {output['feedback']}\n"
+        if 'finalized_draft' in output:
+            outputs_text += f"Finalized Draft: {output['finalized_draft']}\n"
     
     return outputs_text

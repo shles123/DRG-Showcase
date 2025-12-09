@@ -1,21 +1,19 @@
 from parsers import *
 from prompts.planner_prompt import build_planner_prompt
 from graph.state_types import MainState
-from typing import Callable
+from typing import Callable, Any
 from llms.llm import create_openai_llm
 from utils.logging_utils import get_logger
 from utils.subskill_utils import load_subskill
 from prompts.executor_prompt import build_executor_prompt
 from prompts.aggregator_prompt import build_aggregator_prompt
 from tools.tool_loader import get_tools
-from chains.research_chain import ResearchChain
+from agents.research_agent import create_research_agent
 from utils.critique_utils import is_critique_node
 from utils.debug_utils import state_tracker
-from utils.print_utils import (
-    print_planner_results,
-    print_skill_completion,
-    print_aggregation_details,
-)
+from langchain_core.messages import HumanMessage
+import asyncio
+
 
 
 logger = get_logger(__name__)
@@ -164,7 +162,11 @@ def planner_node(state: MainState) -> Callable:
         structured_llm = llm.with_structured_output(PlannerOutput)
         response = structured_llm.invoke(prompt)
         
-        state.selected_subskills = response.selected_subskills
+        selected = response.selected_subskills[:3]
+        if len(selected) < 2:
+            raise ValueError("Planner must select at least two subskills")
+
+        state.selected_subskills = selected
     
     except Exception as e:
         state_tracker.capture_error_state()
@@ -178,44 +180,78 @@ def planner_node(state: MainState) -> Callable:
     )
     return state
 
-def execute_skills_node(state: MainState) -> MainState:
+
+
+
+async def process_single_subskill(state: MainState, selected_skill: Any, order: int) -> dict:
+    """
+    Helper function to process a single subskill asynchronously.
+    """
+    logger.info(
+        "Processing subskill",
+        extra={"skill_name": selected_skill.skill_name, "order": order},
+    )
+    
+    try:
+        metadata = load_subskill(state.cur_stage, state.cur_canonical_node, selected_skill.skill_name)
+        parser = OUTPUT_SCHEMA_REGISTRY[metadata["output_schema"]]
+        format_instructions = parser.get_format_instructions()
+        raw_prompt = build_executor_prompt(state, metadata, format_instructions)
+        logger.debug("Executor prompt prepared", extra={"canonical_node": state.cur_canonical_node})
+
+        if metadata.get("requires_tool", False):
+            tools = get_tools(metadata["tool_names"])
+            research_agent = create_research_agent(llm, tools, max_tool_calls=1)
+            
+            initial_state = {"messages": [HumanMessage(content=raw_prompt)]}
+            final_state = await research_agent.ainvoke(initial_state)
+            
+            last_msg = final_state["messages"][-1]
+            response = parser.parse(last_msg.content)
+        else:
+            structured_llm = llm.with_structured_output(parser.pydantic_object)
+            response = await structured_llm.ainvoke(raw_prompt)
+
+        logger.debug("Skill execution complete", extra={"skill_name": selected_skill.skill_name})
+        
+        # Convert BaseModel to dict before storing
+        if hasattr(response, 'model_dump'):  # Pydantic v2
+            serialized_response = response.model_dump()
+        elif hasattr(response, 'dict'):  # Pydantic v1
+            serialized_response = response.dict()
+        else:
+            serialized_response = dict(response)
+
+        return serialized_response
+
+    except Exception as e:
+        logger.error(
+            f"Error executing subskill {selected_skill.skill_name}", 
+            extra={"error": str(e)}
+        )
+        # Return a structured error dict so we don't crash the whole gather
+        return {
+            "skill_name": selected_skill.skill_name,
+            "error": str(e),
+            "status": "failed"
+        }
+
+
+async def execute_skills_node(state: MainState) -> MainState:
     logger.info(
         "Executor started task",
         extra={"canonical_node": state.cur_canonical_node, "stage": state.cur_stage},
     )
     
     try:
-        results = []
-        for i, selected_skill in enumerate(state.selected_subskills):
-            logger.info(
-                "Processing subskill",
-                extra={"skill_name": selected_skill.skill_name, "order": i + 1},
-            )
-            
-            metadata = load_subskill(state.cur_stage, state.cur_canonical_node, selected_skill.skill_name)
-            parser = OUTPUT_SCHEMA_REGISTRY[metadata["output_schema"]]
-            format_instructions = parser.get_format_instructions()
-            raw_prompt = build_executor_prompt(state, metadata, format_instructions)
-            logger.debug("Executor prompt prepared", extra={"canonical_node": state.cur_canonical_node})
-            if metadata.get("requires_tool", False):
-                tools = get_tools(metadata["tool_names"])
-                research_chain = ResearchChain(llm, tools)
-                response = research_chain.execute(raw_prompt, parser)
-            else:
-                structured_llm = llm.with_structured_output(parser.pydantic_object)
-                response = structured_llm.invoke(raw_prompt)
-
-            logger.debug("Skill execution complete", extra={"skill_name": selected_skill.skill_name})
-            
-            # Convert BaseModel to dict before storing
-            if hasattr(response, 'model_dump'):  # Pydantic v2
-                serialized_response = response.model_dump()
-            elif hasattr(response, 'dict'):  # Pydantic v1
-                serialized_response = response.dict()
-            else:
-                serialized_response = dict(response)
-
-            results.append(serialized_response)
+        # Create tasks for all subskills
+        tasks = [
+            process_single_subskill(state, selected_skill, i + 1)
+            for i, selected_skill in enumerate(state.selected_subskills)
+        ]
+        
+        # Run them in parallel
+        results = await asyncio.gather(*tasks)
 
         logger.info(
             "Completed executing subskills",
@@ -276,12 +312,6 @@ def aggregator_node(state: MainState) -> MainState:
         canonical_output.aggregate_summary = aggregated_result.content
         setattr(stage_state, state.cur_canonical_node, canonical_output)
         state_tracker.update(state)
-        # print_aggregation_details(
-        #     state.cur_canonical_node,
-        #     canonical_output.subskill_outputs,
-        #     aggregated_result,
-        #     logger=logger,
-        # )
 
     except Exception as e:
         state_tracker.capture_error_state()

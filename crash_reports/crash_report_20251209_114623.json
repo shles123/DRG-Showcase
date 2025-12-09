@@ -1,0 +1,57 @@
+{
+  "timestamp": "20251209_114623",
+  "error_message": "No synchronous function provided to \"executor\".\nEither initialize with a synchronous function or invoke via the async API (ainvoke, astream, etc.)",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/noah/Documents/DRG/main.py\", line 61, in main\n    result = app.invoke(state_input)\n  File \"/Users/noah/Documents/DRG/.venv/lib/python3.13/site-packages/langgraph/pregel/main.py\", line 3050, in invoke\n    for chunk in self.stream(\n                 ~~~~~~~~~~~^\n        input,\n        ^^^^^^\n    ...<10 lines>...\n        **kwargs,\n        ^^^^^^^^^\n    ):\n    ^\n  File \"/Users/noah/Documents/DRG/.venv/lib/python3.13/site-packages/langgraph/pregel/main.py\", line 2633, in stream\n    for _ in runner.tick(\n             ~~~~~~~~~~~^\n        [t for t in loop.tasks.values() if not t.writes],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n        schedule_task=loop.accept_push,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ):\n    ^\n  File \"/Users/noah/Documents/DRG/.venv/lib/python3.13/site-packages/langgraph/pregel/_runner.py\", line 167, in tick\n    run_with_retry(\n    ~~~~~~~~~~~~~~^\n        t,\n        ^^\n    ...<10 lines>...\n        },\n        ^^\n    )\n    ^\n  File \"/Users/noah/Documents/DRG/.venv/lib/python3.13/site-packages/langgraph/pregel/_retry.py\", line 42, in run_with_retry\n    return task.proc.invoke(task.input, config)\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/noah/Documents/DRG/.venv/lib/python3.13/site-packages/langgraph/_internal/_runnable.py\", line 656, in invoke\n    input = context.run(step.invoke, input, config, **kwargs)\n  File \"/Users/noah/Documents/DRG/.venv/lib/python3.13/site-packages/langgraph/_internal/_runnable.py\", line 333, in invoke\n    raise TypeError(\n    ...<3 lines>...\n    )\nTypeError: No synchronous function provided to \"executor\".\nEither initialize with a synchronous function or invoke via the async API (ainvoke, astream, etc.)\nDuring task with name 'executor' and id 'bed433fe-8c67-1b97-320b-7c3243b07ceb'\n",
+  "error_state": null,
+  "last_known_state": {
+    "input_text": "\n    BREAKING Syrian Druze have burned the Israeli flag in the centre of Suweida ( Suwayda ) and fired on it for good measure. The Druze are now \n    looking for the individual who snuck it in. Syrian Druze hate Israel. Don’t believe the Mossad psyops. Unfortunately, some weak minded \n    individuals in Sweida are aligning with Israel, and Israel is trying to rely on them to further its agenda. Hopefully , the people \n    remain steadfast in their principles and reject any foreign interference.\n    ",
+    "context": null,
+    "psy_analysis": null,
+    "psy_nudge": null,
+    "response": null,
+    "cur_stage": "crs",
+    "cur_canonical_node": "ctx_research",
+    "selected_subskills": [
+      {
+        "skill_name": "event_reference_detector",
+        "justification": "The post mentions a specific event involving the burning of the Israeli flag in Suweida by Syrian Druze. This requires understanding the context of this event, its historical significance, and any related political or social dynamics."
+      },
+      {
+        "skill_name": "identified_framework_search",
+        "justification": "The post reflects a strong ideological stance against Israel and mentions 'Mossad psyops' and 'foreign interference.' This suggests an underlying worldview that needs exploration to understand the broader ideological context and potential biases."
+      },
+      {
+        "skill_name": "cultural_signal_analysis",
+        "justification": "The act of burning a flag is a powerful cultural symbol. Analyzing this can provide insights into the cultural and historical significance of such actions within the Druze community and the broader Syrian context."
+      }
+    ],
+    "crs": {
+      "status": "in_progress",
+      "ctx_research": null,
+      "ctx_synthesis": null,
+      "ctx_critique": null
+    },
+    "pdms": {
+      "status": "pending",
+      "psy_classifier": null,
+      "psy_nudge": null,
+      "psy_critique": null
+    },
+    "rds": {
+      "status": "pending",
+      "draft_generator": null,
+      "draft_finalizer": null,
+      "draft_critique": null
+    }
+  },
+  "logs": [
+    "2025-12-09 11:46:18,489 | INFO | __main__ | Starting workflow execution...",
+    "2025-12-09 11:46:18,490 | INFO | graph.nodes | Global supervisor entered",
+    "2025-12-09 11:46:18,490 | INFO | graph.nodes | Global supervisor finished",
+    "2025-12-09 11:46:18,490 | INFO | graph.nodes | CRS supervisor entered",
+    "2025-12-09 11:46:18,490 | INFO | graph.nodes | Planner started task",
+    "2025-12-09 11:46:18,492 | DEBUG | graph.nodes | Planner prompt prepared",
+    "2025-12-09 11:46:23,689 | INFO | graph.nodes | Planner finished task",
+    "2025-12-09 11:46:23,691 | ERROR | __main__ | Workflow Failed: No synchronous function provided to \"executor\".\nEither initialize with a synchronous function or invoke via the async API (ainvoke, astream, etc.)"
+  ]
+}

@@ -1,4 +1,4 @@
-from typing import Optional, Any
+from typing import Optional
 from graph.state_types import MainState
 
 class StateTracker:
