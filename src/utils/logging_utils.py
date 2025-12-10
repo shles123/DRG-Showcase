@@ -1,21 +1,30 @@
 import logging
+import os
+from datetime import datetime
 from typing import Any, Dict
 
-
 LOG_FORMAT = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+LOG_DIR = "logs"
 
 
-class InMemoryHandler(logging.Handler):
-    def __init__(self):
-        super().__init__()
-        self.logs: list[str] = []
+def setup_llm_tracer():
+    """Traces llm calls with corresponding metadata. Stores in jsonl"""
+    
+    tracer = logging.getLogger("llm_tracer")
+    tracer.setLevel(logging.INFO)
+    tracer.propagate = False
+    
+    if tracer.hasHandlers():
+        return tracer
+    
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    trace_file = os.path.join(LOG_DIR, f"trace_{timestamp}.jsonl")
 
-    def emit(self, record: logging.LogRecord):
-        log_entry = self.format(record)
-        self.logs.append(log_entry)
-
-    def reset(self):
-        self.logs.clear()
+    file_handler = logging.FileHandler(trace_file)
+    file_handler.setFormatter(logging.Formatter('%(message)s'))
+    tracer.addHandler(file_handler)
+    
+    return tracer
 
 
 class ContextLoggerAdapter(logging.LoggerAdapter):
@@ -30,27 +39,20 @@ class ContextLoggerAdapter(logging.LoggerAdapter):
         return msg, kwargs
 
 
-in_memory_handler = InMemoryHandler()
-in_memory_handler.setFormatter(logging.Formatter(LOG_FORMAT))
-
-console_handler = logging.StreamHandler()
-console_handler.setFormatter(logging.Formatter(LOG_FORMAT))
-
-
-def _ensure_handlers(logger: logging.Logger) -> None:
-    if not any(isinstance(h, logging.StreamHandler) for h in logger.handlers):
-        logger.addHandler(console_handler)
-    if not any(isinstance(h, InMemoryHandler) for h in logger.handlers):
-        logger.addHandler(in_memory_handler)
-
-
 def get_logger(name: str = "drg", **context: Any) -> logging.Logger:
-    """Return a configured logger with optional contextual metadata."""
-
+    """
+    Returns a configured logger that prints to the Console.
+    Use this for system status, errors, and flow control.
+    """
     logger = logging.getLogger(name)
-    logger.setLevel(logging.DEBUG)
-    _ensure_handlers(logger)
+    
+    if not logger.handlers:
+        console_handler = logging.StreamHandler()
+        console_handler.setFormatter(logging.Formatter(LOG_FORMAT))
+        logger.addHandler(console_handler)
+        logger.setLevel(logging.INFO)
 
     if context:
         return ContextLoggerAdapter(logger, context)
+
     return logger

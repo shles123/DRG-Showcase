@@ -17,8 +17,7 @@ src/drg.egg-info/
 build/
 dist/
 
-# Jupyter
-.ipynb_checkpoints/
+logs/
 
 # LangGraph dev artifacts
 .langgraph_api/

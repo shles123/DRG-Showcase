@@ -1,4 +1,6 @@
 from parsers import *
+import time
+import logging
 from prompts.planner_prompt import build_planner_prompt
 from graph.state_types import MainState
 from typing import Callable, Any
@@ -10,14 +12,15 @@ from prompts.aggregator_prompt import build_aggregator_prompt
 from tools.tool_loader import get_tools
 from agents.research_agent import create_research_agent
 from utils.critique_utils import is_critique_node
-from utils.debug_utils import state_tracker
 from langchain_core.messages import HumanMessage
 import asyncio
+import json
+from datetime import datetime
 
 
 
 logger = get_logger(__name__)
-
+llm_tracer = logging.getLogger("llm_tracer")
 llm = create_openai_llm()
 
 def global_supervisor_node(state: MainState) -> MainState:
@@ -66,8 +69,6 @@ def crs_supervisor_node(state: MainState) -> MainState:
 
     else:
         raise ValueError(f"Unexpected CRS step: {state.cur_canonical_node}")
-
-    state_tracker.update(state)
     logger.info(
         "CRS supervisor exiting",
         extra={"next_canonical_node": state.cur_canonical_node},
@@ -105,8 +106,6 @@ def pdms_supervisor_node(state: MainState) -> MainState:
 
     else:
         raise ValueError(f"Unexpected PDMS step: {state.cur_canonical_node}")
-
-    state_tracker.update(state)
     logger.info(
         "PDMS supervisor exiting",
         extra={"next_canonical_node": state.cur_canonical_node},
@@ -141,8 +140,6 @@ def rds_supervisor_node(state: MainState) -> MainState:
 
     else:
         raise ValueError(f"Unexpected RDMS step: {state.cur_canonical_node}")
-
-    state_tracker.update(state)
     logger.info(
         "RDS supervisor exiting",
         extra={"next_canonical_node": state.cur_canonical_node},
@@ -159,21 +156,47 @@ def planner_node(state: MainState) -> Callable:
         cur_canonical_node = state.cur_canonical_node
         prompt = build_planner_prompt(state, cur_canonical_node)
         logger.debug("Planner prompt prepared", extra={"canonical_node": state.cur_canonical_node})
-        structured_llm = llm.with_structured_output(PlannerOutput)
-        response = structured_llm.invoke(prompt)
         
-        selected = response.selected_subskills[:3]
+        structured_llm = llm.with_structured_output(PlannerOutput, include_raw=True)
+        
+        start = time.perf_counter()
+        result = structured_llm.invoke(prompt)
+        duration = time.perf_counter() - start
+        
+        parsed_output = result["parsed"]
+        raw_message = result["raw"]
+        
+        if hasattr(raw_message, "response_metadata"):
+            metrics = raw_message.response_metadata.get("token_usage", {})
+            finish_reason = raw_message.response_metadata.get("finish_reason")
+            fingerprint = raw_message.response_metadata.get("system_fingerprint")
+        else:
+            metrics, finish_reason, fingerprint = {}, None, None
+
+        llm_tracer.info(json.dumps({
+            "timestamp": datetime.now().isoformat(),
+            "canonical_node": state.cur_canonical_node,
+            "node": "planner",
+            "model": "gpt-4o",
+            "latency_sec": duration,
+            "finish_reason": finish_reason,
+            "fingerprint": fingerprint,
+            "metrics": dict(metrics),
+            "interaction": {
+                "input": str(prompt),
+                "output": raw_message.content
+            }
+        }))
+        
+        selected = parsed_output.selected_subskills[:3]
         if len(selected) < 2:
             raise ValueError("Planner must select at least two subskills")
 
         state.selected_subskills = selected
     
     except Exception as e:
-        state_tracker.capture_error_state()
         raise
-    
-    state_tracker.update(state)
-    # print_planner_results(response.selected_subskills, logger=logger)
+
     logger.info(
         "Planner finished task",
         extra={"canonical_node": state.cur_canonical_node},
@@ -204,13 +227,74 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             research_agent = create_research_agent(llm, tools, max_tool_calls=1)
             
             initial_state = {"messages": [HumanMessage(content=raw_prompt)]}
+            
+            start = time.perf_counter()
             final_state = await research_agent.ainvoke(initial_state)
+            duration = time.perf_counter() - start
             
             last_msg = final_state["messages"][-1]
+            
+            # Log Tool Execution (Strict Schema)
+            if hasattr(last_msg, "response_metadata"):
+                metrics = last_msg.response_metadata.get("token_usage", {})
+                finish_reason = last_msg.response_metadata.get("finish_reason")
+                fingerprint = last_msg.response_metadata.get("system_fingerprint")
+            else:
+                metrics, finish_reason, fingerprint = {}, None, None
+
+            llm_tracer.info(json.dumps({
+                "timestamp": datetime.now().isoformat(),
+                "canonical_node": state.cur_canonical_node,
+                "node": "executor",
+                "subskill": selected_skill.skill_name,
+                "model": "gpt-4o",
+                "latency_sec": duration,
+                "finish_reason": finish_reason,
+                "fingerprint": fingerprint,
+                "metrics": dict(metrics),
+                "interaction": {
+                    "input": raw_prompt,
+                    "output": last_msg.content
+                }
+            }))
+
             response = parser.parse(last_msg.content)
         else:
-            structured_llm = llm.with_structured_output(parser.pydantic_object)
-            response = await structured_llm.ainvoke(raw_prompt)
+            # Standard Execution
+            structured_llm = llm.with_structured_output(parser.pydantic_object, include_raw=True)
+            
+            # Execute & Measure Latency
+            start = time.perf_counter()
+            result = await structured_llm.ainvoke(raw_prompt)
+            duration = time.perf_counter() - start
+            
+            # Unpack
+            response = result["parsed"]
+            raw_message = result["raw"]
+            
+            # Log Standard (Strict Schema)
+            if hasattr(raw_message, "response_metadata"):
+                metrics = raw_message.response_metadata.get("token_usage", {})
+                finish_reason = raw_message.response_metadata.get("finish_reason")
+                fingerprint = raw_message.response_metadata.get("system_fingerprint")
+            else:
+                metrics, finish_reason, fingerprint = {}, None, None
+
+            llm_tracer.info(json.dumps({
+                "timestamp": datetime.now().isoformat(),
+                "canonical_node": state.cur_canonical_node,
+                "node": "executor",
+                "subskill": selected_skill.skill_name,
+                "model": "gpt-4o",
+                "latency_sec": duration,
+                "finish_reason": finish_reason,
+                "fingerprint": fingerprint,
+                "metrics": dict(metrics),
+                "interaction": {
+                    "input": raw_prompt,
+                    "output": raw_message.content
+                }
+            }))
 
         logger.debug("Skill execution complete", extra={"skill_name": selected_skill.skill_name})
         
@@ -262,10 +346,8 @@ async def execute_skills_node(state: MainState) -> MainState:
         stage = state.cur_stage
         substate = getattr(state, stage)
         setattr(substate, state.cur_canonical_node, output)
-        state_tracker.update(state)
 
     except Exception as e:
-        state_tracker.capture_error_state()
         raise
 
     logger.info(
@@ -307,14 +389,39 @@ def aggregator_node(state: MainState) -> MainState:
         
         prompt = build_aggregator_prompt(state, canonical_output.subskill_outputs)
         logger.debug("Aggregator prompt prepared", extra={"canonical_node": state.cur_canonical_node})
-        aggregated_result = llm.invoke(prompt)
         
+        # Execute & Measure Latency
+        start = time.perf_counter()
+        aggregated_result = llm.invoke(prompt)
+        duration = time.perf_counter() - start
+        
+        # Log Aggregator (Strict Schema)
+        if hasattr(aggregated_result, "response_metadata"):
+            metrics = aggregated_result.response_metadata.get("token_usage", {})
+            finish_reason = aggregated_result.response_metadata.get("finish_reason")
+            fingerprint = aggregated_result.response_metadata.get("system_fingerprint")
+        else:
+            metrics, finish_reason, fingerprint = {}, None, None
+
+        llm_tracer.info(json.dumps({
+            "timestamp": datetime.now().isoformat(),
+            "canonical_node": state.cur_canonical_node,
+            "node": "aggregator",
+            "model": "gpt-4o",
+            "latency_sec": duration,
+            "finish_reason": finish_reason,
+            "fingerprint": fingerprint,
+            "metrics": dict(metrics),
+            "interaction": {
+                "input": str(prompt),
+                "output": aggregated_result.content
+            }
+        }))
+
         canonical_output.aggregate_summary = aggregated_result.content
         setattr(stage_state, state.cur_canonical_node, canonical_output)
-        state_tracker.update(state)
 
     except Exception as e:
-        state_tracker.capture_error_state()
         raise
     logger.info(
         "Aggregator finished task",
