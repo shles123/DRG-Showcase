@@ -2,6 +2,7 @@ import streamlit as st
 import json
 import os
 import glob
+from datetime import datetime
 
 # --- CONFIGURATION ---
 st.set_page_config(page_title="DRG Flight Recorder", layout="wide", page_icon="✈️")
@@ -40,6 +41,7 @@ st.sidebar.title("🎛️ Flight Control")
 
 # Get all log files (both traces and crashes)
 files = glob.glob(os.path.join(LOG_DIR, "*"))
+# Filter for .jsonl (traces) and .json (crashes)
 files = [f for f in files if f.endswith(".jsonl") or f.endswith(".json")]
 
 if not files:
@@ -87,27 +89,47 @@ else:
         st.warning("File is empty.")
         st.stop()
 
-    # Metrics Summary
-    total_tokens = sum([l.get('metrics', {}).get('total_tokens', 0) for l in logs])
-    total_calls = len(logs)
+    # --- FILTER LOGIC (MOVED UP) ---
+    # We filter *before* calculating metrics so the top bar is dynamic
+    all_nodes = list(set([l.get('node', 'Unknown') for l in logs]))
+    
+    # Sidebar Filters
+    st.sidebar.divider()
+    selected_nodes = st.sidebar.multiselect("Filter by Node", all_nodes, default=all_nodes)
+    
+    # Apply Filter
+    filtered_logs = [l for l in logs if l.get('node') in selected_nodes]
+
+    # --- DYNAMIC METRICS SUMMARY ---
+    total_tokens = sum([l.get('metrics', {}).get('total_tokens', 0) for l in filtered_logs])
+    total_calls = len(filtered_logs)
     
     # Calculate total duration (if latency exists)
-    total_latency = sum([l.get('latency_sec', 0) for l in logs])
+    total_latency = sum([l.get('latency_sec', 0) for l in filtered_logs])
+    avg_latency = (total_latency / total_calls) if total_calls > 0 else 0
     
-    # Display Top Metrics
+    # Calculate Cache Hits (Sum of all calls)
+    total_cached = sum([
+        l.get('metrics', {}).get('prompt_tokens_details', {}).get('cached_tokens', 0) 
+        for l in filtered_logs
+    ])
+
+    # Display Top Metrics (Now Dynamic!)
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("LLM Calls", total_calls)
+    c1.metric("LLM Calls (Filtered)", total_calls)
     c2.metric("Total Tokens", f"{total_tokens:,}")
-    c3.metric("Avg Latency", f"{total_latency/total_calls:.2f}s" if total_calls else "0s")
-    c4.metric("Est. Cost", f"${(total_tokens / 1000) * 0.01:.4f}") # Rough estimate ($0.01/1k)
+    c3.metric("Avg Latency", f"{avg_latency:.2f}s")
+    
+    # Cost Estimate (very rough: $2.50/1m input, $10/1m output -> avg ~$5/1m -> $0.005/1k)
+    # Adjust this multiplier based on your actual model mix (e.g. gpt-4o vs mini)
+    est_cost = (total_tokens / 1_000_000) * 5.00 
+    c4.metric("Est. Cost", f"${est_cost:.4f}")
+
+    # Extra Row for Cache Stats
+    if total_cached > 0:
+        st.caption(f"♻️ **Cache Savings:** {total_cached:,} tokens ({(total_cached/total_tokens)*100:.1f}% of total)")
 
     st.divider()
-
-    # Filter by Node
-    all_nodes = list(set([l.get('node', 'Unknown') for l in logs]))
-    selected_node = st.sidebar.multiselect("Filter by Node", all_nodes, default=all_nodes)
-    
-    filtered_logs = [l for l in logs if l.get('node') in selected_node]
 
     # Render List
     for entry in filtered_logs:
@@ -118,25 +140,41 @@ else:
         metrics = entry.get('metrics', {})
         interaction = entry.get('interaction', {})
         
+        # Extract Cached Tokens for this specific call
+        cached = metrics.get('prompt_tokens_details', {}).get('cached_tokens', 0)
+        
         # Color coding for badge
         badge_color = "blue" if node == "planner" else "orange" if node == "executor" else "green"
         
+        # Cache Badge Logic
+        cache_badge = f" ♻️{cached}" if cached > 0 else ""
+
         # Row Header
-        header = f"**{time_str}** | :{badge_color}[{node.upper()}] {subskill} | ⚡ {metrics.get('total_tokens', 0)} toks | ⏱️ {entry.get('latency_sec', 0)}s"
+        header = (
+            f"**{time_str}** | "
+            f":{badge_color}[{node.upper()}] {subskill} | "
+            f"⚡ {metrics.get('total_tokens', 0)} toks{cache_badge} | "
+            f"⏱️ {entry.get('latency_sec', 0)}s"
+        )
         
         with st.expander(header):
             # Metadata Grid
-            mc1, mc2, mc3 = st.columns(3)
+            mc1, mc2, mc3, mc4 = st.columns(4)
             mc1.caption(f"**Model:** {entry.get('model')}")
-            mc2.caption(f"**Finish Reason:** {entry.get('finish_reason')}")
-            mc3.caption(f"**Cache Hits:** {metrics.get('cache_hits', 0)}")
+            mc2.caption(f"**Finish:** {entry.get('finish_reason')}")
+            mc3.caption(f"**Fingerprint:** {entry.get('fingerprint', 'N/A')}")
+            
+            # Highlight Cache in the details view
+            mc4.metric("Cached Tokens", f"{cached}", delta_color="normal" if cached == 0 else "off")
 
             # Interaction
-            st.markdown("#### 📥 Input")
-            st.info(interaction.get('input', 'No input logged'))
+            if 'input' in interaction:
+                st.markdown("#### 📥 Input")
+                st.info(interaction['input'])
             
-            st.markdown("#### 📤 Output")
-            st.success(interaction.get('output', 'No output logged'))
+            if 'output' in interaction:
+                st.markdown("#### 📤 Output")
+                st.success(interaction['output'])
             
             # Raw Data Access
             with st.popover("View Raw JSON"):
