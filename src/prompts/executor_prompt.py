@@ -1,6 +1,5 @@
-from utils.prompt_utils import get_canonical_template
+from utils.prompt_utils import get_canonical_template, load_prompt_string
 from utils.state_utils import extract_state_value
-from prompts.prompt_templates import EXECUTOR_PROMPT_TEMPLATE
 from typing import Any
 from pydantic import BaseModel
 
@@ -16,7 +15,8 @@ def build_executor_prompt(state: BaseModel, metadata: dict, format_instructions:
     
     field_blocks_text = "".join(field_blocks)
 
-    prompt = EXECUTOR_PROMPT_TEMPLATE.format(
+    prompt_template = load_prompt_string("templates/executor_template.md")
+    prompt = prompt_template.format(
         canonical_node=state.cur_canonical_node,
         stage=state.cur_stage,
         explanation=explanation,

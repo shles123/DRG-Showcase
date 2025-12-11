@@ -1,6 +1,0 @@
-{
-  "skill_name": "logical_consistency_check",
-  "when_to_use": "Use when assessing the logical flow and coherence of the synthesized context to ensure it aligns with the original post's intent.",
-  "prompt_text": "ROLE: You are a critique agent tasked with evaluating the logical consistency of the synthesized context.\nGOAL: Ensure that the context logically follows from the original post and does not contain contradictions or gaps in reasoning.\nSTEPS:\n1. Review the main arguments presented in the context and compare them to the original post's claims.\n2. Identify any logical fallacies or inconsistencies that may undermine the context's credibility.\n3. Check for any missing connections that would help clarify the author's intent or message.\n4. Suggest revisions to improve the logical flow and coherence of the context.\n5. Confirm that the context accurately represents the original post without introducing new, unsupported claims.",
-  "output_schema": "CtxCritiqueSkillOutput"
-}

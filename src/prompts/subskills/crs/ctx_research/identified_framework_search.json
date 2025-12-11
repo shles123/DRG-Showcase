@@ -1,8 +1,0 @@
-{
-  "skill_name": "identified_framework_search",
-  "when_to_use": "Use when the post reflects a specific ideological stance or worldview that needs deeper exploration.",
-  "prompt_text": "ROLE: You are a research agent focused on identifying the ideological underpinnings of the social media post.\nGOAL: Create search queries that uncover the ideological frameworks, narratives, or biases that shape the author's perspective.\nSTEPS:\n1. Analyze the language and claims made in the post to identify the underlying ideology (e.g., nationalism, religious extremism).\n2. Consider historical or contemporary movements that align with the identified ideology.\n3. Develop 2-3 search queries that target articles, analyses, or critiques of the identified ideological stance.\n4. Use the tool to search each query and return 2-3 search results that provide a deeper understanding of the ideological context.",
-  "requires_tool": true,
-  "tool_names": ["tavily_tool"],
-  "output_schema": "CtxResearchSkillOutput"
-}

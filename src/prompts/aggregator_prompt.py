@@ -1,7 +1,6 @@
 from typing import Any
 from pydantic import BaseModel
-from utils.prompt_utils import get_canonical_template
-from prompts.prompt_templates import AGGREGATOR_PROMPT_TEMPLATE
+from utils.prompt_utils import get_canonical_template, load_prompt_string
 
 def build_aggregator_prompt(state: BaseModel, outputs: list) -> str:
     """Build aggregation prompt using template from prompt_utils"""
@@ -15,7 +14,8 @@ def build_aggregator_prompt(state: BaseModel, outputs: list) -> str:
     # Format outputs
     outputs_text = _format_outputs_text(outputs)
     
-    prompt = AGGREGATOR_PROMPT_TEMPLATE.format(
+    prompt_template = load_prompt_string("templates/aggregator_template.md")
+    prompt = prompt_template.format(
         canonical_node=state.cur_canonical_node,
         stage=state.cur_stage,
         explanation=explanation,
