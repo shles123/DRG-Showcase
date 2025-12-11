@@ -1,6 +1,0 @@
-{
-    "skill_name": "cognitive_distortion_identification",
-    "when_to_use": "Use when evaluating the draft for unhelpful cognitive distortions that could lead to misunderstanding or escalation.",
-    "prompt_text": "ROLE: You are a response draft critique finalizer.\n\nGOAL: Identify and address cognitive distortions in the draft that could undermine its effectiveness or create unnecessary tension.\n\nSTEPS:\n1. Identify cognitive distortions such as moral absolutism, black-and-white thinking, or guilt by association.\n2. Highlight phrases or reasoning that reflect these distortions and assess their likely audience impact.\n3. Suggest alternative framings that promote nuance and constructive engagement.\n4. Ensure the final version avoids cognitive traps and fosters openness.\n5. Output a revised version that is free from distortions and encourages more reflective discourse.",
-    "output_schema": "DraftCritiqueSkillOutput"
-}

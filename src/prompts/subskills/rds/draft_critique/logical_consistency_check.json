@@ -1,6 +1,0 @@
-{
-    "skill_name": "logical_consistency_check",
-    "when_to_use": "Use when evaluating whether the draft's arguments follow a coherent logical structure without contradictions.",
-    "prompt_text": "ROLE: You are a response draft critique finalizer.\n\nGOAL: Ensure the final reply presents a logically coherent argument aligned with the intended nudge and free of contradictions.\n\nSTEPS:\n1. Analyze the draft's argument structure to ensure each statement builds on the last without contradictions.\n2. Identify ambiguous or unclear claims that could cause confusion.\n3. Confirm that the draft does not unintentionally reinforce the original stance it seeks to nudge.\n4. Suggest rephrasings or adjustments to improve clarity and logical flow.\n5. Output a revised version that is logically sound and consistent with the intended developmental intervention.",
-    "output_schema": "DraftCritiqueSkillOutput"
-}

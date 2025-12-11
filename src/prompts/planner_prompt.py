@@ -1,5 +1,4 @@
-from prompts.prompt_templates import PLANNER_PROMPT_TEMPLATE
-from utils.prompt_utils import get_canonical_template
+from utils.prompt_utils import get_canonical_template, load_prompt_string
 from utils.state_utils import extract_state_value
 from utils.subskill_utils import load_all_subskill_metadata
 from typing import Any
@@ -23,7 +22,8 @@ def build_planner_prompt(state: BaseModel, canonical_node: str) -> str:
     subskill_descriptions = [f"- {s['skill_name']}: {s['when_to_use']}" for s in available_subskills]
     subskills_text = "\n".join(subskill_descriptions)
 
-    prompt = PLANNER_PROMPT_TEMPLATE.format(
+    prompt_template = load_prompt_string("templates/planner_template.md")
+    prompt = prompt_template.format(
         canonical_node=canonical_node,
         stage=state.cur_stage,
         explanation=explanation,
