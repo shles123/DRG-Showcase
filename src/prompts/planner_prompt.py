@@ -1,6 +1,6 @@
 from utils.prompt_utils import get_canonical_template, load_prompt_string
 from utils.state_utils import extract_state_value
-from utils.subskill_utils import load_all_subskill_metadata
+from utils.prompt_utils import load_all_subskill_metadata
 from typing import Any
 from pydantic import BaseModel
 
@@ -10,7 +10,7 @@ def build_planner_prompt(state: BaseModel, canonical_node: str) -> str:
     explanation = template["explanation"]
     available_subskills = load_all_subskill_metadata(state.cur_stage, canonical_node)
 
-    
+
     required_fields = template["required_fields"]
     field_blocks = []
     for field in required_fields:

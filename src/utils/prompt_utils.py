@@ -1,9 +1,12 @@
 import yaml
 import re
+import logging
 from pathlib import Path
+from typing import List
 
 BASE_PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
 CANONICAL_NODES_DIR = BASE_PROMPTS / "canonical_nodes"
+SUBSKILL_BASE = BASE_PROMPTS / "subskills"
 
 def load_prompt_string(relative_path: str) -> str:
     """
@@ -44,14 +47,9 @@ def load_markdown_with_frontmatter(path: Path) -> dict:
             data = yaml.safe_load(yaml_content) or {}
             body = parts[2]
         except yaml.YAMLError as e:
-            # Fallback if yaml parsing fails, though we should probably raise
             print(f"Error parsing YAML in {path}: {e}")
     
     data["content"] = body.strip()
-    
-    # Parse headers in body if they mimic the old dictionary keys
-    # Looking for # Explanation, # Aggregator Task, # Aggregator Output
-    # Simple regex parser for H1 headers
     
     header_pattern = re.compile(r'^#\s+(.+)$', re.MULTILINE)
     headers = list(header_pattern.finditer(body))
@@ -76,10 +74,41 @@ def get_canonical_template(canonical_name: str) -> dict:
         
     return load_markdown_with_frontmatter(file_path)
 
+
 def get_aggregator_template(canonical_name: str) -> dict:
     """Extract aggregator-specific fields from canonical template"""
     template = get_canonical_template(canonical_name)
     return {
         "task_description": template.get("aggregator_task", f"Aggregate outputs for {canonical_name}"),
         "output_format": template.get("aggregator_output", "Provide a comprehensive summary less than 100 words")
+    }
+
+
+def load_all_subskill_metadata(graph: str, node: str) -> List[dict]:
+    folder = SUBSKILL_BASE / graph / node
+    subskills = []
+
+    for file in folder.glob("*.md"):
+        data = load_markdown_with_frontmatter(file)
+        subskills.append({
+            "skill_name": data.get("skill_name"),
+            "when_to_use": data.get("when_to_use")
+        })
+    return subskills
+
+
+def load_subskill(stage: str, node: str, skill_name: str) -> dict:
+    file = SUBSKILL_BASE / stage / node / f"{skill_name}.md"
+    if not file.exists():
+        raise FileNotFoundError(f"No subskill {skill_name!r} in {stage}/{node}")
+    
+    data = load_markdown_with_frontmatter(file)
+    
+    return {
+        "skill_name":     data.get("skill_name"),
+        "when_to_use":    data.get("when_to_use"),
+        "prompt_text":    data.get("content", ""),
+        "requires_tool":  data.get("requires_tool", False),
+        "tool_names":     data.get("tool_names", []),
+        "output_schema":  data.get("output_schema"),
     }

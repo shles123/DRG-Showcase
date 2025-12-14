@@ -31,9 +31,7 @@ async def main():
         app = build_graph()
         config = {"recursion_limit": 100}
 
-        result = await app.ainvoke(state_input, config=config)
-
-        # print(json.dumps(result, indent=2, ensure_ascii=False, default=custom_encoder))
+        await app.ainvoke(state_input, config=config)
         logger.info("Workflow completed successfully.")
 
     except KeyboardInterrupt:
