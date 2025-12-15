@@ -1,9 +1,8 @@
 from utils.prompt_utils import get_canonical_template, load_prompt_string
 from utils.state_utils import extract_state_value
-from typing import Any
 from pydantic import BaseModel
 
-def build_executor_prompt(state: BaseModel, metadata: dict, format_instructions: str) -> str:
+def build_executor_prompt(state: BaseModel, metadata: dict) -> str:
     template = get_canonical_template(state.cur_canonical_node)
     explanation = template["explanation"]
     required_fields = template["required_fields"]
@@ -23,8 +22,7 @@ def build_executor_prompt(state: BaseModel, metadata: dict, format_instructions:
         field_blocks=field_blocks_text,
         skill_name=metadata["skill_name"],
         when_to_use=metadata["when_to_use"],
-        prompt_text=metadata["prompt_text"],
-        format_instructions=format_instructions
+        prompt_text=metadata["prompt_text"]
     )
 
     return prompt

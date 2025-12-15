@@ -75,13 +75,13 @@ class DraftCritiqueSkillOutput(BaseModel):
     concern_flag: bool = Field(..., description="Flag indicating whether the critique identified a serious concern")
 
 OUTPUT_SCHEMA_REGISTRY = {
-    "CtxResearchSkillOutput": PydanticOutputParser(pydantic_object=CtxResearchSkillOutput),
-    "CtxSynthesizeSkillOutput": PydanticOutputParser(pydantic_object=CtxSynthesizeSkillOutput),
-    "CtxCritiqueSkillOutput": PydanticOutputParser(pydantic_object=CtxCritiqueSkillOutput),
-    "PsyClassifierSkillOutput": PydanticOutputParser(pydantic_object=PsyClassifierSkillOutput),
-    "PsyNudgeSkillOutput": PydanticOutputParser(pydantic_object=PsyNudgeSkillOutput),
-    "PsyCritiqueSkillOutput": PydanticOutputParser(pydantic_object=PsyCritiqueSkillOutput),
-    "DraftGeneratorSkillOutput": PydanticOutputParser(pydantic_object=DraftGeneratorSkillOutput),
-    "DraftFinalizerSkillOutput": PydanticOutputParser(pydantic_object=DraftFinalizerSkillOutput),
-    "DraftCritiqueSkillOutput": PydanticOutputParser(pydantic_object=DraftCritiqueSkillOutput)
+    "CtxResearchSkillOutput": CtxResearchSkillOutput,
+    "CtxSynthesizeSkillOutput": CtxSynthesizeSkillOutput,
+    "CtxCritiqueSkillOutput": CtxCritiqueSkillOutput,
+    "PsyClassifierSkillOutput": PsyClassifierSkillOutput,
+    "PsyNudgeSkillOutput": PsyNudgeSkillOutput,
+    "PsyCritiqueSkillOutput": PsyCritiqueSkillOutput,
+    "DraftGeneratorSkillOutput": DraftGeneratorSkillOutput,
+    "DraftFinalizerSkillOutput": DraftFinalizerSkillOutput,
+    "DraftCritiqueSkillOutput": DraftCritiqueSkillOutput
 }
