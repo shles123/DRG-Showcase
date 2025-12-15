@@ -2,17 +2,16 @@ from typing import Any
 from pydantic import BaseModel
 from utils.prompt_utils import get_canonical_template, load_prompt_string
 
-def build_aggregator_prompt(state: BaseModel, outputs: list) -> str:
+def build_aggregator_prompt(state: BaseModel, subskill_outputs: list) -> str:
     """Build aggregation prompt using template from prompt_utils"""
     
     # Get template info
     template = get_canonical_template(state.cur_canonical_node)
     explanation = template["explanation"]
     aggregator_task = template["aggregator_task"]
-    aggregator_output = template["aggregator_output"]
     
     # Format outputs
-    outputs_text = _format_outputs_text(outputs)
+    outputs_text = _format_outputs_text(subskill_outputs)
     
     prompt_template = load_prompt_string("templates/aggregator_template.md")
     prompt = prompt_template.format(
@@ -21,17 +20,16 @@ def build_aggregator_prompt(state: BaseModel, outputs: list) -> str:
         explanation=explanation,
         input_text=state.input_text,
         aggregator_task=aggregator_task,
-        num_outputs=len(outputs),
+        num_outputs=len(subskill_outputs),
         outputs_text=outputs_text,
-        aggregator_output=aggregator_output
     )
     
     return prompt
 
-def _format_outputs_text(outputs: list) -> str:
+def _format_outputs_text(subskill_outputs: list) -> str:
     """Format outputs for display in prompt"""
     outputs_text = ""
-    for i, output in enumerate(outputs, 1):
+    for i, output in enumerate(subskill_outputs, 1):
         skill_name = output.get('skill_name', f'Skill_{i}')
         outputs_text += f"\n--- {skill_name.upper()} ---\n"
 

@@ -16,5 +16,6 @@ def _require_env_var(name: str) -> str:
 
 
 OPENAI_API_KEY = _require_env_var('OPENAI_API_KEY')
+GOOGLE_API_KEY = _require_env_var('GOOGLE_API_KEY')
 TAVILY_API_KEY = _require_env_var('TAVILY_API_KEY')
-LANGSMITH_API_KEY = os.getenv('LANGSMITH_API_KEY')
+LANGSMITH_API_KEY = _require_env_var('LANGSMITH_API_KEY')

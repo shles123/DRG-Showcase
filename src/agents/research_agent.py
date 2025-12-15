@@ -34,25 +34,38 @@ def create_research_agent(llm, tools, max_tool_calls: int = 1):
         start = time.perf_counter()
         response = llm_with_tools.invoke(messages)
         duration = time.perf_counter() - start
+
+        # Token Extraction (Gemini + OpenAI Support)
+        usage = getattr(response, "usage_metadata", None)
+        if not usage:
+             usage = response.response_metadata.get("token_usage", {})
         
-        if hasattr(response, "response_metadata"):
-            metrics = response.response_metadata.get("token_usage", {})
-            finish_reason = response.response_metadata.get("finish_reason")
-            fingerprint = response.response_metadata.get("system_fingerprint")
-        else:
-            metrics, finish_reason, fingerprint = {}, None, None
+        metrics = {
+            "input_tokens": usage.get("input_tokens") or usage.get("prompt_tokens", 0),
+            "output_tokens": usage.get("output_tokens") or usage.get("completion_tokens", 0),
+            "total_tokens": usage.get("total_tokens", 0),
+            "cache_read": usage.get("cache_read_input_tokens", 0) # <--- Gemini Cache
+        }
+        finish_reason = response.response_metadata.get("finish_reason")
+        fingerprint = response.response_metadata.get("system_fingerprint")
+        
+        output_log = response.content
+        if not output_log and response.tool_calls:
+            t_name = response.tool_calls[0]["name"]
+            t_args = str(response.tool_calls[0]["args"])
+            output_log = f"[TOOL CALL] {t_name}: {t_args}" 
 
         llm_tracer.info(json.dumps({
             "timestamp": datetime.now().isoformat(),
-            "node": "research_agent_model",
+            "node": "research_agent_node",
             "model": "gpt-4o",
             "latency_sec": duration,
             "finish_reason": finish_reason,
             "fingerprint": fingerprint,
-            "metrics": dict(metrics),
+            "metrics": metrics,
             "interaction": {
-                "input": str(messages),
-                "output": response.content
+                "input": str(messages[-1].content),
+                "output": output_log
             }
         }))
 
@@ -67,10 +80,13 @@ def create_research_agent(llm, tools, max_tool_calls: int = 1):
         if not last_message.tool_calls:
             return END
         
-        tool_messages = [m for m in messages if m.type == 'tool']
+        if last_message.tool_calls[0]["name"] == "Submit_Final_Report":
+            return END
         
-        if len(tool_messages) >= max_tool_calls:
-            return "finalized"
+        if len(messages) > max_tool_calls * 2: # heuristic: messages include both ai and tool calls
+             tool_calls_count = sum(1 for m in messages if hasattr(m, "tool_calls") and m.tool_calls)
+             if tool_calls_count >= max_tool_calls:
+                 return "finalized"
             
         return "tools"
 
