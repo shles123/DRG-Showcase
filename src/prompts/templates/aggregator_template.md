@@ -11,6 +11,3 @@ AGGREGATION TASK:
 
 SUBSKILL OUTPUTS TO AGGREGATE {num_outputs} outputs:
 {outputs_text}
-
-OUTPUT REQUIREMENTS:
-{aggregator_output}

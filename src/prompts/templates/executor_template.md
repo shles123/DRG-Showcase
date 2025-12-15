@@ -20,5 +20,5 @@ Now, perform the following subskill based on the EXTRACTED INFORMATION and promp
 
 {prompt_text}
 
-OUTPUT FORMAT INSTRUCTIONS:
-{format_instructions}
+IMPORTANT INSTRUCTION:
+You MUST submit your final response using the `Submit_Final_Report` tool. Do not just output text.
