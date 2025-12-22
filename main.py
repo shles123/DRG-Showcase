@@ -1,12 +1,12 @@
 import sys
-import json
-import traceback
 import asyncio
-from datetime import datetime
-from pydantic import BaseModel
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from graph.builder import build_graph
 from utils.logging_utils import get_logger
-from utils.debug_utils import state_tracker, save_crash_report, custom_encoder
+from utils.debug_utils import state_tracker, save_crash_report
 from utils.logging_utils import setup_llm_tracer
 
 logger = get_logger(__name__)
@@ -29,11 +29,9 @@ async def main():
         logger.info("Starting workflow execution...")
         
         app = build_graph()
-        config = {"recursion_limit": 100}
+        config = {"recursion_limit": 75}
 
-        result = await app.ainvoke(state_input, config=config)
-
-        # print(json.dumps(result, indent=2, ensure_ascii=False, default=custom_encoder))
+        await app.ainvoke(state_input, config=config)
         logger.info("Workflow completed successfully.")
 
     except KeyboardInterrupt:

@@ -18,6 +18,7 @@ build/
 dist/
 
 logs/
+docs/
 
 # LangGraph dev artifacts
 .langgraph_api/

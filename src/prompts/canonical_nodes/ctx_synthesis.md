@@ -11,4 +11,4 @@ The CTX_SYNTHESIS node acts as an interpretive expert that integrates the origin
 Integrate all ctx_synthesis subskill outputs into one cohesive narrative by consolidating their interpretations, reconciling differences, and unifying their perspectives.
 
 # Aggregator Output
-Set aggregate_summary to a plain-text block of 4–6 sentences and set threshold to the averaged critique score as a float between 0.0 and 1.0 (round to two decimals).
+Set aggregate_summary to a plain-text block of 4–6 sentences.

@@ -1,6 +1,11 @@
+import logging
+import asyncio
+import time
+import json
+
 from prompts.planner_prompt import build_planner_prompt
 from utils.logging_utils import get_logger
-from utils.subskill_utils import load_subskill
+from utils.prompt_utils import load_subskill
 from utils.token_metrics_util import extract_token_metrics
 from prompts.executor_prompt import build_executor_prompt
 from prompts.aggregator_prompt import build_aggregator_prompt
@@ -13,10 +18,6 @@ from graph.state_types import MainState
 from typing import Callable, Any
 from datetime import datetime
 from parsers import *
-import logging
-import asyncio
-import time
-import json
 
 
 
@@ -157,7 +158,7 @@ def planner_node(state: MainState) -> Callable:
         prompt = build_planner_prompt(state, cur_canonical_node)
         logger.debug("Planner prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
-        llm = create_llm(model="gpt-4o", temperature=0)
+        llm = create_llm(model="gemini-2.5-flash", temperature=0)
         structured_llm = llm.with_structured_output(PlannerOutput, include_raw=True)
         
         start = time.perf_counter()
@@ -175,7 +176,7 @@ def planner_node(state: MainState) -> Callable:
             "timestamp": datetime.now().isoformat(),
             "canonical_node": state.cur_canonical_node,
             "node": "planner",
-            "model": "gpt-4o",
+            "model": "gemini-2.5-flash",
             "latency_sec": duration,
             "finish_reason": finish_reason,
             "fingerprint": fingerprint,
@@ -202,8 +203,6 @@ def planner_node(state: MainState) -> Callable:
     return state
 
 
-
-
 async def process_single_subskill(state: MainState, selected_skill: Any, order: int) -> dict:
     """
     Helper function to process a single subskill asynchronously.
@@ -215,18 +214,19 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
     
     try:
         metadata = load_subskill(state.cur_stage, state.cur_canonical_node, selected_skill.skill_name)
-        raw_prompt = build_executor_prompt(state, metadata)
         pydantic_class = OUTPUT_SCHEMA_REGISTRY[metadata["output_schema"]]
         
         logger.debug("Executor prompt prepared", extra={"canonical_node": state.cur_canonical_node})
 
         # --- PATH A: RESEARCH (Tools + Schema) ---
         if metadata.get("requires_tool", False):
+            raw_prompt = build_executor_prompt(state, metadata, justification=selected_skill.justification)
+            
             submission_tool = create_submission_tool(pydantic_class)
             search_tools = get_tools(metadata["tool_names"])
             tools = [submission_tool] + search_tools
             
-            agent_llm = create_llm(model="gpt-4o", temperature=0)
+            agent_llm = create_llm(model="gemini-2.5-flash", temperature=0)
             research_agent = create_research_agent(agent_llm, tools, max_tool_calls=1)
             
             initial_state = {"messages": [HumanMessage(content=raw_prompt)]}
@@ -257,7 +257,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                 "canonical_node": state.cur_canonical_node,
                 "node": "executor",
                 "subskill": selected_skill.skill_name,
-                "model": "gpt-4o",
+                "model": "gemini-2.5-flash",
                 "latency_sec": duration,
                 "finish_reason": finish_reason,
                 "fingerprint": fingerprint,
@@ -270,15 +270,14 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
 
         # --- PATH B: STANDARD (Structured Output) ---
         else:
-            llm = create_llm(model="gpt-4o", temperature=0)
+            raw_prompt = build_executor_prompt(state, metadata, justification=selected_skill.justification)
+            llm = create_llm(model="gemini-2.5-flash", temperature=0)
             structured_llm = llm.with_structured_output(pydantic_class, include_raw=True)
             
-            # Execute & Measure Latency
             start = time.perf_counter()
             result = await structured_llm.ainvoke(raw_prompt)
             duration = time.perf_counter() - start
             
-            # Unpack
             response = result["parsed"]
             raw_message = result["raw"]
             
@@ -292,7 +291,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                 "canonical_node": state.cur_canonical_node,
                 "node": "executor",
                 "subskill": selected_skill.skill_name,
-                "model": "gpt-4o",
+                "model": "gemini-2.5-flash",
                 "latency_sec": duration,
                 "finish_reason": finish_reason,
                 "fingerprint": fingerprint,
@@ -394,7 +393,7 @@ def aggregator_node(state: MainState) -> MainState:
         prompt = build_aggregator_prompt(state, canonical_output.subskill_outputs)
         logger.debug("Aggregator prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
-        llm = create_llm(model="gpt-4o", temperature=0)
+        llm = create_llm(model="gemini-2.5-flash", temperature=0)
 
         
         # Execute & Measure Latency
@@ -410,7 +409,7 @@ def aggregator_node(state: MainState) -> MainState:
             "timestamp": datetime.now().isoformat(),
             "canonical_node": state.cur_canonical_node,
             "node": "aggregator",
-            "model": "gpt-4o",
+            "model": "gemini-2.5-flash",
             "latency_sec": duration,
             "finish_reason": finish_reason,
             "fingerprint": fingerprint,

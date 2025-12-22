@@ -5,7 +5,7 @@ from langchain_core.output_parsers import PydanticOutputParser
 # Generic Pydantic Objects
 class SelectedSkill(BaseModel):
     skill_name: str = Field(..., description="Name of the chosen skill")
-    justification: str = Field(..., description="Justification for the chosen subskill and its relevance to the current context")
+    justification: str = Field(..., description="A concise directive explaining exactly what information gap or analytical insight the Executor must uncover using this subskill.")
 
 class PlannerOutput(BaseModel):
     selected_subskills: list[SelectedSkill]
@@ -15,18 +15,24 @@ class CanonicalNodeOutput(BaseModel):
     aggregate_summary: Optional[str] = None
     threshold: Optional[float] = Field(None, description="Aggregate quality score (0.0-1.0) for critique nodes")
 
+
 # CRS Pydantic Objects
 class SourceInfo(BaseModel):
     title: str = Field(..., description="Title of the source")
     url: str = Field(..., description="URL of the source")
-    content: str = Field(..., description="Summary or relevant excerpt from the source content")
-    relevance_score: Optional[float] = Field(None, description="Relevance score if available")
 
 class CtxResearchSkillOutput(BaseModel):
     skill_name: str = Field(..., description="Name of the skill used for research")
-    identified_topics: list[str] = Field(..., description="List of key topics that require further research")
+    identified_topics: list[str] = Field(..., description="List of key topics identified")
     sources: list[SourceInfo] = Field(..., description="List of sources used for this finding")
-    extracted_info: str = Field(..., description="The information or insight extracted from this source")
+    extracted_info: str = Field(
+        ..., 
+        description=(
+            "A concise, high-density synthesis of the findings. "
+            "Must be under 150 words. Use bullet points if applicable. "
+            "Do NOT dump raw text; summarize the core insight."
+        )
+    )
 
 class CtxSynthesizeSkillOutput(BaseModel):
     skill_name: str = Field(..., description="Name of the skill used for synthesis")

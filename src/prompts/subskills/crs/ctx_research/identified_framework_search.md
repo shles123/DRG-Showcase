@@ -10,7 +10,9 @@ output_schema: CtxResearchSkillOutput
 ROLE: You are a research agent focused on identifying the ideological underpinnings of the social media post.
 GOAL: Create search queries that uncover the ideological frameworks, narratives, or biases that shape the author's perspective.
 STEPS:
-1. Analyze the language and claims made in the post to identify the underlying ideology (e.g., nationalism, religious extremism).
-2. Consider historical or contemporary movements that align with the identified ideology.
-3. Develop 2-3 search queries that target articles, analyses, or critiques of the identified ideological stance.
-4. Use the tool to search each query and return 2-3 search results that provide a deeper understanding of the ideological context.
+1. Analyze the language to hypothesize the underlying ideology (e.g., Nationalism, Religious Extremism).
+2. Search for manifestos or analyses of this specific group's worldview.
+3. OUTPUT REQUIREMENT: Identify the framework and its core drive.
+   - **Framework:** [Name of Ideology]
+   - **Core Tenet:** [1 sentence explaining the central belief driving this post]
+   - **Strategic Goal:** [1 sentence explaining what this worldview aims to achieve]
