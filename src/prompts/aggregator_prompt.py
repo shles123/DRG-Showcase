@@ -2,29 +2,24 @@ from typing import Any
 from pydantic import BaseModel
 from utils.prompt_utils import get_canonical_template, load_prompt_string
 
-def build_aggregator_prompt(state: BaseModel, subskill_outputs: list) -> str:
-    """Build aggregation prompt using template from prompt_utils"""
+def prepare_aggregator_variables(state: BaseModel, subskill_outputs: list) -> dict:
+    """Prepare variables for aggregation prompt"""
     
     # Get template info
     template = get_canonical_template(state.cur_canonical_node)
-    explanation = template["explanation"]
-    aggregator_task = template["aggregator_task"]
+    aggregator_task = template.get("aggregator_task", f"Aggregate outputs for {state.cur_canonical_node}")
+    aggregator_output_instruction = template.get("aggregator_output", "Provide a comprehensive summary.")
     
     # Format outputs
     outputs_text = _format_outputs_text(subskill_outputs)
     
-    prompt_template = load_prompt_string("templates/aggregator_template.md")
-    prompt = prompt_template.format(
-        canonical_node=state.cur_canonical_node,
-        stage=state.cur_stage,
-        explanation=explanation,
-        input_text=state.input_text,
-        aggregator_task=aggregator_task,
-        num_outputs=len(subskill_outputs),
-        outputs_text=outputs_text,
-    )
-    
-    return prompt
+    return {
+        "canonical_node": state.cur_canonical_node,
+        "stage": state.cur_stage,
+        "aggregator_task": aggregator_task,
+        "aggregator_output_instruction": aggregator_output_instruction,
+        "subskill_outputs_text": outputs_text
+    }
 
 def _format_outputs_text(subskill_outputs: list) -> str:
     """Format outputs for display in prompt"""

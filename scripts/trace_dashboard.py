@@ -114,16 +114,28 @@ else:
         for l in filtered_logs
     ])
 
+    # Calculate Total Runtime
+    runtime_str = "0.00s"
+    if filtered_logs:
+        try:
+            last_ts = datetime.fromisoformat(filtered_logs[0]['timestamp'])
+            first_ts = datetime.fromisoformat(filtered_logs[-1]['timestamp'])
+            delta = last_ts - first_ts
+            runtime_str = f"{delta.total_seconds():.2f}s"
+        except Exception:
+            pass
+
     # Display Top Metrics (Now Dynamic!)
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("LLM Calls (Filtered)", total_calls)
-    c2.metric("Total Tokens", f"{total_tokens:,}")
-    c3.metric("Avg Latency", f"{avg_latency:.2f}s")
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("LLM Calls", total_calls)
+    c2.metric("Total Runtime", runtime_str)
+    c3.metric("Total Tokens", f"{total_tokens:,}")
+    c4.metric("Avg Latency", f"{avg_latency:.2f}s")
     
     # Cost Estimate (very rough: $2.50/1m input, $10/1m output -> avg ~$5/1m -> $0.005/1k)
     # Adjust this multiplier based on your actual model mix (e.g. gpt-4o vs mini)
     est_cost = (total_tokens / 1_000_000) * 5.00 
-    c4.metric("Est. Cost", f"${est_cost:.4f}")
+    c5.metric("Est. Cost", f"${est_cost:.4f}")
 
     # Extra Row for Cache Stats
     if total_cached > 0:
@@ -183,6 +195,9 @@ else:
             if 'input' in interaction:
                 st.markdown("#### 📥 Input")
                 st.info(interaction['input'])
+                
+                with st.expander("View Full Raw Content", expanded=False):
+                    st.code(interaction['input'], language="markdown")
             
             if 'output' in interaction:
                 st.markdown("#### 📤 Output")

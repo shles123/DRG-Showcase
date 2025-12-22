@@ -4,7 +4,7 @@ from utils.format_utils import format_agent_state
 from pydantic import BaseModel
 
 
-def build_planner_prompt(state: BaseModel, canonical_node: str) -> str:
+def prepare_planner_variables(state: BaseModel, canonical_node: str) -> dict:
     template = get_canonical_template(canonical_node)
     explanation = template["explanation"]
     available_subskills = load_all_subskill_metadata(state.cur_stage, canonical_node)
@@ -16,12 +16,11 @@ def build_planner_prompt(state: BaseModel, canonical_node: str) -> str:
     subskill_descriptions = [f"- {s['skill_name']}: {s['when_to_use']}" for s in available_subskills]
     subskills_text = "\n".join(subskill_descriptions)
 
-    prompt_template = load_prompt_string("templates/planner_template.md")
-    prompt = prompt_template.format(
-        canonical_node=canonical_node,
-        stage=state.cur_stage,
-        explanation=explanation,
-        field_blocks=field_blocks_text,
-        subskills_text=subskills_text
-    )
-    return prompt
+    # Return variables for template injection
+    return {
+        "canonical_node": canonical_node,
+        "stage": state.cur_stage,
+        "explanation": explanation,
+        "field_blocks": field_blocks_text,
+        "subskills_text": subskills_text
+    }

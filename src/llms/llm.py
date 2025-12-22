@@ -11,7 +11,7 @@ def create_llm(model: Optional[str] = None, temperature: float = 0, thinking_bud
     if model == 'gemini-2.5-flash':
         return ChatGoogleGenerativeAI(
                 model="gemini-2.5-flash",
-                temperature=temperature,
+                # temperature=temperature,   gemini deveoper guide recommends default 1,0
                 max_retries=0,
                 google_api_key=GOOGLE_API_KEY,
                 thinking_budget=thinking_budget

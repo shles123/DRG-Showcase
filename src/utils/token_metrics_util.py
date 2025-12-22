@@ -33,7 +33,7 @@ def extract_token_metrics(raw_message):
         # Note: 'input_token_details' might be a dict or object depending on version
         input_details = usage.get("input_token_details", {})
         if isinstance(input_details, dict):
-             metrics["cache_read"] = input_details.get("cache_read_count", 0)
+             metrics["cache_read"] = input_details.get("cache_read", 0) or input_details.get("cache_read_count", 0)
         
         metrics["cache_creation"] = usage.get("cache_creation_input_tokens", 0)
 
