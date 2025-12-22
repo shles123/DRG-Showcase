@@ -3,17 +3,17 @@ import asyncio
 import time
 import json
 
-from prompts.planner_prompt import build_planner_prompt
+from prompts.planner_prompt import prepare_planner_variables
 from utils.logging_utils import get_logger
-from utils.prompt_utils import load_subskill
+from utils.prompt_utils import load_subskill, load_split_prompt, get_global_system_context
 from utils.token_metrics_util import extract_token_metrics
-from prompts.executor_prompt import build_executor_prompt
-from prompts.aggregator_prompt import build_aggregator_prompt
+from prompts.executor_prompt import prepare_executor_variables
+from prompts.aggregator_prompt import prepare_aggregator_variables
 from tools.tool_loader import get_tools
 from agents.research_agent import create_research_agent
 from tools.submission_tool import create_submission_tool
 from llms.llm import create_llm
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage, SystemMessage
 from graph.state_types import MainState
 from typing import Callable, Any
 from datetime import datetime
@@ -155,14 +155,26 @@ def planner_node(state: MainState) -> Callable:
 
     try:
         cur_canonical_node = state.cur_canonical_node
-        prompt = build_planner_prompt(state, cur_canonical_node)
+        
+        # Prepare Variables & Load Split Prompt
+        variables = prepare_planner_variables(state, cur_canonical_node)
+        sys_instruction, user_data = load_split_prompt("templates/planner_template.md", variables)
+        
+        # Construct Messages for Cache Hits: Global (System) | Instructions + Data (Human)
+        global_context = get_global_system_context()
+        
+        messages = [
+            SystemMessage(content=global_context),
+            HumanMessage(content=f"### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}")
+        ]
+        
         logger.debug("Planner prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
         llm = create_llm(model="gemini-2.5-flash", temperature=0)
         structured_llm = llm.with_structured_output(PlannerOutput, include_raw=True)
         
         start = time.perf_counter()
-        result = structured_llm.invoke(prompt)
+        result = structured_llm.invoke(messages)
         duration = time.perf_counter() - start
         
         parsed_output = result["parsed"]
@@ -182,7 +194,7 @@ def planner_node(state: MainState) -> Callable:
             "fingerprint": fingerprint,
             "metrics": metrics,
             "interaction": {
-                "input": str(prompt),
+                "input": f"SYSTEM:\n{global_context}\n\n---\n\nHUMAN:\n### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}",
                 "output": raw_message.content
             }
         }))
@@ -218,10 +230,15 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
         
         logger.debug("Executor prompt prepared", extra={"canonical_node": state.cur_canonical_node})
 
+        # Prepare Variables & Load Split Prompt
+        variables = prepare_executor_variables(state, metadata, selected_skill.justification)
+        sys_instruction, user_data = load_split_prompt("templates/executor_template.md", variables)
+        
+        # Global Context (System Only)
+        global_context = get_global_system_context()
+
         # --- PATH A: RESEARCH (Tools + Schema) ---
         if metadata.get("requires_tool", False):
-            raw_prompt = build_executor_prompt(state, metadata, justification=selected_skill.justification)
-            
             submission_tool = create_submission_tool(pydantic_class)
             search_tools = get_tools(metadata["tool_names"])
             tools = [submission_tool] + search_tools
@@ -229,7 +246,13 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             agent_llm = create_llm(model="gemini-2.5-flash", temperature=0)
             research_agent = create_research_agent(agent_llm, tools, max_tool_calls=1)
             
-            initial_state = {"messages": [HumanMessage(content=raw_prompt)]}
+            # Agent expects a list of messages. System message anchor + Human instructions.
+            initial_state = {
+                "messages": [
+                    SystemMessage(content=global_context),
+                    HumanMessage(content=f"### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}")
+                ]
+            }
             
             start = time.perf_counter()
             final_state = await research_agent.ainvoke(initial_state)
@@ -263,19 +286,24 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                 "fingerprint": fingerprint,
                 "metrics": metrics,
                 "interaction": {
-                    "input": raw_prompt,
+                    "input": f"SYSTEM:\n{global_context}\n\n---\n\nHUMAN:\n### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}",
                     "output": tool_output
                 }
             }))
 
         # --- PATH B: STANDARD (Structured Output) ---
         else:
-            raw_prompt = build_executor_prompt(state, metadata, justification=selected_skill.justification)
             llm = create_llm(model="gemini-2.5-flash", temperature=0)
             structured_llm = llm.with_structured_output(pydantic_class, include_raw=True)
             
+            # Pass messages list with strict separation
+            messages = [
+                SystemMessage(content=global_context),
+                HumanMessage(content=f"### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}")
+            ]
+
             start = time.perf_counter()
-            result = await structured_llm.ainvoke(raw_prompt)
+            result = await structured_llm.ainvoke(messages)
             duration = time.perf_counter() - start
             
             response = result["parsed"]
@@ -297,7 +325,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                 "fingerprint": fingerprint,
                 "metrics": metrics,
                 "interaction": {
-                    "input": raw_prompt,
+                    "input": f"SYSTEM:\n{global_context}\n\n---\n\nHUMAN:\n### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}",
                     "output": raw_message.content
                 }
             }))
@@ -390,15 +418,24 @@ def aggregator_node(state: MainState) -> MainState:
                 logger.error("No critique thresholds found; defaulting to 0.0")
                 canonical_output.threshold = 0.0
         
-        prompt = build_aggregator_prompt(state, canonical_output.subskill_outputs)
+        # Prepare Variables & Load Split Prompt
+        variables = prepare_aggregator_variables(state, canonical_output.subskill_outputs)
+        sys_instruction, user_data = load_split_prompt("templates/aggregator_template.md", variables)
+        
+        global_context = get_global_system_context()
+        
         logger.debug("Aggregator prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
         llm = create_llm(model="gemini-2.5-flash", temperature=0)
-
+        
+        messages = [
+            SystemMessage(content=global_context),
+            HumanMessage(content=f"### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}")
+        ]
         
         # Execute & Measure Latency
         start = time.perf_counter()
-        aggregated_result = llm.invoke(prompt)
+        aggregated_result = llm.invoke(messages)
         duration = time.perf_counter() - start
         
         metrics = extract_token_metrics(aggregated_result)
@@ -415,7 +452,7 @@ def aggregator_node(state: MainState) -> MainState:
             "fingerprint": fingerprint,
             "metrics": dict(metrics),
             "interaction": {
-                "input": str(prompt),
+                "input": f"SYSTEM:\n{global_context}\n\n---\n\nHUMAN:\n### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}",
                 "output": aggregated_result.content
             }
         }))
