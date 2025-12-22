@@ -142,19 +142,31 @@ else:
         
         # Extract Cached Tokens for this specific call
         cached = metrics.get('prompt_tokens_details', {}).get('cached_tokens', 0)
-        
+        input_toks = metrics.get('input_tokens', 0)
+        output_toks = metrics.get('output_tokens', 0)
+        total_toks = metrics.get('total_tokens', 0)
+        finish_reason = entry.get('finish_reason', 'unknown')
+        latency = entry.get('latency_sec', 0)
+
+        # Determine success/failure icon
+        if "error" in finish_reason.lower() or metrics == {}:
+             status_icon = "🔴"
+        else:
+             status_icon = "🟢"
+
         # Color coding for badge
         badge_color = "blue" if node == "planner" else "orange" if node == "executor" else "green"
         
         # Cache Badge Logic
         cache_badge = f" ♻️{cached}" if cached > 0 else ""
 
+        # Create the expander label
         # Row Header
         header = (
-            f"**{time_str}** | "
+            f"{status_icon} **{time_str}** | "
             f":{badge_color}[{node.upper()}] {subskill} | "
-            f"⚡ {metrics.get('total_tokens', 0)} toks{cache_badge} | "
-            f"⏱️ {entry.get('latency_sec', 0)}s"
+            f"⚡ {input_toks} in / {output_toks} out | "
+            f"⏱️ {latency}s"
         )
         
         with st.expander(header):

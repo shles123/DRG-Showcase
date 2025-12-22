@@ -58,7 +58,7 @@ def create_research_agent(llm, tools, max_tool_calls: int = 1):
         llm_tracer.info(json.dumps({
             "timestamp": datetime.now().isoformat(),
             "node": "research_agent_node",
-            "model": "gpt-4o",
+            "model": "gemini-2.5-flash",
             "latency_sec": duration,
             "finish_reason": finish_reason,
             "fingerprint": fingerprint,
