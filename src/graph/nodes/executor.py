@@ -16,6 +16,12 @@ from agents.research import ResearchAgent
 from tools.submission import create_submission_tool
 from llms.factory import create_llm
 from graph.state import MainState
+from core.constants import (
+    FLASH_MODEL, 
+    DEFAULT_TEMPERATURE, 
+    EXECUTOR_MAX_TOOL_CALLS, 
+    EXECUTOR_TEMPLATE_PATH
+)
 from schemas.structures import CanonicalNodeSchema, OUTPUT_SCHEMA_REGISTRY
 
 logger = get_logger(__name__)
@@ -38,7 +44,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
 
         # Prepare Variables & Load Split Prompt
         variables = prepare_executor_variables(state, metadata, selected_skill.justification)
-        sys_instruction, user_data = load_split_prompt("templates/executor_template.md", variables)
+        sys_instruction, user_data = load_split_prompt(str(EXECUTOR_TEMPLATE_PATH), variables)
         
         # Global Context (System Only)
         global_context = get_global_system_context()
@@ -49,8 +55,8 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             search_tools = get_tools(metadata["tool_names"])
             tools = [submission_tool] + search_tools
             
-            agent_llm = create_llm(model="gemini-2.5-flash", temperature=0)
-            agent_builder = ResearchAgent(agent_llm, tools, max_tool_calls=2)
+            agent_llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
+            agent_builder = ResearchAgent(agent_llm, tools, max_tool_calls=EXECUTOR_MAX_TOOL_CALLS)
             research_agent = agent_builder.compile()
             
             # Agent expects a list of messages. System message anchor + Human instructions.
@@ -104,7 +110,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                 "canonical_node": state.cur_canonical_node,
                 "node": "executor",
                 "subskill": selected_skill.skill_name,
-                "model": "gemini-2.5-flash",
+                "model": FLASH_MODEL,
                 "latency_sec": duration,
                 "finish_reason": finish_reason,
                 "fingerprint": fingerprint,
@@ -117,7 +123,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
 
         # --- PATH B: STANDARD (Structured Output) ---
         else:
-            llm = create_llm(model="gemini-2.5-flash", temperature=0)
+            llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
             structured_llm = llm.with_structured_output(pydantic_class, include_raw=True)
             
             # Pass messages list with strict separation
@@ -143,7 +149,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                 "canonical_node": state.cur_canonical_node,
                 "node": "executor",
                 "subskill": selected_skill.skill_name,
-                "model": "gemini-2.5-flash",
+                "model": FLASH_MODEL,
                 "latency_sec": duration,
                 "finish_reason": finish_reason,
                 "fingerprint": fingerprint,

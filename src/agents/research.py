@@ -7,6 +7,9 @@ from typing import Literal, List, Any
 from langchain_core.messages import SystemMessage, BaseMessage
 from langgraph.graph import StateGraph, START, END, MessagesState
 from langgraph.prebuilt import ToolNode
+from core.constants import RESEARCH_MAX_TOOL_CALLS
+
+from core.constants import FLASH_MODEL
 
 llm_tracer = logging.getLogger("llm_tracer")
 
@@ -16,7 +19,7 @@ class ResearchAgent:
     Features robust loop detection and token metric logging.
     """
     
-    def __init__(self, llm, tools: List[Any], max_tool_calls: int = 1):
+    def __init__(self, llm, tools: List[Any], max_tool_calls: int = RESEARCH_MAX_TOOL_CALLS):
         self.max_tool_calls = max_tool_calls
         self.tools = tools
         self.llm_with_tools = llm.bind_tools(tools)
@@ -54,7 +57,7 @@ class ResearchAgent:
         llm_tracer.info(json.dumps({
             "timestamp": datetime.now().isoformat(),
             "node": "research_agent_node",
-            "model": "gemini-2.5-flash",
+            "model": FLASH_MODEL,
             "latency_sec": duration,
             "finish_reason": finish_reason,
             "fingerprint": fingerprint,

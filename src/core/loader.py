@@ -4,6 +4,8 @@ import logging
 from pathlib import Path
 from typing import List
 
+from core.constants import PROMPT_SPLIT_DELIMITER, GLOBAL_SYSTEM_PROMPT_PATH
+
 BASE_PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
 CANONICAL_NODES_DIR = BASE_PROMPTS / "canonical_nodes"
 SUBSKILL_BASE = BASE_PROMPTS / "subskills"
@@ -114,7 +116,7 @@ def load_split_prompt(file_path: str, variables: dict) -> tuple[str, str]:
         raise
 
     # Split by the custom delimiter
-    parts = formatted_text.split("### INTERACTION_SPLIT ###")
+    parts = formatted_text.split(PROMPT_SPLIT_DELIMITER)
     
     if len(parts) == 2:
         system_part = parts[0].strip()
@@ -128,7 +130,7 @@ def load_split_prompt(file_path: str, variables: dict) -> tuple[str, str]:
     return system_part, human_part
 
 def get_global_system_context() -> str:
-    path = BASE_PROMPTS / "templates/global_system.md"
+    path = BASE_PROMPTS / GLOBAL_SYSTEM_PROMPT_PATH
     if not path.exists():
         logger.warning(f"Global system context not found at {path}")
         return ""

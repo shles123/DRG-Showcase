@@ -1,6 +1,7 @@
 import logging
 from utils.logger import get_logger
 from graph.state import MainState
+from core.constants import DEFAULT_CRITIQUE_THRESHOLD
 
 logger = get_logger(__name__)
 
@@ -39,7 +40,7 @@ def crs_supervisor_node(state: MainState) -> MainState:
         critique_node = getattr(state.crs, 'ctx_critique', None)
         threshold = getattr(critique_node, 'threshold', None)
         threshold = threshold or 0.0
-        if threshold >= 0.65:
+        if threshold >= DEFAULT_CRITIQUE_THRESHOLD:
             logger.info("CRS critique threshold met", extra={"threshold": threshold})
             state.crs.status = "done"
             state.cur_canonical_node = None # update cur_canonical_node when stage is finished
@@ -75,7 +76,7 @@ def pdms_supervisor_node(state: MainState) -> MainState:
         critique_node = getattr(state.pdms, 'psy_critique', None)
         threshold = getattr(critique_node, 'threshold', None)
         threshold = threshold or 0.0
-        if threshold >= 0.65:
+        if threshold >= DEFAULT_CRITIQUE_THRESHOLD:
             logger.info("PDMS critique threshold met", extra={"threshold": threshold})
             state.pdms.status = "done"
             state.cur_canonical_node = None # update cur_canonical_node to None when stage is finished
@@ -111,7 +112,7 @@ def rds_supervisor_node(state: MainState) -> MainState:
         critique_node = getattr(state.rds, 'draft_critique', None)
         threshold = getattr(critique_node, 'threshold', None)
         threshold = threshold or 0.0
-        if threshold >= 0.65:
+        if threshold >= DEFAULT_CRITIQUE_THRESHOLD:
             logger.info("RDS critique threshold met", extra={"threshold": threshold})
             state.rds.status = "done"
             state.response = state.rds.draft_finalizer.aggregate_summary

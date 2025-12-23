@@ -10,6 +10,8 @@ from core.loader import load_split_prompt, get_global_system_context
 from utils.metrics import extract_token_metrics
 from prompts.aggregator import prepare_aggregator_variables
 from llms.factory import create_llm
+from llms.factory import create_llm
+from core.constants import FLASH_MODEL, DEFAULT_TEMPERATURE, CRITIQUE_NODE_NAMES
 from graph.state import MainState
 
 logger = get_logger(__name__)
@@ -25,7 +27,7 @@ def aggregator_node(state: MainState) -> MainState:
         stage_state = getattr(state, state.cur_stage)
         canonical_output = getattr(stage_state, state.cur_canonical_node)
 
-        if state.cur_canonical_node in ["ctx_critique", "psy_critique", "draft_critique"]:
+        if state.cur_canonical_node in CRITIQUE_NODE_NAMES:
             individual_thresholds = []
             logger.debug("Extracting critique thresholds", extra={"canonical_node": state.cur_canonical_node})
             
@@ -54,7 +56,7 @@ def aggregator_node(state: MainState) -> MainState:
         
         logger.debug("Aggregator prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
-        llm = create_llm(model="gemini-2.5-flash", temperature=0)
+        llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
         
         messages = [
             SystemMessage(content=global_context),
@@ -74,7 +76,7 @@ def aggregator_node(state: MainState) -> MainState:
             "timestamp": datetime.now().isoformat(),
             "canonical_node": state.cur_canonical_node,
             "node": "aggregator",
-            "model": "gemini-2.5-flash",
+            "model": FLASH_MODEL,
             "latency_sec": duration,
             "finish_reason": finish_reason,
             "fingerprint": fingerprint,

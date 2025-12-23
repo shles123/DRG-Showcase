@@ -12,6 +12,12 @@ from core.loader import load_split_prompt, get_global_system_context
 from utils.metrics import extract_token_metrics
 from llms.factory import create_llm
 from graph.state import MainState
+from core.constants import (
+    FLASH_MODEL, 
+    DEFAULT_TEMPERATURE, 
+    PLANNER_MIN_SUBSKILLS, 
+    PLANNER_MAX_SUBSKILLS
+)
 from schemas.structures import PlannerSchema
 
 logger = get_logger(__name__)
@@ -40,7 +46,7 @@ def planner_node(state: MainState) -> Callable:
         
         logger.debug("Planner prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
-        llm = create_llm(model="gemini-2.5-flash", temperature=0)
+        llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
         structured_llm = llm.with_structured_output(PlannerSchema, include_raw=True)
         
         start = time.perf_counter()
@@ -58,7 +64,7 @@ def planner_node(state: MainState) -> Callable:
             "timestamp": datetime.now().isoformat(),
             "canonical_node": state.cur_canonical_node,
             "node": "planner",
-            "model": "gemini-2.5-flash",
+            "model": FLASH_MODEL,
             "latency_sec": duration,
             "finish_reason": finish_reason,
             "fingerprint": fingerprint,
@@ -69,8 +75,8 @@ def planner_node(state: MainState) -> Callable:
             }
         }))
         
-        selected = parsed_output.selected_subskills[:3]
-        if len(selected) < 2:
+        selected = parsed_output.selected_subskills[:PLANNER_MAX_SUBSKILLS]
+        if len(selected) < PLANNER_MIN_SUBSKILLS:
             raise ValueError("Planner must select at least two subskills")
 
         state.selected_subskills = selected
