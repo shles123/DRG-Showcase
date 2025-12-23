@@ -102,7 +102,7 @@ class ResearchAgent:
             #    Tolerance = 1 warning. If it keeps going after one warning, kill it.
             stop_warnings = sum(
                 1 for m in messages 
-                if isinstance(m, SystemMessage) and "research limit" in str(m.content)
+                if isinstance(m, SystemMessage) and "tool limit" in str(m.content)
             )
             
             if stop_warnings >= 1:
