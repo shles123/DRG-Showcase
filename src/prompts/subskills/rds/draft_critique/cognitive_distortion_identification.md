@@ -2,7 +2,7 @@
 skill_name: cognitive_distortion_identification
 when_to_use: Use when evaluating the draft for unhelpful cognitive distortions that
   could lead to misunderstanding or escalation.
-output_schema: DraftCritiqueSkillOutput
+output_schema: DraftCritiqueSchema
 ---
 ROLE: You are a response draft critique finalizer.
 

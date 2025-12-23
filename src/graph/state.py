@@ -1,5 +1,5 @@
 from typing import Optional, Literal, List
-from parsers import *
+from schemas import *
 from pydantic import BaseModel
 
 StageProgress = Literal["pending", "in_progress", "done"]
@@ -8,21 +8,21 @@ CanonicalNodeName = Literal["ctx_research", "ctx_synthesis", "ctx_critique", "ps
 
 class CrsState(BaseModel):
     status: StageProgress = "pending"
-    ctx_research: Optional["CanonicalNodeOutput"] = None
-    ctx_synthesis: Optional["CanonicalNodeOutput"] = None
-    ctx_critique: Optional["CanonicalNodeOutput"] = None
+    ctx_research: Optional[CanonicalNodeSchema] = None
+    ctx_synthesis: Optional[CanonicalNodeSchema] = None
+    ctx_critique: Optional[CanonicalNodeSchema] = None
 
 class PdmsState(BaseModel):
     status: StageProgress = "pending"
-    psy_classifier: Optional["CanonicalNodeOutput"] = None
-    psy_nudge: Optional["CanonicalNodeOutput"] = None
-    psy_critique: Optional["CanonicalNodeOutput"] = None
+    psy_classifier: Optional[CanonicalNodeSchema] = None
+    psy_nudge: Optional[CanonicalNodeSchema] = None
+    psy_critique: Optional[CanonicalNodeSchema] = None
 
 class RdsState(BaseModel):
     status: StageProgress = "pending"
-    draft_generator: Optional["CanonicalNodeOutput"] = None
-    draft_finalizer: Optional["CanonicalNodeOutput"] = None
-    draft_critique: Optional["CanonicalNodeOutput"] = None
+    draft_generator: Optional[CanonicalNodeSchema] = None
+    draft_finalizer: Optional[CanonicalNodeSchema] = None
+    draft_critique: Optional[CanonicalNodeSchema] = None
 
 class MainState(BaseModel):
     input_text: str
@@ -32,7 +32,7 @@ class MainState(BaseModel):
     response: Optional[str] = None
     cur_stage: StageName = "crs"
     cur_canonical_node: Optional[CanonicalNodeName] = None
-    selected_subskills: Optional[List[SelectedSkill]] = None
+    selected_subskills: Optional[List[SubskillSchema]] = None
     
     # nested substates
     crs: CrsState = CrsState()

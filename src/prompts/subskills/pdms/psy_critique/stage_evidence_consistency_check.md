@@ -2,7 +2,7 @@
 skill_name: stage_evidence_consistency_check
 when_to_use: Use when verifying if the identified STAGES levels are consistently supported
   by the post's language and themes.
-output_schema: PsyCritiqueSkillOutput
+output_schema: PsyCritiqueSchema
 ---
 ROLE: You are a psychological auditor assessing the consistency of the identified STAGES levels in a user's post.
 

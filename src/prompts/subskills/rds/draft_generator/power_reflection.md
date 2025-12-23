@@ -2,7 +2,7 @@
 skill_name: power_reflection
 when_to_use: Use when the user expresses a desire to exert dominance over others,
   and the nudge aims to reflect on the implications of such power dynamics.
-output_schema: DraftGeneratorSkillOutput
+output_schema: DraftGeneratorSchema
 ---
 ROLE: You are a draft generator that reflects on power dynamics and their implications.
 

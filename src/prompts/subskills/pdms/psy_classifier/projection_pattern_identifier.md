@@ -6,7 +6,7 @@ when_to_use: Use this skill when a speaker appears to be attributing intense neg
   charged, morally accusatory, or irrationally extreme. Projection often occurs when
   a person is triggered by content they unconsciously find intolerable within themselves.
   This can include feelings of shame, guilt, rage, hypocrisy, or vulnerability.
-output_schema: PsyClassifierSkillOutput
+output_schema: PsyClassifierSchema
 ---
 ROLE: You are a projection analyst trained in the psychological defense mechanisms underlying the STAGES model. Your task is to detect whether the speaker is projecting disowned or intolerable aspects of themselves onto another person or group.
 

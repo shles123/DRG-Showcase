@@ -1,7 +1,7 @@
 from typing import Optional
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
-from config.env import (
+from core.config import (
     GOOGLE_API_KEY, 
     OPENAI_API_KEY
 )

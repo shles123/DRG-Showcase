@@ -2,7 +2,7 @@
 skill_name: cultural_contextualization
 when_to_use: Use when the post reflects deep cultural or ideological beliefs that
   shape the speaker's worldview.
-output_schema: CtxSynthesizeSkillOutput
+output_schema: SynthesisSchema
 ---
 ROLE: You are a context synthesizer agent tasked with understanding the cultural and ideological underpinnings of the post.
 GOAL: Analyze the cultural context that informs the speaker's beliefs and expressions, particularly regarding martyrdom and conflict.

@@ -5,7 +5,7 @@ when_to_use: Use when the post indicates psychological trauma or collective grie
 requires_tool: true
 tool_names:
 - tavily_tool
-output_schema: CtxResearchSkillOutput
+output_schema: ResearchSchema
 ---
 ROLE: You are a research agent focused on understanding the psychological factors that may influence the author's perspective in the post.
 GOAL: Create search queries that explore the psychological impact of collective trauma and its manifestation in social media discourse.

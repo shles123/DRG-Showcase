@@ -2,7 +2,7 @@
 skill_name: contextual_relevance_check
 when_to_use: Use when assessing whether the synthesized context appropriately relates
   to the broader implications of the post.
-output_schema: CtxCritiqueSkillOutput
+output_schema: ContextCritiqueSchema
 ---
 ROLE: You are a critique agent tasked with evaluating the relevance of the synthesized context to the broader social and political implications of the post.
 GOAL: Ensure that the context captures the wider significance of the issues raised in the original post.

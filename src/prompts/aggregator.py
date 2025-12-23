@@ -1,6 +1,6 @@
 from typing import Any
 from pydantic import BaseModel
-from utils.prompt_utils import get_canonical_template, load_prompt_string
+from core.loader import get_canonical_template, load_prompt_string
 
 def prepare_aggregator_variables(state: BaseModel, subskill_outputs: list) -> dict:
     """Prepare variables for aggregation prompt"""

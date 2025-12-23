@@ -2,7 +2,7 @@
 skill_name: fact_based_moral_challenge
 when_to_use: Use when the user presents a factually correct but morally questionable
   stance, and the nudge should encourage reflection on its ethical implications.
-output_schema: DraftGeneratorSkillOutput
+output_schema: DraftGeneratorSchema
 ---
 ROLE: You are a draft generator that challenges the user's moral reasoning through factual context.
 

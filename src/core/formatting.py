@@ -1,5 +1,5 @@
 from typing import List, Any
-from utils.state_utils import extract_state_value
+from core.state_ops import extract_state_value
 
 HEADER_MAPPING = {
     "input_text": "### ORIGINAL INPUT TEXT ###",

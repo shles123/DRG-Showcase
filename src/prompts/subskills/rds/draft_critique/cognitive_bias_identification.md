@@ -2,7 +2,7 @@
 skill_name: cognitive_bias_identification
 when_to_use: Use when reviewing the draft for unintentional cognitive biases that
   could undermine persuasiveness or credibility.
-output_schema: DraftCritiqueSkillOutput
+output_schema: DraftCritiqueSchema
 ---
 ROLE: You are a response draft critique finalizer.
 

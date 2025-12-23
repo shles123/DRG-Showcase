@@ -2,7 +2,7 @@
 skill_name: rationalization_and_defense_pattern_mapper
 when_to_use: Use when the speaker appears to justify emotionally driven or morally
   questionable behavior with post hoc logic, euphemisms, or intellectualization.
-output_schema: PsyClassifierSkillOutput
+output_schema: PsyClassifierSchema
 ---
 ROLE: You are a defense pattern analyst trained in identifying rationalizations and defensive reasoning through the lens of psychological development.
 

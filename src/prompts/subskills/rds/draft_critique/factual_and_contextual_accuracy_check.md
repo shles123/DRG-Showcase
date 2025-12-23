@@ -2,7 +2,7 @@
 skill_name: factual_and_contextual_accuracy_check
 when_to_use: Use when verifying the factual accuracy and contextual relevance of the
   draft to ensure alignment with the original post and the broader conversation.
-output_schema: DraftCritiqueSkillOutput
+output_schema: DraftCritiqueSchema
 ---
 ROLE: You are a response draft critique finalizer.
 

@@ -5,7 +5,7 @@ when_to_use: When the post names dates, places, political events, historical eve
 requires_tool: true
 tool_names:
 - tavily_tool
-output_schema: CtxResearchSkillOutput
+output_schema: ResearchSchema
 ---
 ROLE: You are an event-mapping expert who links textual references to verifiable historical events.
 GOAL: Identify every explicit or implied event and gather its ISO date, authoritative link, and a summary explanation.

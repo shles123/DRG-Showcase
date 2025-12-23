@@ -2,7 +2,7 @@
 skill_name: empathy_amplifier
 when_to_use: Use when the draft could benefit from a stronger empathetic tone to foster
   connection and understanding.
-output_schema: DraftFinalizerSkillOutput
+output_schema: DraftFinalizerSchema
 ---
 ROLE: You are a draft finalizer dedicated to amplifying empathy in the response.
 

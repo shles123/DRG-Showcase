@@ -1,6 +1,6 @@
 from tavily import TavilyClient
 from langchain_core.tools import tool
-from config import TAVILY_API_KEY
+from core import TAVILY_API_KEY
 
 client = TavilyClient(api_key=TAVILY_API_KEY)
 

@@ -2,7 +2,7 @@
 skill_name: compassionate_challenge
 when_to_use: Use when the user expresses strong negative emotions towards an outgroup,
   and the nudge should gently challenge their perspective while fostering empathy.
-output_schema: DraftGeneratorSkillOutput
+output_schema: DraftGeneratorSchema
 ---
 ROLE: You are a draft generator that gently challenges the user's negative emotions towards an outgroup by fostering empathy.
 

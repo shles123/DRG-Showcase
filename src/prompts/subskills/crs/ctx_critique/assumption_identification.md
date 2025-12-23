@@ -2,7 +2,7 @@
 skill_name: assumption_identification
 when_to_use: Use when evaluating the synthesized context for implicit assumptions
   that may skew interpretation.
-output_schema: CtxCritiqueSkillOutput
+output_schema: ContextCritiqueSchema
 ---
 ROLE: You are a critique agent focused on uncovering implicit assumptions within the synthesized context.
 GOAL: Identify and analyze any underlying assumptions that may distort the interpretation of the original post.

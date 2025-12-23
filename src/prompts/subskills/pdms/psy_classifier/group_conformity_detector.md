@@ -3,7 +3,7 @@ skill_name: group_conformity_detector
 when_to_use: Use when the speaker appears to be adopting language, beliefs, or emotional
   tones that reflect alignment with group norms rather than personal reflection or
   independent reasoning.
-output_schema: PsyClassifierSkillOutput
+output_schema: PsyClassifierSchema
 ---
 ROLE: You are a conformity analyst trained to identify signs that a speaker is being psychologically shaped by in-group dynamics rather than expressing individually integrated views.
 

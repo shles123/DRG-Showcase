@@ -1,5 +1,5 @@
-from utils.prompt_utils import get_canonical_template, load_prompt_string
-from utils.format_utils import format_agent_state
+from core.loader import get_canonical_template, load_prompt_string
+from core.formatting import format_agent_state
 from pydantic import BaseModel
 
 def prepare_executor_variables(state: BaseModel, metadata: dict, justification: str) -> dict:

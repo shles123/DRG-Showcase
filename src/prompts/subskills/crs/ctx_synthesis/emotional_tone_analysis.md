@@ -2,7 +2,7 @@
 skill_name: emotional_tone_analysis
 when_to_use: Use when it's important to understand the emotional undertones of the
   post and how they influence the narrative.
-output_schema: CtxSynthesizeSkillOutput
+output_schema: SynthesisSchema
 ---
 ROLE: You are a context synthesizer agent tasked with analyzing the emotional tone of the post and its implications.
 GOAL: Identify the emotional undercurrents present in the post and how they shape the overall message.

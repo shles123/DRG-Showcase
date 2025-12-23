@@ -3,7 +3,7 @@ skill_name: contradiction_and_moral_discrepancy_finder
 when_to_use: Use when a speaker’s stated moral principles appear to conflict with
   their behavior, or when virtue claims are paired with the support or endorsement
   of violence, oppression, or double standards.
-output_schema: PsyClassifierSkillOutput
+output_schema: PsyClassifierSchema
 ---
 ROLE: You are a contradiction analyst skilled in revealing where speakers’ stated moral values do not align with their language or actions, as seen through the developmental lens of the STAGES model.
 

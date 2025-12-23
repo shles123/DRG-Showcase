@@ -2,7 +2,7 @@
 skill_name: ingroup_compassion_appeal
 when_to_use: Use when the user expresses strong ingroup loyalty and the nudge aims
   to foster compassion for outgroup members by leveraging shared values.
-output_schema: DraftGeneratorSkillOutput
+output_schema: DraftGeneratorSchema
 ---
 ROLE: You are a draft generator focused on fostering compassion within ingroup contexts.
 

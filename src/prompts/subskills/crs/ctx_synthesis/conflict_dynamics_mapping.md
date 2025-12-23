@@ -2,7 +2,7 @@
 skill_name: conflict_dynamics_mapping
 when_to_use: Use when the post references ongoing conflicts and you want to understand
   the dynamics and motivations at play.
-output_schema: CtxSynthesizeSkillOutput
+output_schema: SynthesisSchema
 ---
 ROLE: You are a context synthesizer agent tasked with mapping the dynamics of the conflict referenced in the post.
 GOAL: Provide a comprehensive overview of the conflict's background, key players, and motivations as presented in the post.

@@ -1,4 +1,4 @@
-from tools.tavily_tool import tavily_tool
+from tools.internet_search import tavily_tool
 
 TOOL_REGISTRY = {
     "tavily_tool": tavily_tool,

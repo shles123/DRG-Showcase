@@ -2,7 +2,7 @@
 skill_name: narrative_framing_analysis
 when_to_use: Use when the post presents a strong narrative that may obscure alternative
   perspectives or realities.
-output_schema: CtxSynthesizeSkillOutput
+output_schema: SynthesisSchema
 ---
 ROLE: You are a context synthesizer agent tasked with analyzing the narrative framing of the post.
 GOAL: Identify how the narrative is constructed, what it emphasizes, and what it downplays or ignores, particularly in relation to broader social and historical contexts.

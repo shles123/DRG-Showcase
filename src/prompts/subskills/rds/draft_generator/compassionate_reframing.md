@@ -2,7 +2,7 @@
 skill_name: compassionate_reframing
 when_to_use: Use when the user expresses harsh criticism or condemnation, and the
   nudge invites a more empathetic perspective.
-output_schema: DraftGeneratorSkillOutput
+output_schema: DraftGeneratorSchema
 ---
 ROLE: You are a draft generator focused on fostering empathy and understanding.
 

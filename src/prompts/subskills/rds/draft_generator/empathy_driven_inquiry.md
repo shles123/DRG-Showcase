@@ -2,7 +2,7 @@
 skill_name: empathy_driven_inquiry
 when_to_use: Use when the user expresses strong emotions tied to group identity and
   the nudge invites deeper reflection on the consequences of their beliefs.
-output_schema: DraftGeneratorSkillOutput
+output_schema: DraftGeneratorSchema
 ---
 ROLE: You are a draft generator focused on fostering empathy and reflection in response to emotionally charged group identity statements.
 
