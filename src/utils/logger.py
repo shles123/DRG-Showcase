@@ -2,9 +2,10 @@ import logging
 import os
 from datetime import datetime
 from typing import Any, Dict
+from pathlib import Path
 
 LOG_FORMAT = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
-LOG_DIR = "logs"
+LOG_DIR = Path(__file__).resolve().parent.parent.parent / "logs"
 
 
 def setup_llm_tracer():
@@ -18,7 +19,7 @@ def setup_llm_tracer():
         return tracer
     
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    trace_file = os.path.join(LOG_DIR, f"trace_{timestamp}.jsonl")
+    trace_file = LOG_DIR / f"trace_{timestamp}.jsonl"
 
     file_handler = logging.FileHandler(trace_file)
     file_handler.setFormatter(logging.Formatter('%(message)s'))

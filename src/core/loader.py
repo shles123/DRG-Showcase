@@ -128,8 +128,9 @@ def load_split_prompt(file_path: str, variables: dict) -> tuple[str, str]:
     return system_part, human_part
 
 def get_global_system_context() -> str:
-    path = BASE_PROMPTS / "global_system_context.md"
+    path = BASE_PROMPTS / "templates/global_system.md"
     if not path.exists():
+        logger.warning(f"Global system context not found at {path}")
         return ""
     return path.read_text(encoding="utf-8")
 

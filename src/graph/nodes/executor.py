@@ -12,7 +12,7 @@ from core.loader import load_subskill, load_split_prompt, get_global_system_cont
 from utils.metrics import extract_token_metrics
 from prompts.executor import prepare_executor_variables
 from tools.registry import get_tools
-from agents.research import create_research_agent
+from agents.research import ResearchAgent
 from tools.submission import create_submission_tool
 from llms.factory import create_llm
 from graph.state import MainState
@@ -50,7 +50,8 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             tools = [submission_tool] + search_tools
             
             agent_llm = create_llm(model="gemini-2.5-flash", temperature=0)
-            research_agent = create_research_agent(agent_llm, tools, max_tool_calls=1)
+            agent_builder = ResearchAgent(agent_llm, tools, max_tool_calls=2)
+            research_agent = agent_builder.compile()
             
             # Agent expects a list of messages. System message anchor + Human instructions.
             initial_state = {
@@ -73,8 +74,25 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                 tool_output = str(tool_args)
             else:
                 logger.warning("Agent did not call Submit_Final_Report. Attempting fallback parse.", extra={"content": last_msg.content})
-                # Optional: Try to parse raw JSON if the agent was lazy
-                raise ValueError("Agent failed to submit final report via tool.")
+                # FALLBACK: Try to parse text as JSON
+                try:
+                    content = last_msg.content.strip()
+                    # Handle code blocks
+                    if content.startswith("```json"): 
+                        content = content[7:]
+                    if content.endswith("```"):
+                        content = content[:-3]
+                    
+                    content = content.strip()
+                    data = json.loads(content)
+                    
+                    # Validate against schema
+                    response = pydantic_class(**data)
+                    tool_output = str(data)
+                    logger.info("Successfully parsed raw JSON fallback.")
+                except Exception as e:
+                    logger.error("Fallback parsing failed", extra={"error": str(e)})
+                    raise ValueError(f"Agent failed to call Submit_Final_Report and fallback JSON parse failed: {str(e)}")
 
             # Metrics
             metrics = extract_token_metrics(last_msg)

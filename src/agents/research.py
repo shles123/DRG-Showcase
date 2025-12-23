@@ -2,40 +2,35 @@ import logging
 import time
 import json
 from datetime import datetime
-from typing import Literal, List
-from langchain_core.messages import SystemMessage
+from typing import Literal, List, Any
+
+from langchain_core.messages import SystemMessage, BaseMessage
 from langgraph.graph import StateGraph, START, END, MessagesState
 from langgraph.prebuilt import ToolNode
 
-
 llm_tracer = logging.getLogger("llm_tracer")
 
-def create_research_agent(llm, tools, max_tool_calls: int = 1):
+class ResearchAgent:
     """
-    Creates a research graph that can execute tools with a limit on iterations.
-    
-    Args:
-        llm: The LLM to use.
-        tools: List of tools available.
-        max_tool_calls: Maximum number of tool execution rounds (default 1).
-        
-    Returns:
-        A compiled StateGraph.
+    Research Agent that executes tools in a loop until a limit is reached.
+    Features robust loop detection and token metric logging.
     """
     
-    class AgentState(MessagesState):
-        pass
+    def __init__(self, llm, tools: List[Any], max_tool_calls: int = 1):
+        self.max_tool_calls = max_tool_calls
+        self.tools = tools
+        self.llm_with_tools = llm.bind_tools(tools)
+        self.tool_node = ToolNode(tools)
 
-    llm_with_tools = llm.bind_tools(tools)
-    
-    def model_node(state: AgentState):
+    def model_node(self, state: MessagesState):
+        """The core brain of the agent."""
         messages = state["messages"]
         
         start = time.perf_counter()
-        response = llm_with_tools.invoke(messages)
+        response = self.llm_with_tools.invoke(messages)
         duration = time.perf_counter() - start
 
-        # Token Extraction (Gemini + OpenAI Support)
+        # Metric extraction
         usage = getattr(response, "usage_metadata", None)
         if not usage:
              usage = response.response_metadata.get("token_usage", {})
@@ -44,8 +39,9 @@ def create_research_agent(llm, tools, max_tool_calls: int = 1):
             "input_tokens": usage.get("input_tokens") or usage.get("prompt_tokens", 0),
             "output_tokens": usage.get("output_tokens") or usage.get("completion_tokens", 0),
             "total_tokens": usage.get("total_tokens", 0),
-            "cache_read": usage.get("cache_read_input_tokens", 0) # <--- Gemini Cache
+            "cache_read": usage.get("cache_read_input_tokens", 0)
         }
+        
         finish_reason = response.response_metadata.get("finish_reason")
         fingerprint = response.response_metadata.get("system_fingerprint")
         
@@ -71,50 +67,84 @@ def create_research_agent(llm, tools, max_tool_calls: int = 1):
 
         return {"messages": [response]}
 
-    tool_node = ToolNode(tools)
-
-    def should_continue(state: AgentState) -> Literal["tools", END]:
+    def should_continue(self, state: MessagesState) -> Literal["tools", "finalized", END]:
+        """
+        Decides the next step in the graph based on the last message state.
+        
+        Logic Flow:
+        1. No tools called? -> END (Natural completion)
+        2. "Submit_Final_Report" called? -> END (Successful completion)
+        3. Tool limit exceeded?
+           - If agent ignored "stop" warning? -> END (Hard stop)
+           - Else -> "finalized" (Soft stop/Warning)
+        4. Else -> "tools" (Continue research)
+        """
         messages = state["messages"]
-        last_message = messages[-1]
+        last_msg = messages[-1]
         
-        if not last_message.tool_calls:
+        # 1. Completion Check: If the LLM didn't call any tools, we assume it's done chatting.
+        if not getattr(last_msg, "tool_calls", None):
             return END
         
-        if last_message.tool_calls[0]["name"] == "Submit_Final_Report":
+        # 2. Submission Check: explicit submission supersedes everything.
+        if any(t["name"] == "Submit_Final_Report" for t in last_msg.tool_calls):
             return END
         
-        if len(messages) > max_tool_calls * 2: # heuristic: messages include both ai and tool calls
-             tool_calls_count = sum(1 for m in messages if hasattr(m, "tool_calls") and m.tool_calls)
-             if tool_calls_count >= max_tool_calls:
-                 return "finalized"
+        # 3. Limit Check: Count actual tool usage turns (AIMessages with tool_calls)
+        tool_iterations = sum(
+            1 for m in messages 
+            if isinstance(m, BaseMessage) and getattr(m, "tool_calls", None)
+        )
+        
+        if tool_iterations > self.max_tool_calls:
+            # 4. Infinite Loop Guard: 
+            #    If we find SystemMessages from 'finalized' node, it means we already warned the agent.
+            #    Tolerance = 1 warning. If it keeps going after one warning, kill it.
+            stop_warnings = sum(
+                1 for m in messages 
+                if isinstance(m, SystemMessage) and "research limit" in str(m.content)
+            )
+            
+            if stop_warnings >= 1:
+                return END
+                
+            return "finalized"
             
         return "tools"
 
-    def force_final_answer(state: AgentState):
+    def force_final_answer(self, state: MessagesState):
+        """Forces a conclusion when limits are hit."""
         return {
             "messages": [
-                SystemMessage(content="You have reached your research limit. stop searching and provide the best answer you can with the information you have.")
+                SystemMessage(content=(
+                    "You have reached your tool limit. "
+                    "You MUST now immediately call the `Submit_Final_Report` tool with your findings. "
+                    "Do NOT output any text, just call the tool."
+                ))
             ]
-    }
-
-    # Build graph
-    workflow = StateGraph(AgentState)
-    workflow.add_node("agent", model_node)
-    workflow.add_node("tools", tool_node)
-    workflow.add_node("finalized", force_final_answer) 
-
-    workflow.add_edge(START, "agent")
-    
-    workflow.add_conditional_edges(
-        "agent",
-        should_continue,
-        {
-            "tools": "tools",
-            "finalized": "finalized",
-            END: END
         }
-    )
-    
-    workflow.add_edge("tools", "agent")
 
-    return workflow.compile()
+    def compile(self):
+        """Builds and returns the compiled LangGraph."""
+        workflow = StateGraph(MessagesState)
+        
+        workflow.add_node("agent", self.model_node)
+        workflow.add_node("tools", self.tool_node)
+        workflow.add_node("finalized", self.force_final_answer) 
+        
+        workflow.add_edge(START, "agent")
+        
+        workflow.add_conditional_edges(
+            "agent",
+            self.should_continue,
+            {
+                "tools": "tools",
+                "finalized": "finalized",
+                END: END
+            }
+        )
+        
+        workflow.add_edge("tools", "agent")
+        workflow.add_edge("finalized", "agent")
+
+        return workflow.compile()

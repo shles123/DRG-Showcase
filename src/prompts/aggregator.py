@@ -34,7 +34,12 @@ def _format_outputs_text(subskill_outputs: list) -> str:
         if 'identified_topics' in output:
             outputs_text += f"Topics: {output['identified_topics']}\n"
         if 'sources' in output:
-            outputs_text += f"Sources: {len(output['sources'])} sources\n"
+            outputs_text += "Sources:\n"
+            for src in output['sources']:
+                # Handle both dict (from state) and object (if accessed differently) ensuring robust access
+                title = src.get('title', 'Unknown') if isinstance(src, dict) else getattr(src, 'title', 'Unknown')
+                url = src.get('url', 'Unknown') if isinstance(src, dict) else getattr(src, 'url', 'Unknown')
+                outputs_text += f"  - {title} ({url})\n"
             
         # Synthesis outputs  
         if 'synthesized_message' in output:
