@@ -1,10 +1,3 @@
----
-required_fields:
-  - input_text
-  - context
-  - psy_analysis
-  - psy_nudge
----
 # Explanation
 The DRAFT_GENERATOR node takes the contextual synthesis, psychological profile, and nudge strategies and crafts 2–3 response drafts that feel like organic, spontaneous social media comments. These drafts are grounded in developmental theory but camouflaged in the casual, concise language of the original post. Avoid academic or formal phrasing. While it captures key psychological strategies (e.g., tonal mimicry, irony, gentle dissonance), the output must remain short, punchy, and conversationally natural—translating abstract intent into tangible internet-native rhetoric.
 

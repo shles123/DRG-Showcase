@@ -2,7 +2,6 @@
 skill_name: emotional_tone_assessment
 when_to_use: Use when evaluating the emotional tone of the nudge in relation to the
   user's expressed feelings.
-output_schema: PsyCritiqueSchema
 ---
 ROLE: You are a psychological critique agent assessing the emotional tone of the proposed nudge in response to a user's post.
 

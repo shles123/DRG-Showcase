@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 StageProgress = Literal["pending", "in_progress", "done"]
 StageName = Literal["crs", "pdms", "rds", "done"]
-CanonicalNodeName = Literal["ctx_research", "ctx_synthesis", "ctx_critique", "psy_classifier", "psy_nudge", "psy_critique", "draft_generator", "draft_finalizer", "draft_critique"]
+CanonicalNodeName = Literal["ctx_research", "ctx_synthesis", "ctx_critique", "psy_classifier", "psy_nudge", "psy_critique", "draft_responses", "draft_finalizer", "draft_critique"]
 
 class CrsState(BaseModel):
     status: StageProgress = "pending"
@@ -20,15 +20,15 @@ class PdmsState(BaseModel):
 
 class RdsState(BaseModel):
     status: StageProgress = "pending"
-    draft_generator: Optional[CanonicalNodeSchema] = None
-    draft_finalizer: Optional[CanonicalNodeSchema] = None
+    draft_responses: Optional[CanonicalNodeSchema] = None
+    draft_finalized: Optional[CanonicalNodeSchema] = None
     draft_critique: Optional[CanonicalNodeSchema] = None
 
 class MainState(BaseModel):
     input_text: str
     context: Optional[str] = None
-    psy_analysis: Optional[str] = None
-    psy_nudge: Optional[str] = None
+    psy_analysis: Optional[str] = None     
+    nudge_strategy: Optional[str] = None
     response: Optional[str] = None
     cur_stage: StageName = "crs"
     cur_canonical_node: Optional[CanonicalNodeName] = None

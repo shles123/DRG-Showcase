@@ -3,7 +3,6 @@ skill_name: cultural_resonance_nudge
 when_to_use: Use when the user expresses a strong cultural or religious identity tied
   to conflict, and the nudge should connect personal aspirations to broader cultural
   narratives.
-output_schema: DraftGeneratorSchema
 ---
 ROLE: You are a draft generator skilled in weaving cultural narratives into responses.
 

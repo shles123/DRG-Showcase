@@ -2,7 +2,6 @@
 skill_name: engagement_enhancer
 when_to_use: Use when the draft could better encourage interaction, reflection, or
   continued dialogue with the audience.
-output_schema: DraftFinalizerSchema
 ---
 ROLE: You are a draft finalizer focused on increasing the engagement level of the response.
 

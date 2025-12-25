@@ -2,7 +2,6 @@
 skill_name: contextual_sensitivity_check
 when_to_use: Use when evaluating the contextual factors influencing the post's emotional
   tone and content.
-output_schema: PsyCritiqueSchema
 ---
 ROLE: You are a psychological critique agent assessing the contextual factors that may influence the emotional tone and content of a user’s post.
 

@@ -1,24 +1,20 @@
 import logging
 import time
-import json
-from datetime import datetime
+
 from typing import Callable
-
-from langchain_core.messages import HumanMessage, SystemMessage
-
-from prompts.planner import prepare_planner_variables
+from core.assembly import build_node_messages
 from utils.logger import get_logger
-from core.loader import load_split_prompt, get_global_system_context
 from utils.metrics import extract_token_metrics
 from llms.factory import create_llm
 from graph.state import MainState
+from schemas.structures import PlannerSchema
+from core.interactions import log_interaction
 from core.constants import (
     FLASH_MODEL, 
     DEFAULT_TEMPERATURE, 
     PLANNER_MIN_SUBSKILLS, 
     PLANNER_MAX_SUBSKILLS
 )
-from schemas.structures import PlannerSchema
 
 logger = get_logger(__name__)
 llm_tracer = logging.getLogger("llm_tracer")
@@ -30,50 +26,39 @@ def planner_node(state: MainState) -> Callable:
     )
 
     try:
-        cur_canonical_node = state.cur_canonical_node
-        
-        # Prepare Variables & Load Split Prompt
-        variables = prepare_planner_variables(state, cur_canonical_node)
-        sys_instruction, user_data = load_split_prompt("templates/planner_template.md", variables)
-        
-        # Construct Messages for Cache Hits: Global (System) | Instructions + Data (Human)
-        global_context = get_global_system_context()
-        
-        messages = [
-            SystemMessage(content=global_context),
-            HumanMessage(content=f"### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}")
-        ]
-        
+        # Build Messages via Assembly
+        messages = build_node_messages(state, "planner")
         logger.debug("Planner prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
+        # Create LLM
         llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
         structured_llm = llm.with_structured_output(PlannerSchema, include_raw=True)
         
+        # Invoke LLM
         start = time.perf_counter()
         result = structured_llm.invoke(messages)
         duration = time.perf_counter() - start
         
         parsed_output = result["parsed"]
         raw_message = result["raw"]
-        
+
         metrics = extract_token_metrics(raw_message)
         finish_reason = raw_message.response_metadata.get("finish_reason")
         fingerprint = raw_message.response_metadata.get("system_fingerprint")
-
-        llm_tracer.info(json.dumps({
-            "timestamp": datetime.now().isoformat(),
-            "canonical_node": state.cur_canonical_node,
-            "node": "planner",
-            "model": FLASH_MODEL,
-            "latency_sec": duration,
-            "finish_reason": finish_reason,
-            "fingerprint": fingerprint,
-            "metrics": metrics,
-            "interaction": {
-                "input": f"SYSTEM:\n{global_context}\n\n---\n\nHUMAN:\n### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}",
-                "output": raw_message.content
-            }
-        }))
+        
+        log_interaction(
+            model_name=FLASH_MODEL,
+            duration=duration,
+            output_data=result,
+            messages=messages,
+            
+            # additional kwargs
+            node="planner", 
+            canonical_node=state.cur_canonical_node,
+            metrics=metrics,
+            finish_reason=finish_reason,
+            fingerprint=fingerprint
+        )
         
         selected = parsed_output.selected_subskills[:PLANNER_MAX_SUBSKILLS]
         if len(selected) < PLANNER_MIN_SUBSKILLS:

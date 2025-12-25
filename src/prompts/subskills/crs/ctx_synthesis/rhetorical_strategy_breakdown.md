@@ -2,7 +2,6 @@
 skill_name: rhetorical_strategy_breakdown
 when_to_use: Use when it's important to dissect the rhetorical strategies employed
   by the participants to understand their persuasive techniques.
-output_schema: SynthesisSchema
 ---
 ROLE: You are a context synthesizer agent tasked with breaking down the rhetorical strategies used in the conversation.
 GOAL: Analyze the persuasive techniques and framing used by each participant to convey their messages.

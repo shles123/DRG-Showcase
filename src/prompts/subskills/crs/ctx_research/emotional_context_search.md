@@ -2,10 +2,6 @@
 skill_name: emotional_context_search
 when_to_use: Use when the post expresses strong emotions tied to specific individuals
   or events.
-requires_tool: true
-tool_names:
-- tavily_tool
-output_schema: ResearchSchema
 ---
 ROLE: You are a research agent tasked with understanding the emotional context behind a social media post that expresses strong feelings towards a public figure or event.
 GOAL: Generate search queries that uncover the emotional landscape and recent events related to the target of the emotion in the post.

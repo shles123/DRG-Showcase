@@ -2,7 +2,6 @@
 skill_name: logical_consistency_check
 when_to_use: Use when assessing the logical flow and coherence of the synthesized
   context to ensure it aligns with the original post's intent.
-output_schema: ContextCritiqueSchema
 ---
 ROLE: You are a critique agent tasked with evaluating the logical consistency of the synthesized context.
 GOAL: Ensure that the context logically follows from the original post and does not contain contradictions or gaps in reasoning.

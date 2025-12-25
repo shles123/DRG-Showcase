@@ -1,31 +1,27 @@
-import logging
 import asyncio
 import time
 import json
-from datetime import datetime
+
 from typing import Any
-
-from langchain_core.messages import HumanMessage, SystemMessage
-
+from core.assembly import build_node_messages
 from utils.logger import get_logger
-from core.loader import load_subskill, load_split_prompt, get_global_system_context
+from core.prompt_loader import load_subskill
 from utils.metrics import extract_token_metrics
-from prompts.executor import prepare_executor_variables
 from tools.registry import get_tools
 from agents.research import ResearchAgent
 from tools.submission import create_submission_tool
 from llms.factory import create_llm
 from graph.state import MainState
+from schemas.structures import CanonicalNodeSchema
+from core.interactions import log_interaction
+from core.node_registry import get_node_tools, get_output_schema, get_node_config
 from core.constants import (
     FLASH_MODEL, 
     DEFAULT_TEMPERATURE, 
-    EXECUTOR_MAX_TOOL_CALLS, 
-    EXECUTOR_TEMPLATE_PATH
+    EXECUTOR_MAX_TOOL_CALLS
 )
-from schemas.structures import CanonicalNodeSchema, OUTPUT_SCHEMA_REGISTRY
 
 logger = get_logger(__name__)
-llm_tracer = logging.getLogger("llm_tracer")
 
 async def process_single_subskill(state: MainState, selected_skill: Any, order: int) -> dict:
     """
@@ -37,35 +33,33 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
     )
     
     try:
-        metadata = load_subskill(state.cur_stage, state.cur_canonical_node, selected_skill.skill_name)
-        pydantic_class = OUTPUT_SCHEMA_REGISTRY[metadata["output_schema"]]
+        pydantic_class = get_output_schema(state.cur_canonical_node)
+        node_tools = get_node_tools(state.cur_canonical_node)
         
-        logger.debug("Executor prompt prepared", extra={"canonical_node": state.cur_canonical_node})
-
-        # Prepare Variables & Load Split Prompt
-        variables = prepare_executor_variables(state, metadata, selected_skill.justification)
-        sys_instruction, user_data = load_split_prompt(str(EXECUTOR_TEMPLATE_PATH), variables)
+        messages = build_node_messages(
+            state, 
+            node_type="executor",
+            skill_name=selected_skill.skill_name,
+            justification=selected_skill.justification
+        )
         
-        # Global Context (System Only)
-        global_context = get_global_system_context()
-
         # --- PATH A: RESEARCH (Tools + Schema) ---
-        if metadata.get("requires_tool", False):
+        if node_tools:
             submission_tool = create_submission_tool(pydantic_class)
-            search_tools = get_tools(metadata["tool_names"])
+            search_tools = get_tools(node_tools)
             tools = [submission_tool] + search_tools
             
             agent_llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
-            agent_builder = ResearchAgent(agent_llm, tools, max_tool_calls=EXECUTOR_MAX_TOOL_CALLS)
+            agent_builder = ResearchAgent(
+                agent_llm, 
+                tools, 
+                canonical_node=state.cur_canonical_node,
+                max_tool_calls=EXECUTOR_MAX_TOOL_CALLS
+            )
             research_agent = agent_builder.compile()
             
-            # Agent expects a list of messages. System message anchor + Human instructions.
-            initial_state = {
-                "messages": [
-                    SystemMessage(content=global_context),
-                    HumanMessage(content=f"### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}")
-                ]
-            }
+            # Agent expects a list of messages
+            initial_state = {"messages": messages}
             
             start = time.perf_counter()
             final_state = await research_agent.ainvoke(initial_state)
@@ -75,9 +69,9 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             tool_output = last_msg.content # Default fallback
             
             if last_msg.tool_calls and last_msg.tool_calls[0]["name"] == "Submit_Final_Report":
-                tool_args = last_msg.tool_calls[0]["args"]
-                response = pydantic_class(**tool_args)
-                tool_output = str(tool_args)
+                    tool_args = last_msg.tool_calls[0]["args"]
+                    response = pydantic_class(**tool_args)
+                    tool_output = str(tool_args)
             else:
                 logger.warning("Agent did not call Submit_Final_Report. Attempting fallback parse.", extra={"content": last_msg.content})
                 # FALLBACK: Try to parse text as JSON
@@ -105,32 +99,28 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             finish_reason = last_msg.response_metadata.get("finish_reason")
             fingerprint = last_msg.response_metadata.get("system_fingerprint")
 
-            llm_tracer.info(json.dumps({
-                "timestamp": datetime.now().isoformat(),
-                "canonical_node": state.cur_canonical_node,
-                "node": "executor",
-                "subskill": selected_skill.skill_name,
-                "model": FLASH_MODEL,
-                "latency_sec": duration,
-                "finish_reason": finish_reason,
-                "fingerprint": fingerprint,
-                "metrics": metrics,
-                "interaction": {
-                    "input": f"SYSTEM:\n{global_context}\n\n---\n\nHUMAN:\n### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}",
-                    "output": tool_output
-                }
-            }))
+
+            log_interaction(
+                model_name=FLASH_MODEL,
+                duration=duration,
+                output_data=last_msg,
+                messages=final_state["messages"], # Log full conversation history
+            
+            # additional kwargs
+                node="executor", 
+                canonical_node=state.cur_canonical_node,
+                subskill=selected_skill.skill_name,
+                metrics=metrics,
+                finish_reason=finish_reason,
+                fingerprint=fingerprint
+            )
 
         # --- PATH B: STANDARD (Structured Output) ---
         else:
             llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
             structured_llm = llm.with_structured_output(pydantic_class, include_raw=True)
             
-            # Pass messages list with strict separation
-            messages = [
-                SystemMessage(content=global_context),
-                HumanMessage(content=f"### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}")
-            ]
+            # Pass messages list (already built)
 
             start = time.perf_counter()
             result = await structured_llm.ainvoke(messages)
@@ -144,21 +134,20 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             finish_reason = raw_message.response_metadata.get("finish_reason")
             fingerprint = raw_message.response_metadata.get("system_fingerprint")
 
-            llm_tracer.info(json.dumps({
-                "timestamp": datetime.now().isoformat(),
-                "canonical_node": state.cur_canonical_node,
-                "node": "executor",
-                "subskill": selected_skill.skill_name,
-                "model": FLASH_MODEL,
-                "latency_sec": duration,
-                "finish_reason": finish_reason,
-                "fingerprint": fingerprint,
-                "metrics": metrics,
-                "interaction": {
-                    "input": f"SYSTEM:\n{global_context}\n\n---\n\nHUMAN:\n### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}",
-                    "output": raw_message.content
-                }
-            }))
+            log_interaction(
+                model_name=FLASH_MODEL,
+                duration=duration,
+                output_data=raw_message,
+                messages=messages,
+                
+                # additional kwargs
+                node="executor", 
+                canonical_node=state.cur_canonical_node,
+                subskill=selected_skill.skill_name,
+                metrics=metrics,
+                finish_reason=finish_reason,
+                fingerprint=fingerprint
+            )
 
         logger.debug("Skill execution complete", extra={"skill_name": selected_skill.skill_name})
         
@@ -172,7 +161,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
 
     except Exception as e:
         logger.error(
-            f"Error executing subskill {selected_skill.skill_name}", 
+            f"Error executing subskill {selected_skill.skill_name}: {e}", 
             extra={"error": str(e)}
         )
         return {
@@ -194,7 +183,7 @@ async def execute_skills_node(state: MainState) -> MainState:
             process_single_subskill(state, selected_skill, i + 1)
             for i, selected_skill in enumerate(state.selected_subskills)
         ]
-        
+
         # Run them in parallel
         results = await asyncio.gather(*tasks)
 
@@ -206,7 +195,10 @@ async def execute_skills_node(state: MainState) -> MainState:
         output = CanonicalNodeSchema(subskill_outputs=results)
         stage = state.cur_stage
         substate = getattr(state, stage)
-        setattr(substate, state.cur_canonical_node, output)
+        
+        # DECOUPLED: Get the correct output field name from registry
+        field_name = get_node_config(state.cur_canonical_node).output_field
+        setattr(substate, field_name, output)
 
     except Exception as e:
         raise

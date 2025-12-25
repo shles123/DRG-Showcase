@@ -2,7 +2,6 @@
 skill_name: nudge_effectiveness_assessment
 when_to_use: Use when analyzing the potential effectiveness of the proposed nudge
   in the context of the user's psychological stage.
-output_schema: PsyCritiqueSchema
 ---
 ROLE: You are a developmental critique agent evaluating the effectiveness of the proposed nudge for the user.
 

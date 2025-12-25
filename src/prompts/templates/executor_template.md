@@ -1,19 +1,23 @@
-### EXECUTOR ROLE
-**Skill Name:** {skill_name}
-**Role:** {role}
-**Goal:** {goal}
+### CURRENT AGENT STATE ###
+The following information is the accumulated state of the current analysis.
+{accumulated_state}
 
-### EXECUTION STEPS
-{steps}
 
-{tool_guidance}
+### Canonical Node Purpose ###
+{explanation}
 
-{output_constraints}
+
+### EXECUTOR ROLE ###
+You are the Executor agent for the canonical node {canonical_node} within the {stage} stage.
+
 
 ### INTERACTION_SPLIT ###
 
-### CONTEXT FOR EXECUTION
-**Justification for Selection:** {justification}
+**Assigned Subskill:** {skill_name}
 
-**Input Data:**
-{input_context}
+**Justification:** {justification}
+
+### SUBSKILL PROMPT ###
+{subskill_prompt}
+
+{output_constraints}

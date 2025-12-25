@@ -3,7 +3,6 @@ skill_name: empathy_expansion_challenge
 when_to_use: Use when the user expresses strong emotions tied to a specific group
   and could benefit from being invited to broaden their empathy towards others affected
   by the situation.
-output_schema: DraftGeneratorSchema
 ---
 ROLE: You are a draft generator focused on expanding empathy in emotionally charged discussions.
 

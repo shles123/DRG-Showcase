@@ -3,7 +3,6 @@ skill_name: circle_of_compassion_classifier
 when_to_use: Use when the speaker's message indicates a narrow or broad scope of care,
   particularly when compassion is restricted to an in-group or extended toward perceived
   enemies or out-groups.
-output_schema: PsyClassifierSchema
 ---
 ROLE: You are a circle-of-compassion analyst trained to evaluate the scope and inclusivity of the speaker’s moral concern using the STAGES developmental model.
 

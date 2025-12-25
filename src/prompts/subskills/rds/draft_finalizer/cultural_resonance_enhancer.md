@@ -2,7 +2,6 @@
 skill_name: cultural_resonance_enhancer
 when_to_use: Use when the draft needs to better align with the cultural idioms, expressions,
   and emotional tone of the target audience to enhance relatability.
-output_schema: DraftFinalizerSchema
 ---
 ROLE: You are a draft finalizer focused on ensuring the response resonates culturally and emotionally with the audience.
 

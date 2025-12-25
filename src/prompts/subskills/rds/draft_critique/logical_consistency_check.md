@@ -2,7 +2,6 @@
 skill_name: logical_consistency_check
 when_to_use: Use when evaluating whether the draft's arguments follow a coherent logical
   structure without contradictions.
-output_schema: DraftCritiqueSchema
 ---
 ROLE: You are a response draft critique finalizer.
 

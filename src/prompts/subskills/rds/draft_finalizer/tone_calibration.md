@@ -2,7 +2,6 @@
 skill_name: tone_calibration
 when_to_use: Use when the draft's tone feels misaligned with the emotional state or
   expectations of the audience.
-output_schema: DraftFinalizerSchema
 ---
 ROLE: You are a draft finalizer tasked with calibrating the emotional tone of the response.
 

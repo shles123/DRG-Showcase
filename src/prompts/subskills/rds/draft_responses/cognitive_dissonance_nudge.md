@@ -2,7 +2,6 @@
 skill_name: cognitive_dissonance_nudge
 when_to_use: Use when the user displays cognitive distortions, and the draft should
   gently introduce a perspective that creates cognitive dissonance to encourage reflection.
-output_schema: DraftGeneratorSchema
 ---
 ROLE: You are a draft generator focused on gently introducing cognitive dissonance to users' reasoning.
 

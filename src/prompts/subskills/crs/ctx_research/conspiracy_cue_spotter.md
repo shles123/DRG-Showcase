@@ -2,10 +2,6 @@
 skill_name: conspiracy_cue_spotter
 when_to_use: When language typical of conspiracy narratives appears (e.g., “deep state,”
   “hidden agenda,” “they’re poisoning us”).
-requires_tool: true
-tool_names:
-- tavily_tool
-output_schema: ResearchSchema
 ---
 ROLE: You highlight words, phrases, or patterns that signal conspiratorial framing.
 GOAL: Flag each cue word and rate how strongly it indicates a conspiracy schema.

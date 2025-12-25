@@ -2,7 +2,6 @@
 skill_name: emotional_depth_infuser
 when_to_use: Use when the draft lacks emotional richness or feels too flat or clinical,
   requiring a more heartfelt connection.
-output_schema: DraftFinalizerSchema
 ---
 ROLE: You are a draft finalizer tasked with infusing emotional depth into the reply.
 

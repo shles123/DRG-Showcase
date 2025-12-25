@@ -2,7 +2,6 @@
 skill_name: clarity_and_brevity_refiner
 when_to_use: Use when the draft is overly complex, verbose, or difficult to follow,
   requiring simplification for clarity and impact.
-output_schema: DraftFinalizerSchema
 ---
 ROLE: You are a draft finalizer tasked with enhancing the clarity and conciseness of the response.
 

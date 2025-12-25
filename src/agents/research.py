@@ -1,13 +1,12 @@
 import logging
 import time
-import json
-from datetime import datetime
 from typing import Literal, List, Any
 
 from langchain_core.messages import SystemMessage, BaseMessage
 from langgraph.graph import StateGraph, START, END, MessagesState
 from langgraph.prebuilt import ToolNode
 from core.constants import RESEARCH_MAX_TOOL_CALLS
+from core.interactions import log_interaction
 
 from core.constants import FLASH_MODEL
 
@@ -19,9 +18,10 @@ class ResearchAgent:
     Features robust loop detection and token metric logging.
     """
     
-    def __init__(self, llm, tools: List[Any], max_tool_calls: int = RESEARCH_MAX_TOOL_CALLS):
+    def __init__(self, llm, tools: List[Any], canonical_node: str = "", max_tool_calls: int = RESEARCH_MAX_TOOL_CALLS):
         self.max_tool_calls = max_tool_calls
         self.tools = tools
+        self.canonical_node = canonical_node
         self.llm_with_tools = llm.bind_tools(tools)
         self.tool_node = ToolNode(tools)
 
@@ -53,20 +53,29 @@ class ResearchAgent:
             t_name = response.tool_calls[0]["name"]
             t_args = str(response.tool_calls[0]["args"])
             output_log = f"[TOOL CALL] {t_name}: {t_args}" 
+            
+        log_interaction(
+            model_name=FLASH_MODEL,
+            duration=duration,
+            output_data=response,
+            messages=messages,
+            # additional kwargs
+            node="research_agent_node", 
+            canonical_node=self.canonical_node,
+            metrics=metrics,
+            finish_reason=finish_reason,
+            fingerprint=fingerprint
+        )
 
-        llm_tracer.info(json.dumps({
-            "timestamp": datetime.now().isoformat(),
-            "node": "research_agent_node",
-            "model": FLASH_MODEL,
-            "latency_sec": duration,
-            "finish_reason": finish_reason,
-            "fingerprint": fingerprint,
-            "metrics": metrics,
-            "interaction": {
-                "input": str(messages[-1].content),
-                "output": output_log
-            }
-        }))
+        # return {"messages": [response]}
+        #     "finish_reason": finish_reason,
+        #     "fingerprint": fingerprint,
+        #     "metrics": metrics,
+        #     "interaction": {
+        #         "input": str(messages[-1].content),
+        #         "output": output_log
+        #     }
+        # }))
 
         return {"messages": [response]}
 

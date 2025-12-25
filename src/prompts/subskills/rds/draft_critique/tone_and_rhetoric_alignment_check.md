@@ -2,7 +2,6 @@
 skill_name: tone_and_rhetoric_alignment_check
 when_to_use: Use when assessing if the draft's tone matches the emotional intensity,
   rhetoric, and intent of the original post without escalating conflict.
-output_schema: DraftCritiqueSchema
 ---
 ROLE: You are a response draft critique finalizer.
 

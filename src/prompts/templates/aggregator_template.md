@@ -1,3 +1,6 @@
+### Canonical Node Purpose ###
+{explanation}
+
 ### AGGREGATOR ROLE
 You are the **Aggregator** for the {canonical_node} within the {stage} stage.
 
@@ -5,10 +8,6 @@ You are the **Aggregator** for the {canonical_node} within the {stage} stage.
 1. **Synthesize:** Review the outputs from the selected subskills below.
 2. **Integrate:** {aggregator_task}
 3. **Format:** {aggregator_output_instruction}
-
-### OUTPUT CONSTRAINTS
-1. **NO PREAMBLE:** Output only the final summary.
-2. **STRICT FORMATTING:** Follow the format specified in the mandate.
 
 ### INTERACTION_SPLIT ###
 

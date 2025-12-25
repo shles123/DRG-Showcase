@@ -19,6 +19,7 @@ dist/
 
 logs/
 docs/
+.agent/
 
 # LangGraph dev artifacts
 .langgraph_api/

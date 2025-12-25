@@ -2,7 +2,6 @@
 skill_name: logical_fallacy_identification
 when_to_use: Use when the post contains arguments that may rely on flawed reasoning
   or manipulative rhetoric.
-output_schema: SynthesisSchema
 ---
 ROLE: You are a context synthesizer agent tasked with identifying logical fallacies in the post.
 GOAL: Examine the post for any logical inconsistencies or manipulative arguments that undermine its credibility.

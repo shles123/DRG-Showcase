@@ -31,7 +31,9 @@ PLANNER_MAX_SUBSKILLS = 3
 # --- Base directory for templates (assumes running from project root) ---
 TEMPLATE_DIR = Path("templates")
 
+PLANNER_TEMPLATE_PATH = TEMPLATE_DIR / "planner_template.md"
 EXECUTOR_TEMPLATE_PATH = TEMPLATE_DIR / "executor_template.md"
+AGGREGATOR_TEMPLATE_PATH = TEMPLATE_DIR / "aggregator_template.md"
 GLOBAL_SYSTEM_PROMPT_PATH = TEMPLATE_DIR / "global_system.md"
 
 

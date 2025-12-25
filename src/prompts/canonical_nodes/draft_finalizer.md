@@ -1,11 +1,3 @@
----
-required_fields:
-  - input_text
-  - context
-  - psy_analysis
-  - psy_nudge
-  - draft_generator
----
 # Explanation
 The DRAFT_FINALIZER node selects and refines elements from the response drafts, combining them into a single coherent message that reads as human-authored.
 

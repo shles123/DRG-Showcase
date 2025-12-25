@@ -2,10 +2,6 @@
 skill_name: identified_framework_search
 when_to_use: Use when the post reflects a specific ideological stance or worldview
   that needs deeper exploration.
-requires_tool: true
-tool_names:
-- tavily_tool
-output_schema: ResearchSchema
 ---
 ROLE: You are a research agent focused on identifying the ideological underpinnings of the social media post.
 GOAL: Create search queries that uncover the ideological frameworks, narratives, or biases that shape the author's perspective.

@@ -2,10 +2,6 @@
 skill_name: cultural_signal_analysis
 when_to_use: Use when the post references cultural symbols or practices that may require
   deeper understanding.
-requires_tool: true
-tool_names:
-- tavily_tool
-output_schema: ResearchSchema
 ---
 ROLE: You are a research agent focused on analyzing cultural references within a social media post to provide context and understanding.
 GOAL: Create search queries that retrieve information about the cultural symbols, practices, or ideologies referenced in the post.

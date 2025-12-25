@@ -2,7 +2,6 @@
 skill_name: contradiction_reflection
 when_to_use: Use when the user's post contains strong moral claims that may contradict
   their own stated values, and the draft should gently highlight these inconsistencies.
-output_schema: DraftGeneratorSchema
 ---
 ROLE: You are a draft generator skilled in reflecting contradictions in a user's moral reasoning.
 

@@ -1,21 +1,14 @@
-import logging
 import time
-import json
-from datetime import datetime
-
-from langchain_core.messages import HumanMessage, SystemMessage
-
+from core.node_registry import get_node_config
+from core.assembly import build_node_messages
 from utils.logger import get_logger
-from core.loader import load_split_prompt, get_global_system_context
 from utils.metrics import extract_token_metrics
-from prompts.aggregator import prepare_aggregator_variables
-from llms.factory import create_llm
 from llms.factory import create_llm
 from core.constants import FLASH_MODEL, DEFAULT_TEMPERATURE, CRITIQUE_NODE_NAMES
+from core.interactions import log_interaction
 from graph.state import MainState
 
 logger = get_logger(__name__)
-llm_tracer = logging.getLogger("llm_tracer")
 
 def aggregator_node(state: MainState) -> MainState:
     logger.info(
@@ -24,8 +17,10 @@ def aggregator_node(state: MainState) -> MainState:
     )
     
     try:
+        field_name = get_node_config(state.cur_canonical_node).output_field
+        
         stage_state = getattr(state, state.cur_stage)
-        canonical_output = getattr(stage_state, state.cur_canonical_node)
+        canonical_output = getattr(stage_state, field_name)
 
         if state.cur_canonical_node in CRITIQUE_NODE_NAMES:
             individual_thresholds = []
@@ -48,47 +43,38 @@ def aggregator_node(state: MainState) -> MainState:
                 logger.error("No critique thresholds found; defaulting to 0.0")
                 canonical_output.threshold = 0.0
         
-        # Prepare Variables & Load Split Prompt
-        variables = prepare_aggregator_variables(state, canonical_output.subskill_outputs)
-        sys_instruction, user_data = load_split_prompt("templates/aggregator_template.md", variables)
-        
-        global_context = get_global_system_context()
+
+        messages = build_node_messages(state, "aggregator", subskill_outputs=canonical_output.subskill_outputs)
         
         logger.debug("Aggregator prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
         llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
         
-        messages = [
-            SystemMessage(content=global_context),
-            HumanMessage(content=f"### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}")
-        ]
-        
         # Execute & Measure Latency
         start = time.perf_counter()
         aggregated_result = llm.invoke(messages)
         duration = time.perf_counter() - start
-        
+
         metrics = extract_token_metrics(aggregated_result)
         finish_reason = aggregated_result.response_metadata.get("finish_reason")
         fingerprint = aggregated_result.response_metadata.get("system_fingerprint")
 
-        llm_tracer.info(json.dumps({
-            "timestamp": datetime.now().isoformat(),
-            "canonical_node": state.cur_canonical_node,
-            "node": "aggregator",
-            "model": FLASH_MODEL,
-            "latency_sec": duration,
-            "finish_reason": finish_reason,
-            "fingerprint": fingerprint,
-            "metrics": dict(metrics),
-            "interaction": {
-                "input": f"SYSTEM:\n{global_context}\n\n---\n\nHUMAN:\n### INSTRUCTIONS ###\n{sys_instruction}\n\n### DATA ###\n{user_data}",
-                "output": aggregated_result.content
-            }
-        }))
+        log_interaction(
+            model_name=FLASH_MODEL,
+            duration=duration,
+            output_data=aggregated_result,
+            messages=messages,
+            
+            # additional kwargs
+            node="aggregator", 
+            canonical_node=state.cur_canonical_node,
+            metrics=metrics,
+            finish_reason=finish_reason,
+            fingerprint=fingerprint
+        )
 
         canonical_output.aggregate_summary = aggregated_result.content
-        setattr(stage_state, state.cur_canonical_node, canonical_output)
+        setattr(stage_state, field_name, canonical_output)
 
     except Exception as e:
         raise

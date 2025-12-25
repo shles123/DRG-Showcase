@@ -40,6 +40,7 @@ def crs_supervisor_node(state: MainState) -> MainState:
         critique_node = getattr(state.crs, 'ctx_critique', None)
         threshold = getattr(critique_node, 'threshold', None)
         threshold = threshold or 0.0
+        
         if threshold >= DEFAULT_CRITIQUE_THRESHOLD:
             logger.info("CRS critique threshold met", extra={"threshold": threshold})
             state.crs.status = "done"
@@ -81,7 +82,7 @@ def pdms_supervisor_node(state: MainState) -> MainState:
             state.pdms.status = "done"
             state.cur_canonical_node = None # update cur_canonical_node to None when stage is finished
             state.psy_analysis = state.pdms.psy_classifier.aggregate_summary
-            state.psy_nudge = state.pdms.psy_nudge.aggregate_summary
+            state.nudge_strategy = state.pdms.psy_nudge.aggregate_summary
         else:
             logger.warning("PDMS critique threshold too low", extra={"threshold": threshold})
             state.cur_canonical_node = "psy_classifier"
@@ -98,11 +99,11 @@ def rds_supervisor_node(state: MainState) -> MainState:
     logger.info("RDS supervisor entered", extra={"canonical_node": state.cur_canonical_node})
 
     if state.cur_canonical_node is None:
-        state.cur_canonical_node = "draft_generator"
+        state.cur_canonical_node = "draft_responses"
         state.rds.status = "in_progress"
         return state
 
-    if state.cur_canonical_node == "draft_generator":
+    if state.cur_canonical_node == "draft_responses":
         state.cur_canonical_node = "draft_finalizer"
 
     elif state.cur_canonical_node == "draft_finalizer":
@@ -115,10 +116,10 @@ def rds_supervisor_node(state: MainState) -> MainState:
         if threshold >= DEFAULT_CRITIQUE_THRESHOLD:
             logger.info("RDS critique threshold met", extra={"threshold": threshold})
             state.rds.status = "done"
-            state.response = state.rds.draft_finalizer.aggregate_summary
+            state.response = state.rds.draft_finalized.aggregate_summary
         else:
             logger.warning("RDS critique threshold too low", extra={"threshold": threshold})
-            state.cur_canonical_node = "draft_generator"
+            state.cur_canonical_node = "draft_responses"
 
     else:
         raise ValueError(f"Unexpected RDMS step: {state.cur_canonical_node}")
