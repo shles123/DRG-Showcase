@@ -39,7 +39,7 @@ def planner_node(state: MainState) -> Callable:
         result = structured_llm.invoke(messages)
         duration = time.perf_counter() - start
         
-        parsed_output = result["parsed"]
+        parsed_output: PlannerSchema = result["parsed"]
         raw_message = result["raw"]
 
         metrics = extract_token_metrics(raw_message)

@@ -9,6 +9,7 @@ from core.prompt_loader import (
     load_split_prompt,
     load_behavior_snippet,
     load_subskill,
+    load_few_shot_examples,
 )
 from core.constants import (
     EXECUTOR_TEMPLATE_PATH,
@@ -53,8 +54,7 @@ def build_node_messages(state: BaseModel, node_type: str, **kwargs) -> List:
 
 def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[str, Any]:
     """
-    Polymorphic variable builder that delegates to specific logic based on node_type.
-    This function prepares all variables needed for template formatting.
+    This function prepares all variables needed for prompt interpolation.
     
     Args:
         state: The current graph state.
@@ -85,7 +85,8 @@ def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[s
         variables.update({
             "available_subskills": "\n".join([f"- {s['skill_name']}: {s['when_to_use']}" for s in available_subskills]),
             "min_subskills": PLANNER_MIN_SUBSKILLS,
-            "max_subskills": PLANNER_MAX_SUBSKILLS
+            "max_subskills": PLANNER_MAX_SUBSKILLS,
+            "examples": load_few_shot_examples("planner_logic", canonical_node)
         })
         
     # --- AGGREGATOR NODE ---
@@ -95,7 +96,8 @@ def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[s
         variables.update({
             "aggregator_task": template.get("aggregator_task", f"Aggregate outputs for {canonical_node}"),
             "aggregator_output_instruction": template.get("aggregator_output", "Provide a comprehensive summary."),
-            "subskill_outputs_text": format_subskill_outputs(subskill_outputs)
+            "subskill_outputs_text": format_subskill_outputs(subskill_outputs),
+            "examples": load_few_shot_examples("aggregator", canonical_node)
         })
 
     # --- EXECUTOR NODE ---
@@ -133,6 +135,7 @@ def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[s
             "justification": justification,
             "subskill_prompt": final_subskill_prompt,
             "output_constraints": output_constraints,
+            "examples": load_few_shot_examples("executor", canonical_node) # Load per-canonical-node examples
         })
 
     else:

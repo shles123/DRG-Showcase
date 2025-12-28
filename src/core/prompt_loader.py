@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from typing import List
 
-from core.constants import PROMPT_SPLIT_DELIMITER, GLOBAL_SYSTEM_PROMPT_PATH
+from core.constants import GLOBAL_SYSTEM_PROMPT_PATH
 from core.formatting import format_template_variables, split_formatted_template
 
 BASE_PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
@@ -31,13 +31,13 @@ def load_markdown_with_frontmatter(path: Path) -> dict:
 
     text = path.read_text(encoding="utf-8")
     
-    # Split by the first two '---'
+    # NOTE: Split by the first two '---'
     parts = re.split(r'^---\s*$', text, maxsplit=2, flags=re.MULTILINE)
     
     data = {}
     body = text
     
-    # Check if we have frontmatter (parts[0] should be empty string if starts with ---)
+    # NOTE: Check if we have frontmatter (parts[0] should be empty string if starts with ---)
     if len(parts) >= 3:
         # parts[0] is empty (text before first ---)
         # parts[1] is yaml content
@@ -159,3 +159,24 @@ def load_behavior_snippet(name: str) -> str:
     if not file_path.exists():
         raise FileNotFoundError(f"Behavior snippet not found: {name}")
     return file_path.read_text(encoding="utf-8")
+
+
+def load_few_shot_examples(node_type: str, canonical_node: str) -> str:
+    """
+    Loads few-shot examples with hierarchical fallback:
+    1. src/prompts/few_shot/{node_type}/{canonical_node}.md
+    2. src/prompts/few_shot/{node_type}/default.md
+    """
+    base_dir = BASE_PROMPTS / "few_shot" / node_type
+
+    # 1. Try specific canonical node example
+    specific_path = base_dir / f"{canonical_node}.md"
+    if specific_path.exists():
+        return specific_path.read_text(encoding="utf-8")
+
+    # 2. Try default for that node type
+    default_path = base_dir / "default.md"
+    if default_path.exists():
+        return default_path.read_text(encoding="utf-8")
+    
+    return ""

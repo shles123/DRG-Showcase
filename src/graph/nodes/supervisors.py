@@ -99,11 +99,11 @@ def rds_supervisor_node(state: MainState) -> MainState:
     logger.info("RDS supervisor entered", extra={"canonical_node": state.cur_canonical_node})
 
     if state.cur_canonical_node is None:
-        state.cur_canonical_node = "draft_responses"
+        state.cur_canonical_node = "draft_generator"
         state.rds.status = "in_progress"
         return state
 
-    if state.cur_canonical_node == "draft_responses":
+    if state.cur_canonical_node == "draft_generator":
         state.cur_canonical_node = "draft_finalizer"
 
     elif state.cur_canonical_node == "draft_finalizer":
@@ -119,7 +119,7 @@ def rds_supervisor_node(state: MainState) -> MainState:
             state.response = state.rds.draft_finalized.aggregate_summary
         else:
             logger.warning("RDS critique threshold too low", extra={"threshold": threshold})
-            state.cur_canonical_node = "draft_responses"
+            state.cur_canonical_node = "draft_generator"
 
     else:
         raise ValueError(f"Unexpected RDMS step: {state.cur_canonical_node}")

@@ -10,11 +10,17 @@ class SubskillSchema(BaseModel):
 class PlannerSchema(BaseModel):
     selected_subskills: list[SubskillSchema]
 
+class AggregatorSchema(BaseModel):
+    summary: str = Field(..., description="The comprehensive comprehensive synthesis of all subskill outputs.")
+    key_insights: list[str] = Field(..., description="List of 3-5 critical insights or points extracted from the analysis.")
+    verdict: Optional[str] = Field(None, description="Final verdict or decision if this is a critique node (e.g. 'Pass', 'Fail').")
+    score: Optional[float] = Field(None, description="Aggregated numerical score (0.00-1.00) Only if we are currently in a critique node.")
+
 class CanonicalNodeSchema(BaseModel):
     subskill_outputs: list[dict[str, Any]]
+    aggregator: Optional[AggregatorSchema] = None
     aggregate_summary: Optional[str] = None
     threshold: Optional[float] = Field(None, description="Aggregate quality score (0.0-1.0) for critique nodes")
-
 
 # --- CRS (Context Research Stage) Schemas ---
 

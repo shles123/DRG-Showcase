@@ -59,19 +59,17 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             research_agent = agent_builder.compile()
             
             # Agent expects a list of messages
-            initial_state = {"messages": messages}
+            agent_input = {"messages": messages}
             
             start = time.perf_counter()
-            final_state = await research_agent.ainvoke(initial_state)
+            agent_result = await research_agent.ainvoke(agent_input)
             duration = time.perf_counter() - start
             
-            last_msg = final_state["messages"][-1]
-            tool_output = last_msg.content # Default fallback
+            last_msg = agent_result["messages"][-1]
             
             if last_msg.tool_calls and last_msg.tool_calls[0]["name"] == "Submit_Final_Report":
                     tool_args = last_msg.tool_calls[0]["args"]
                     response = pydantic_class(**tool_args)
-                    tool_output = str(tool_args)
             else:
                 logger.warning("Agent did not call Submit_Final_Report. Attempting fallback parse.", extra={"content": last_msg.content})
                 # FALLBACK: Try to parse text as JSON
@@ -88,7 +86,6 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                     
                     # Validate against schema
                     response = pydantic_class(**data)
-                    tool_output = str(data)
                     logger.info("Successfully parsed raw JSON fallback.")
                 except Exception as e:
                     logger.error("Fallback parsing failed", extra={"error": str(e)})
@@ -104,7 +101,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                 model_name=FLASH_MODEL,
                 duration=duration,
                 output_data=last_msg,
-                messages=final_state["messages"], # Log full conversation history
+                messages=agent_result["messages"], # Log full conversation history
             
             # additional kwargs
                 node="executor", 
@@ -150,7 +147,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             )
 
         logger.debug("Skill execution complete", extra={"skill_name": selected_skill.skill_name})
-        
+    
         # Convert BaseModel to dict before storing
         if hasattr(response, 'model_dump'):
             serialized_response = response.model_dump()

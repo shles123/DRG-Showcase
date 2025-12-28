@@ -20,4 +20,7 @@ You are the Executor agent for the canonical node {canonical_node} within the {s
 ### SUBSKILL PROMPT ###
 {subskill_prompt}
 
+### FEW-SHOT EXAMPLES ###
+{examples}
+
 {output_constraints}

@@ -20,3 +20,6 @@ Choose from the following subskills to plan the next steps.
 Each subskill has a skill_name and a description of when_to_use it.
 
 {available_subskills}
+
+### FEW-SHOT EXAMPLES ###
+{examples}

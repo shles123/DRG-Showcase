@@ -5,6 +5,7 @@ from core.constants import PROMPT_SPLIT_DELIMITER
 
 # --- CONFIGURATION MAPPINGS ---
 
+# TODO: Move to constants.py or config.yaml
 # Mapping for state field headers (used by format_agent_state)
 HEADER_MAPPING = {
     "input_text": "### ORIGINAL INPUT TEXT ###",
@@ -18,6 +19,7 @@ HEADER_MAPPING = {
     "draft_generator": "### DRAFT OPTIONS ###"
 }
 
+# TODO: Move to constants.py
 # Mapping of variable keys to human-readable labels for subskill output formatting
 OUTPUT_FIELD_LABELS = {
     # Research

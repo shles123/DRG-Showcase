@@ -1,12 +1,28 @@
+import json
+import traceback
 import logging
-import os
 from datetime import datetime
 from typing import Any, Dict
 from pathlib import Path
 
-LOG_FORMAT = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+LOG_FORMAT = (
+    "%(asctime)s | " 
+    "%(levelname)-8s | "
+    "%(name)-25s | "
+    "%(message)s"
+)
 LOG_DIR = Path(__file__).resolve().parent.parent.parent / "logs"
 
+def custom_encoder(obj):
+    """Convert pydantic models to json"""
+    from pydantic import BaseModel
+    if isinstance(obj, BaseModel):
+        return obj.model_dump(mode='json')
+    if isinstance(obj, set):
+        return list(obj)
+    if isinstance(obj, datetime):
+        return obj.isoformat()
+    return str(obj)
 
 def setup_llm_tracer():
     """Traces llm calls with corresponding metadata. Stores in jsonl"""
@@ -28,6 +44,37 @@ def setup_llm_tracer():
     return tracer
 
 
+def save_crash_report(exception, state: Any = None):
+    """Saves a detailed crash report to a JSON file for debugging."""
+    
+    # Get crash file to write to
+    crash_dir = LOG_DIR
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    filename = crash_dir / f"crash_{timestamp}.json"
+    
+    # Handle Pydantic state objects
+    state_dict = None
+    if state:
+        try:
+            state_dict = state.dict() if hasattr(state, 'dict') else state
+        except:
+            state_dict = str(state)
+
+    report = {
+        "timestamp": timestamp,
+        "error_message": str(exception),
+        "traceback": traceback.format_exc(),
+        "last_known_state": state_dict,
+        "logs_location": "Check the 'logs/' directory in the project root for full execution traces."
+    }
+    
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2, ensure_ascii=False, default=custom_encoder)
+    
+    return filename
+
+
+
 class ContextLoggerAdapter(logging.LoggerAdapter):
     """Attach contextual key/value pairs to every log line."""
 
@@ -38,6 +85,7 @@ class ContextLoggerAdapter(logging.LoggerAdapter):
             context_str = " ".join(f"{k}={v}" for k, v in context.items() if v is not None)
             msg = f"{msg} | {context_str}"
         return msg, kwargs
+
 
 
 def get_logger(name: str = "drg", **context: Any) -> logging.Logger:

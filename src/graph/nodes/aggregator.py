@@ -6,6 +6,7 @@ from utils.metrics import extract_token_metrics
 from llms.factory import create_llm
 from core.constants import FLASH_MODEL, DEFAULT_TEMPERATURE, CRITIQUE_NODE_NAMES
 from core.interactions import log_interaction
+from schemas.structures import AggregatorSchema
 from graph.state import MainState
 
 logger = get_logger(__name__)
@@ -22,6 +23,7 @@ def aggregator_node(state: MainState) -> MainState:
         stage_state = getattr(state, state.cur_stage)
         canonical_output = getattr(stage_state, field_name)
 
+        # 1. Pre-calculate rigid threshold for critique nodes (fallback/guideline)
         if state.cur_canonical_node in CRITIQUE_NODE_NAMES:
             individual_thresholds = []
             logger.debug("Extracting critique thresholds", extra={"canonical_node": state.cur_canonical_node})
@@ -29,8 +31,6 @@ def aggregator_node(state: MainState) -> MainState:
             for output in canonical_output.subskill_outputs:
                 if 'threshold' in output:
                     individual_thresholds.append(output['threshold'])
-                    skill_name = output.get('skill_name', 'Unknown')
-                    logger.debug("Critique subskill threshold", extra={"skill_name": skill_name, "threshold": output['threshold']})
                 else:
                     skill_name = output.get('skill_name', 'Unknown')
                     logger.warning("Threshold missing from critique output", extra={"skill_name": skill_name})
@@ -38,34 +38,37 @@ def aggregator_node(state: MainState) -> MainState:
             if individual_thresholds:
                 avg_threshold = sum(individual_thresholds) / len(individual_thresholds)
                 canonical_output.threshold = avg_threshold
-                logger.info("Calculated average critique threshold", extra={"threshold": avg_threshold})
+                logger.info("Calculated preliminary average critique threshold", extra={"threshold": avg_threshold})
             else:
                 logger.error("No critique thresholds found; defaulting to 0.0")
                 canonical_output.threshold = 0.0
         
 
+        # 2. Prepare Prompt
         messages = build_node_messages(state, "aggregator", subskill_outputs=canonical_output.subskill_outputs)
-        
         logger.debug("Aggregator prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
+        # 3. Execute LLM with Structured Output
         llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
+        structured_llm = llm.with_structured_output(AggregatorSchema, include_raw=True)
         
-        # Execute & Measure Latency
         start = time.perf_counter()
-        aggregated_result = llm.invoke(messages)
+        result = structured_llm.invoke(messages)
         duration = time.perf_counter() - start
 
-        metrics = extract_token_metrics(aggregated_result)
-        finish_reason = aggregated_result.response_metadata.get("finish_reason")
-        fingerprint = aggregated_result.response_metadata.get("system_fingerprint")
+        parsed_output: AggregatorSchema = result["parsed"]
+        raw_response = result["raw"]
+
+        # 4. Metrics & Logging
+        metrics = extract_token_metrics(raw_response)
+        finish_reason = raw_response.response_metadata.get("finish_reason")
+        fingerprint = raw_response.response_metadata.get("system_fingerprint")
 
         log_interaction(
             model_name=FLASH_MODEL,
             duration=duration,
-            output_data=aggregated_result,
+            output_data=result, # Log full result including raw/parsed
             messages=messages,
-            
-            # additional kwargs
             node="aggregator", 
             canonical_node=state.cur_canonical_node,
             metrics=metrics,
@@ -73,11 +76,28 @@ def aggregator_node(state: MainState) -> MainState:
             fingerprint=fingerprint
         )
 
-        canonical_output.aggregate_summary = aggregated_result.content
+        # 5. Update State
+        if not parsed_output:
+             logger.error("Failed to parse aggregator output", extra={"get_result": str(result)})
+             raise ValueError("Aggregator failed to produce structured output")
+
+        # Store the rich object
+        canonical_output.aggregator = parsed_output
+        
+        # Sync legacy fields
+        canonical_output.aggregate_summary = parsed_output.summary
+        
+        # Update threshold if the LLM provided a specific score (intelligence override)
+        if parsed_output.score is not None:
+            canonical_output.threshold = parsed_output.score
+            logger.info("Updated threshold from Aggregator judgment", extra={"new_threshold": parsed_output.score})
+
         setattr(stage_state, field_name, canonical_output)
 
     except Exception as e:
-        raise
+        logger.error("Error in Aggregator Node", extra={"error": str(e)})
+        raise e
+
     logger.info(
         "Aggregator finished task",
         extra={"canonical_node": state.cur_canonical_node},

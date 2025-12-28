@@ -24,9 +24,10 @@ class NodeConfig(BaseModel):
     tools: List[str] = []
 
 
-# Central configuration for all canonical nodes
+# NOTE: Central configuration for all canonical nodes
 NODE_CONFIGS: Dict[str, NodeConfig] = {
-    # === CRS Stage (Contextual Research & Synthesis) ===
+
+    # --- CRS Stage (Contextual Research & Synthesis) ---
     "ctx_research": NodeConfig(
         canonical_name="ctx_research",
         stage="crs",
@@ -53,7 +54,7 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
         description="Critiques synthesized context for quality and completeness"
     ),
     
-    # === PDMS Stage (Psychological Development Mapping) ===
+    # --- PDMS Stage (Psychological Development Mapping) ---
     "psy_classifier": NodeConfig(
         canonical_name="psy_classifier",
         stage="pdms",
@@ -79,9 +80,9 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
         description="Critiques nudge strategies for effectiveness and appropriateness"
     ),
     
-    # === RDS Stage (Response Drafting System) ===
-    "draft_responses": NodeConfig(
-        canonical_name="draft_responses",
+    # --- RDS Stage (Response Drafting System) ---
+    "draft_generator": NodeConfig(
+        canonical_name="draft_generator",
         stage="rds",
         required_fields=["input_text", "context", "psy_analysis", "nudge_strategy", "draft_responses", "draft_finalized"],
         output_schema=DraftGeneratorSchema,

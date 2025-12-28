@@ -2,9 +2,10 @@ from typing import Optional, Literal, List
 from schemas import *
 from pydantic import BaseModel
 
+# TODO: Move to constants.py
 StageProgress = Literal["pending", "in_progress", "done"]
 StageName = Literal["crs", "pdms", "rds", "done"]
-CanonicalNodeName = Literal["ctx_research", "ctx_synthesis", "ctx_critique", "psy_classifier", "psy_nudge", "psy_critique", "draft_responses", "draft_finalizer", "draft_critique"]
+CanonicalNodeName = Literal["ctx_research", "ctx_synthesis", "ctx_critique", "psy_classifier", "psy_nudge", "psy_critique", "draft_generator", "draft_finalizer", "draft_critique"]
 
 class CrsState(BaseModel):
     status: StageProgress = "pending"
@@ -34,7 +35,7 @@ class MainState(BaseModel):
     cur_canonical_node: Optional[CanonicalNodeName] = None
     selected_subskills: Optional[List[SubskillSchema]] = None
     
-    # nested substates
+    # NOTE: nested substates
     crs: CrsState = CrsState()
     pdms: PdmsState = PdmsState()
     rds: RdsState = RdsState()
