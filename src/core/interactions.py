@@ -37,3 +37,7 @@ def log_interaction(
     }
     
     llm_tracer.info(json.dumps(log_payload))
+
+class RealLoggerService:
+    def log(self, **kwargs):
+        log_interaction(**kwargs)

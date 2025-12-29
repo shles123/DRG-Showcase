@@ -9,18 +9,21 @@ CanonicalNodeName = Literal["ctx_research", "ctx_synthesis", "ctx_critique", "ps
 
 class CrsState(BaseModel):
     status: StageProgress = "pending"
+    retry_count: int = 0
     ctx_research: Optional[CanonicalNodeSchema] = None
     ctx_synthesis: Optional[CanonicalNodeSchema] = None
     ctx_critique: Optional[CanonicalNodeSchema] = None
 
 class PdmsState(BaseModel):
     status: StageProgress = "pending"
+    retry_count: int = 0
     psy_classifier: Optional[CanonicalNodeSchema] = None
     psy_nudge: Optional[CanonicalNodeSchema] = None
     psy_critique: Optional[CanonicalNodeSchema] = None
 
 class RdsState(BaseModel):
     status: StageProgress = "pending"
+    retry_count: int = 0
     draft_responses: Optional[CanonicalNodeSchema] = None
     draft_finalized: Optional[CanonicalNodeSchema] = None
     draft_critique: Optional[CanonicalNodeSchema] = None

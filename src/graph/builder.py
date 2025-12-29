@@ -1,9 +1,20 @@
 from langgraph.graph import StateGraph, END, START
 from langgraph.checkpoint.memory import MemorySaver
+from functools import partial
 from graph.state import MainState
 from graph.nodes import *
+from graph.dependencies import AgentDependencies
+from llms.factory import RealLLMFactory
+from core.interactions import RealLoggerService
+from graph.nodes.executor import RealExecutorService
 
-def build_graph():
+def build_graph(deps: AgentDependencies = None):
+    if deps is None:
+        deps = AgentDependencies(
+            llm_factory=RealLLMFactory(),
+            executor_service=RealExecutorService(),
+            logger_service=RealLoggerService()
+        )
     builder = StateGraph(MainState)
 
     builder.add_node("global_supervisor", global_supervisor_node)
@@ -11,9 +22,10 @@ def build_graph():
     builder.add_node("pdms_supervisor",   pdms_supervisor_node)
     builder.add_node("rds_supervisor",    rds_supervisor_node)
 
-    builder.add_node("planner",           planner_node)
-    builder.add_node("executor",          execute_skills_node)
-    builder.add_node("aggregator",        aggregator_node)
+    builder.add_node("planner",           partial(planner_node, deps=deps))
+    builder.add_node("executor",          partial(execute_skills_node, deps=deps))
+    builder.add_node("aggregator",        partial(aggregator_node, deps=deps))
+
 
     builder.add_edge(START, "global_supervisor")
 

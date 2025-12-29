@@ -1,25 +1,37 @@
-.env
-.DS_Store
-/src/.DS_Store
-
-# Virtual envs
-.venv/
-venv/
-
-# Python caches
-__pycache__/
-*.py[cod]
-
-# Packaging artifacts
+# --- Packaging Artifacts ---
 *.egg-info/
-drg.egg-info/
-src/drg.egg-info/
 build/
 dist/
 
+
+# --- Python Specifics ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+
+# --- Environment & Secrets ---
+.env
+.env.*
+
+# --- IDEs ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- Testing & Logs ---
+.pytest_cache/
+.coverage
+htmlcov/
 logs/
 docs/
 .agent/
 
-# LangGraph dev artifacts
+# --- LangGraph ---
 .langgraph_api/
+
+# --- OS Files ---
+.DS_Store

@@ -66,8 +66,6 @@ def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[s
     """
     
     canonical_node = state.cur_canonical_node
-    
-    # Common variables across all node types
     required_fields = get_required_fields(canonical_node)
     template = get_canonical_template(canonical_node)
     
@@ -86,7 +84,7 @@ def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[s
             "available_subskills": "\n".join([f"- {s['skill_name']}: {s['when_to_use']}" for s in available_subskills]),
             "min_subskills": PLANNER_MIN_SUBSKILLS,
             "max_subskills": PLANNER_MAX_SUBSKILLS,
-            "examples": load_few_shot_examples("planner_logic", canonical_node)
+            "examples": load_few_shot_examples("planner", canonical_node)
         })
         
     # --- AGGREGATOR NODE ---

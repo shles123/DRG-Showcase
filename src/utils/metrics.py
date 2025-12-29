@@ -13,7 +13,7 @@ def extract_token_metrics(raw_message):
     
     usage = None
 
-    # 1. Try standard attribute (Newer LangChain)
+    # 1. Try standard attribute
     if hasattr(raw_message, "usage_metadata") and raw_message.usage_metadata:
         usage = raw_message.usage_metadata
 

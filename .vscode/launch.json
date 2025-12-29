@@ -5,10 +5,16 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Python Debugger: Python File",
+            "name": "Debug Tests (Pytest)",
             "type": "debugpy",
             "request": "launch",
-            "program": "${file}"
+            "module": "pytest",
+            "args": [
+                "-s",
+                "${file}"
+            ],
+            "console": "integratedTerminal",
+            "justMyCode": false
         },
         {
             "name": "Python Debugger: DRG (main.py, .venv, justMyCode=false)",

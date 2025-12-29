@@ -30,18 +30,18 @@ OUTPUT_FIELD_LABELS = {
     "synthesized_message": "Synthesis",
     
     # Critique
-    "critique_analysis": "Critique",
-    "threshold": "Score",
-    "concern_flag": "Concerns",
+    "critique_analysis": "Critique Analysis",
+    "threshold": "Threshold Score",
+    "concern_flag": "Concerns Flag",
     
     # Psychological
-    "stage_label": "Stage",
-    "developmental_signal": "Signal",
+    "stage_label": "Psych Development Stage",
+    "developmental_signal": "Developmental Signal",
     "reasoning": "Reasoning",
-    "nudge_strategy": "Strategy",
+    "nudge_strategy": "Nudge Strategy",
     "target_psychological_shift": "Target Shift",
     "addressed_issue": "Addressed Issue",
-    "nudge_text": "Nudge",
+    "nudge_text": "Nudge Text",
     
     # Response Drafting
     "draft_content": "Draft",

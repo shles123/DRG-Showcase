@@ -18,7 +18,7 @@ class NodeConfig(BaseModel):
     canonical_name: str
     stage: str
     required_fields: List[str]
-    output_schema: Optional[Type[BaseModel]] = None 
+    output_schema: Type[BaseModel]
     output_field: str
     description: str = ""
     tools: List[str] = []
@@ -126,7 +126,7 @@ def get_required_fields(canonical_name: str) -> List[str]:
     return config.required_fields
 
 
-def get_output_schema(canonical_name: str) -> Optional[Type[BaseModel]]:
+def get_output_schema(canonical_name: str) -> Type[BaseModel]:
     """
     Get the Pydantic output schema for a node's Executor validation.
     """
