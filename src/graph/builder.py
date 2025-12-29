@@ -1,5 +1,5 @@
+from redis.asyncio import Redis, ConnectionPool
 from langgraph.graph import StateGraph, END, START
-from langgraph.checkpoint.memory import MemorySaver
 from functools import partial
 from graph.state import MainState
 from graph.nodes import *
@@ -7,6 +7,8 @@ from graph.dependencies import AgentDependencies
 from llms.factory import RealLLMFactory
 from core.interactions import RealLoggerService
 from graph.nodes.executor import RealExecutorService
+from langgraph.checkpoint.redis import AsyncRedisSaver
+from core.config import REDIS_URL
 
 def build_graph(deps: AgentDependencies = None):
     if deps is None:
@@ -81,5 +83,8 @@ def build_graph(deps: AgentDependencies = None):
     )
 
 
-    checkpointer = MemorySaver()
+    pool = ConnectionPool.from_url(REDIS_URL, max_connections=20)
+    redis_client = Redis(connection_pool=pool)
+    checkpointer = AsyncRedisSaver(redis_client=redis_client)
+    
     return builder.compile(checkpointer=checkpointer)

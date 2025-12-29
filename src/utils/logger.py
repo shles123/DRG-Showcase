@@ -35,6 +35,10 @@ def setup_llm_tracer():
         return tracer
     
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    
+    # Ensure log directory exists
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    
     trace_file = LOG_DIR / f"trace_{timestamp}.jsonl"
 
     file_handler = logging.FileHandler(trace_file)
@@ -49,6 +53,8 @@ def save_crash_report(exception, state: Any = None):
     
     # Get crash file to write to
     crash_dir = LOG_DIR
+    crash_dir.mkdir(parents=True, exist_ok=True)
+    
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     filename = crash_dir / f"crash_{timestamp}.json"
     
