@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 # --- AI MODEL CONFIGURATION ---
-FLASH_MODEL = "gemini-2.5-flash"
+FLASH_MODEL = "gemini-3-flash-preview"
 PRO_MODEL = "gemini-3-pro-preview"
 FALLBACK_MODEL = "gpt-4o"
 
@@ -11,6 +11,8 @@ FALLBACK_MODEL = "gpt-4o"
 DEFAULT_TEMPERATURE = 1.0
 DEFAULT_MAX_RETRIES = 0
 DEFAULT_CRITIQUE_THRESHOLD = 0.65
+FLASH_THINKING_LEVEL = "minimal"   # options: "minimal", low", "medium", "high"
+PRO_THINKING_LEVEL = "high"    # options: "low", "high"
 
 # --- AGENT & NODE LIMITS ---
 
@@ -24,6 +26,11 @@ EXECUTOR_MAX_TOOL_CALLS = 2
 # --- Planner Node Logic ---
 PLANNER_MIN_SUBSKILLS = 2
 PLANNER_MAX_SUBSKILLS = 3
+
+
+# --- Tavily Search Configuration ---
+TAVILY_SEARCH_DEPTH = "advanced"
+TAVILY_MAX_RESULTS = 3
 
 
 # --- FILE PATHS ---

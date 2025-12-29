@@ -2,7 +2,7 @@ import asyncio
 import time
 import json
 
-from typing import Any
+from typing import Any, List
 from core.assembly import build_node_messages
 from utils.logger import get_logger
 from core.prompt_loader import load_subskill
@@ -20,6 +20,7 @@ from core.constants import (
     DEFAULT_TEMPERATURE, 
     EXECUTOR_MAX_TOOL_CALLS
 )
+from graph.dependencies import AgentDependencies
 
 logger = get_logger(__name__)
 
@@ -45,9 +46,10 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
         
         # --- PATH A: RESEARCH (Tools + Schema) ---
         if node_tools:
-            submission_tool = create_submission_tool(pydantic_class)
+            # Create the dynamic submission tool
+            final_report_tool = create_submission_tool(pydantic_class)
             search_tools = get_tools(node_tools)
-            tools = [submission_tool] + search_tools
+            tools = [final_report_tool] + search_tools
             
             agent_llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
             agent_builder = ResearchAgent(
@@ -167,22 +169,23 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             "status": "failed"
         }
 
+class RealExecutorService:
+    async def process_subskills(self, state: MainState, subskills: List[Any]) -> List[dict]:
+        tasks = [
+            process_single_subskill(state, selected_skill, i + 1)
+            for i, selected_skill in enumerate(subskills)
+        ]
+        return await asyncio.gather(*tasks)
 
-async def execute_skills_node(state: MainState) -> MainState:
+async def execute_skills_node(state: MainState, deps: AgentDependencies) -> MainState:
     logger.info(
         "Executor started task",
         extra={"canonical_node": state.cur_canonical_node, "stage": state.cur_stage},
     )
     
     try:
-        # Create tasks for all subskills
-        tasks = [
-            process_single_subskill(state, selected_skill, i + 1)
-            for i, selected_skill in enumerate(state.selected_subskills)
-        ]
-
-        # Run them in parallel
-        results = await asyncio.gather(*tasks)
+        # Use Injected Service (Pure DI)
+        results = await deps.executor_service.process_subskills(state, state.selected_subskills)
 
         logger.info(
             "Completed executing subskills",

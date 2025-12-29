@@ -1,5 +1,5 @@
-import yaml
 import re
+import frontmatter
 from pathlib import Path
 from typing import List
 
@@ -26,28 +26,20 @@ def load_markdown_with_frontmatter(path: Path) -> dict:
     - Keys from parsed H1 headers in the markdown body (e.g. 'explanation', 'aggregator_task')
     - 'content' key containing the full body text
     """
+
     if not path.exists():
         raise FileNotFoundError(f"File not found: {path}")
 
-    text = path.read_text(encoding="utf-8")
-    
-    # NOTE: Split by the first two '---'
-    parts = re.split(r'^---\s*$', text, maxsplit=2, flags=re.MULTILINE)
-    
-    data = {}
-    body = text
-    
-    # NOTE: Check if we have frontmatter (parts[0] should be empty string if starts with ---)
-    if len(parts) >= 3:
-        # parts[0] is empty (text before first ---)
-        # parts[1] is yaml content
-        # parts[2] is markdown content
-        try:
-            yaml_content = parts[1]
-            data = yaml.safe_load(yaml_content) or {}
-            body = parts[2]
-        except yaml.YAMLError as e:
-            print(f"Error parsing YAML in {path}: {e}")
+    # Use python-frontmatter to parse
+    try:
+        post = frontmatter.load(str(path))
+        data = post.metadata
+        body = post.content
+    except Exception as e:
+        print(f"Error parsing frontmatter in {path}: {e}")
+        # Fallback to empty data / raw text if parse fails completely
+        data = {}
+        body = path.read_text(encoding="utf-8")
     
     data["content"] = body.strip()
     

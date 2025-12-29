@@ -8,10 +8,13 @@ from core.constants import FLASH_MODEL, DEFAULT_TEMPERATURE, CRITIQUE_NODE_NAMES
 from core.interactions import log_interaction
 from schemas.structures import AggregatorSchema
 from graph.state import MainState
+from graph.dependencies import AgentDependencies
 
 logger = get_logger(__name__)
 
-def aggregator_node(state: MainState) -> MainState:
+def aggregator_node(state: MainState, deps: AgentDependencies = None) -> MainState:
+    deps = deps or AgentDependencies()
+
     logger.info(
         "Aggregator node entered",
         extra={"canonical_node": state.cur_canonical_node, "stage": state.cur_stage},
@@ -49,9 +52,10 @@ def aggregator_node(state: MainState) -> MainState:
         logger.debug("Aggregator prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
         # 3. Execute LLM with Structured Output
-        llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
+        llm = deps.llm_factory.create(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
+
         structured_llm = llm.with_structured_output(AggregatorSchema, include_raw=True)
-        
+
         start = time.perf_counter()
         result = structured_llm.invoke(messages)
         duration = time.perf_counter() - start
@@ -64,7 +68,7 @@ def aggregator_node(state: MainState) -> MainState:
         finish_reason = raw_response.response_metadata.get("finish_reason")
         fingerprint = raw_response.response_metadata.get("system_fingerprint")
 
-        log_interaction(
+        deps.logger_service.log(
             model_name=FLASH_MODEL,
             duration=duration,
             output_data=result, # Log full result including raw/parsed

@@ -15,7 +15,7 @@ def extract_state_value(state: BaseModel, field_name: str) -> Any:
     return f"[Currently no available data for: {field_name}]"
 
 
-def _extract_clean_content(value):
+def _extract_clean_content(value) -> str:
     """Extract aggregate_summary if available, otherwise return the value as-is"""
     if value is None:
         return "No data available"

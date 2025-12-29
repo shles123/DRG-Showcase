@@ -15,11 +15,14 @@ from core.constants import (
     PLANNER_MIN_SUBSKILLS, 
     PLANNER_MAX_SUBSKILLS
 )
+from graph.dependencies import AgentDependencies
 
 logger = get_logger(__name__)
 llm_tracer = logging.getLogger("llm_tracer")
 
-def planner_node(state: MainState) -> Callable:
+def planner_node(state: MainState, deps: AgentDependencies = None) -> MainState:
+    deps = deps or AgentDependencies()
+
     logger.info(
         "Planner started task",
         extra={"canonical_node": state.cur_canonical_node, "stage": state.cur_stage},
@@ -30,8 +33,9 @@ def planner_node(state: MainState) -> Callable:
         messages = build_node_messages(state, "planner")
         logger.debug("Planner prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
-        # Create LLM
-        llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
+        # Create LLM via DI
+        llm = deps.llm_factory.create(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
+
         structured_llm = llm.with_structured_output(PlannerSchema, include_raw=True)
         
         # Invoke LLM
@@ -46,7 +50,7 @@ def planner_node(state: MainState) -> Callable:
         finish_reason = raw_message.response_metadata.get("finish_reason")
         fingerprint = raw_message.response_metadata.get("system_fingerprint")
         
-        log_interaction(
+        deps.logger_service.log(
             model_name=FLASH_MODEL,
             duration=duration,
             output_data=result,
