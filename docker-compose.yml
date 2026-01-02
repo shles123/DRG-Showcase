@@ -1,4 +1,37 @@
 services:
+  # --- Frontend ---
+  frontend:
+    build: ./frontend
+    image: drg-frontend:latest
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./frontend:/app
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/telemetry
+    depends_on:
+      - postgres
+
+  # --- Backend ---
+  backend:
+    build: ./backend
+    image: drg-backend:latest
+    volumes:
+      - ./backend:/app
+    command: tail -f /dev/null
+    ports:
+      - "5678:5678"
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      DATABASE_URL: postgresql+asyncpg://postgres:password@postgres:5432/telemetry
+      REDIS_URL: redis://redis:6379/0
+      PYTHONPATH: /app/src
+    depends_on:
+      - postgres
+      - redis
+
+  # --- Data Stores ---
   redis:
     image: redis/redis-stack:latest
     ports:
@@ -7,5 +40,19 @@ services:
     volumes:
       - redis_data:/data
 
+  postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: telemetry
+
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
 volumes:
   redis_data:
+  postgres_data:
