@@ -1,26 +1,16 @@
-### CURRENT AGENT STATE ###
-The following information is the accumulated state of the current analysis.
-{accumulated_state}
-
-
-### Canonical Node Purpose ###
-{explanation}
-
-
-### EXECUTOR ROLE ###
-You are the Executor agent for the canonical node {canonical_node} within the {stage} stage.
-
-
-### INTERACTION_SPLIT ###
-
+### OPERATIONAL MODE: EXECUTOR
+**Active Domain:** {canonical_node}
 **Assigned Subskill:** {skill_name}
+**Justification for subskill assignment:** {justification}
 
-**Justification:** {justification}
-
-### SUBSKILL PROMPT ###
+### SUBSKILL PROMPT
 {subskill_prompt}
 
-### FEW-SHOT EXAMPLES ###
+### CURRENT AGENT STATE
+{accumulated_state}
+
+### FEW-SHOT EXAMPLES
 {examples}
 
+### OUTPUT CONSTRAINTS
 {output_constraints}

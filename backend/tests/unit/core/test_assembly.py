@@ -11,14 +11,12 @@ def mock_state():
     return state
 @patch("core.assembly.get_node_tools")
 @patch("core.assembly.get_required_fields")
-@patch("core.assembly.get_canonical_template")
 @patch("core.assembly.format_agent_state")
 @patch("core.assembly.load_few_shot_examples")
-def test_prepare_node_variables_executor(mock_load_examples, mock_fmt_state, mock_get_template, mock_get_fields, mock_get_tools, mock_state):
+def test_prepare_node_variables_executor(mock_load_examples, mock_fmt_state, mock_get_fields, mock_get_tools, mock_state):
     """Test that prepare_node_variables calls load_few_shot_examples with correct arguments."""
     
     # Setup
-    mock_get_template.return_value = {"explanation": "Ex"}
     mock_load_examples.return_value = "Few Shot Content"
     mock_get_tools.return_value = ["tool_a"]
     

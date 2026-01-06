@@ -3,7 +3,7 @@ from core.node_registry import get_node_config
 from core.assembly import build_node_messages
 from utils.logger import get_logger
 from utils.metrics import extract_token_metrics
-from core.constants import FLASH_MODEL, DEFAULT_TEMPERATURE, CRITIQUE_NODE_NAMES
+from core.constants import FLASH_2_MODEL, DEFAULT_TEMPERATURE, CRITIQUE_NODE_NAMES
 from schemas.structures import AggregatorSchema
 from graph.state import MainState
 from graph.dependencies import AgentDependencies
@@ -53,7 +53,7 @@ def aggregator_node(state: MainState, config: RunnableConfig, deps: AgentDepende
         logger.debug("Aggregator prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
         # 3. Execute LLM with Structured Output
-        llm = deps.llm_factory.create(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
+        llm = deps.llm_factory.create(model=FLASH_2_MODEL, temperature=DEFAULT_TEMPERATURE)
 
         structured_llm = llm.with_structured_output(AggregatorSchema, include_raw=True)
 
@@ -70,7 +70,7 @@ def aggregator_node(state: MainState, config: RunnableConfig, deps: AgentDepende
         fingerprint = raw_response.response_metadata.get("system_fingerprint")
 
         deps.telemetry.capture(
-            model_name=FLASH_MODEL,
+            model_name=FLASH_2_MODEL,
             duration=duration,
             output_data=result, # Log full result including raw/parsed
             messages=messages,

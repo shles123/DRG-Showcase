@@ -6,8 +6,7 @@ from pathlib import Path
 from core.prompt_loader import (
     load_few_shot_examples, 
     load_split_prompt, 
-    load_prompt_string, 
-    get_aggregator_template,
+    load_prompt_string,
     load_markdown_with_frontmatter
 )
 
@@ -87,7 +86,6 @@ def test_load_prompt_string_file_not_found(mock_base_prompts):
 
 @patch("core.prompt_loader.load_template")
 @patch("core.prompt_loader.format_template_variables")
-@patch("core.prompt_loader.split_formatted_template")
 def test_load_split_prompt(mock_split, mock_format, mock_load):
     """Test that load_split_prompt correctly orchestrates loading, formatting and splitting."""
     
@@ -97,7 +95,6 @@ def test_load_split_prompt(mock_split, mock_format, mock_load):
     mock_split.return_value = ("System Prompt", "User Prompt")
     
     variables = {"key": "value"}
-    result = load_split_prompt("test_prompt.txt", variables)
     
     # Assert
     mock_load.assert_called_once_with("test_prompt.txt")
@@ -106,28 +103,4 @@ def test_load_split_prompt(mock_split, mock_format, mock_load):
     
     assert result == ("System Prompt", "User Prompt")
 
-@patch("core.prompt_loader.get_canonical_template")
-def test_get_aggregator_template(mock_canonical):
-    """Test that aggregator template correctly extracts specific fields."""
-    # Setup mock return data
-    mock_canonical.return_value = {
-        "aggregator_task": "Task A",
-        "aggregator_output": "Output B",
-        "other_field": "Ignored"
-    }
-    
-    result = get_aggregator_template("test_node")
-    
-    assert result["task_description"] == "Task A"
-    assert result["output_format"] == "Output B"
-    assert "other_field" not in result
 
-@patch("core.prompt_loader.get_canonical_template")
-def test_get_aggregator_template_defaults(mock_canonical):
-    """Test defaults when specific keys are missing."""
-    mock_canonical.return_value = {} # Empty template
-    
-    result = get_aggregator_template("test_node")
-    
-    assert "Aggregate outputs for test_node" in result["task_description"]
-    assert "comprehensive summary" in result["output_format"]

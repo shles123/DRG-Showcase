@@ -20,11 +20,11 @@ Our nonprofit platform combines cutting-edge AI with developmental psychology to
     - Redis (Short-Term): Manages high-speed state transitions and graph checkpointing to ensure zero "memory loss" during active user interactions.
     - PostgreSQL (Long-Term): Acts as a permanent "Cognitive Ledger," storing infinite tracing and analytical data to track psychological growth and system impact over time.
 
-- **� Full Containerization**: Modular architecture with **Docker Compose**, separating Frontend, Backend, and Data Stores for easy deployment.
+- **📦 Full Containerization**: Modular architecture with **Docker Compose**, separating Dashboard, Backend, and Data Stores for easy deployment.
 
 - **⚡ Asynchronous Core**: Built on `asyncio` and `asyncpg` for high-performance, non-blocking execution.
 
-- **🖥️ Streamlit Frontend**: Includes a user-friendly UI for interacting with agents and visualizing run states.
+- **🖥️ Streamlit Dashboard**: Includes a user-friendly UI for interacting with agents and visualizing run states.
 
 ## Key Architecture Components
 
@@ -50,7 +50,7 @@ Our nonprofit platform combines cutting-edge AI with developmental psychology to
 - **Containerization**: Docker & Docker Compose
 - **Database (Relational)**: PostgreSQL (`asyncpg`, `SQLAlchemy`)
 - **Database (Key-Value)**: Redis (`redis-stack`)
-- **Frontend**: Streamlit
+- **Dashboard**: Streamlit
 
 ## 📂 Project Structure
 
@@ -73,17 +73,17 @@ DRG/
 │   ├── main.py             # Application Entry Point
 │   ├── Dockerfile          # Backend Container Config
 │   └── requirements.txt    # Backend Dependencies
-├── frontend/               # User Interface
-│   ├── app.py              # Streamlit Application
-│   ├── Dockerfile          # Frontend Container Config
-│   └── requirements.txt    # Frontend Dependencies
+├── dashboard/              # User Interface
+│   ├── app.py
+│   ├── Dockerfile          # Dashboard Container Config
+│   └── requirements.txt    # Dashboard Dependencies
 ├── logs/                   # Execution Logs & Traces (GitIgnored)
 └── docker-compose.yml      # Orchestration Service Definition
 ```
 
 ## 🔄 Logic Flow
 
-1.  **Input**: The user invokes the agent via the **Frontend** or API, providing an initial prompt/task.
+1.  **Input**: The user invokes the agent via the **Dashboard** or API, providing an initial prompt/task.
 2.  **Orchestration**: The **Backend** receives the request and initializes a `LangGraph` workflow.
 3.  **Execution Loop**:
     - The **Planner** node analyzes the request and breaks it down.

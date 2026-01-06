@@ -7,28 +7,43 @@ from core.config import (
     OPENAI_API_KEY
 )
 from core.constants import (
-    FLASH_MODEL,
+    FLASH_2_MODEL,
+    FLASH_3_MODEL,
     PRO_MODEL,
     FALLBACK_MODEL,
     DEFAULT_MAX_RETRIES,
     DEFAULT_TEMPERATURE,
+    THINKING_BUDGET,
     FLASH_THINKING_LEVEL,
     PRO_THINKING_LEVEL
 )
+
+# All supported Google models
+GOOGLE_MODELS = [FLASH_2_MODEL, FLASH_3_MODEL, PRO_MODEL]
 
 def create_llm(
     model: Optional[str] = None, 
     max_retries: int = DEFAULT_MAX_RETRIES,
     temperature: float = DEFAULT_TEMPERATURE,
-    thinking_level: Optional[str] = None
+    thinking_level: Optional[str] = None,
+    thinking_budget: Optional[int] = None
 ):
 
     # Google Models
-    if model in [FLASH_MODEL, PRO_MODEL]:
+    if model in GOOGLE_MODELS:
         
-        # Determine default level if not provided
+        # Gemini 2.5 models use thinking_budget
+        if model == FLASH_2_MODEL:
+            return ChatGoogleGenerativeAI(
+                model=model,
+                max_retries=max_retries,
+                google_api_key=GOOGLE_API_KEY,
+                thinking_budget=thinking_budget if thinking_budget is not None else THINKING_BUDGET
+            )
+        
+        # Gemini 3 models use thinking_level
         if thinking_level is None:
-            if model == FLASH_MODEL:
+            if model == FLASH_3_MODEL:
                 thinking_level = FLASH_THINKING_LEVEL
             elif model == PRO_MODEL:
                 thinking_level = PRO_THINKING_LEVEL
@@ -47,5 +62,5 @@ def create_llm(
         )
 
 class RealLLMFactory:
-    def create(self, model: str = FLASH_MODEL, temperature: float = DEFAULT_TEMPERATURE) -> BaseChatModel:
+    def create(self, model: str = FLASH_2_MODEL, temperature: float = DEFAULT_TEMPERATURE) -> BaseChatModel:
         return create_llm(model=model, temperature=temperature)

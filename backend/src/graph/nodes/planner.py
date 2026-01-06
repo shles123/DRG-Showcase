@@ -9,7 +9,7 @@ from schemas.structures import PlannerSchema
 from graph.dependencies import AgentDependencies
 from langchain_core.runnables import RunnableConfig
 from core.constants import (
-    FLASH_MODEL, 
+    FLASH_2_MODEL, 
     DEFAULT_TEMPERATURE, 
     PLANNER_MIN_SUBSKILLS, 
     PLANNER_MAX_SUBSKILLS
@@ -34,7 +34,7 @@ def planner_node(state: MainState, config: RunnableConfig, deps: AgentDependenci
         logger.debug("Planner prompt prepared", extra={"canonical_node": state.cur_canonical_node})
         
         # Create LLM via DI
-        llm = deps.llm_factory.create(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
+        llm = deps.llm_factory.create(model=FLASH_2_MODEL, temperature=DEFAULT_TEMPERATURE)
 
         structured_llm = llm.with_structured_output(PlannerSchema, include_raw=True)
         
@@ -51,7 +51,7 @@ def planner_node(state: MainState, config: RunnableConfig, deps: AgentDependenci
         fingerprint = raw_message.response_metadata.get("system_fingerprint")
         
         deps.telemetry.capture(
-            model_name=FLASH_MODEL,
+            model_name=FLASH_2_MODEL,
             duration=duration,
             output_data=result,
             messages=messages,

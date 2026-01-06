@@ -5,10 +5,9 @@ from typing import Literal, List, Any
 from langchain_core.messages import SystemMessage, BaseMessage
 from langgraph.graph import StateGraph, START, END, MessagesState
 from langgraph.prebuilt import ToolNode
-from core.constants import RESEARCH_MAX_TOOL_CALLS
+from core.constants import RESEARCH_MAX_TOOL_CALLS, FLASH_2_MODEL
 from core.interactions import log_interaction
-
-from core.constants import FLASH_MODEL
+from utils.metrics import extract_token_metrics
 
 llm_tracer = logging.getLogger("llm_tracer")
 
@@ -45,18 +44,8 @@ class ResearchAgent:
         response = self.llm_with_tools.invoke(messages)
         duration = time.perf_counter() - start
 
-        # Metric extraction
-        usage = getattr(response, "usage_metadata", None)
-        if not usage:
-             usage = response.response_metadata.get("token_usage", {})
-        
-        metrics = {
-            "input_tokens": usage.get("input_tokens") or usage.get("prompt_tokens", 0),
-            "output_tokens": usage.get("output_tokens") or usage.get("completion_tokens", 0),
-            "total_tokens": usage.get("total_tokens", 0),
-            "cache_read": usage.get("cache_read_input_tokens", 0)
-        }
-        
+        # Use centralized metric extraction for consistency
+        metrics = extract_token_metrics(response)
         finish_reason = response.response_metadata.get("finish_reason")
         fingerprint = response.response_metadata.get("system_fingerprint")
         
@@ -67,7 +56,7 @@ class ResearchAgent:
             output_log = f"[TOOL CALL] {t_name}: {t_args}" 
             
         self.telemetry_service.capture(
-            model_name=FLASH_MODEL,
+            model_name=FLASH_2_MODEL,
             duration=duration,
             output_data=output_log,
             messages=messages,

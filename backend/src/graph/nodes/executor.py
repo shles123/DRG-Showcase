@@ -14,7 +14,7 @@ from graph.state import MainState
 from schemas.structures import CanonicalNodeSchema
 from core.node_registry import get_node_tools, get_output_schema, get_node_config
 from core.constants import (
-    FLASH_MODEL, 
+    FLASH_2_MODEL, 
     DEFAULT_TEMPERATURE, 
     EXECUTOR_MAX_TOOL_CALLS
 )
@@ -49,7 +49,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             search_tools = get_tools(node_tools)
             tools = [final_report_tool] + search_tools
             
-            agent_llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
+            agent_llm = create_llm(model=FLASH_2_MODEL, temperature=DEFAULT_TEMPERATURE)
             agent_builder = ResearchAgent(
                 agent_llm, 
                 tools,
@@ -102,7 +102,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
 
         # --- PATH B: STANDARD (Structured Output) ---
         else:
-            llm = create_llm(model=FLASH_MODEL, temperature=DEFAULT_TEMPERATURE)
+            llm = create_llm(model=FLASH_2_MODEL, temperature=DEFAULT_TEMPERATURE)
             structured_llm = llm.with_structured_output(pydantic_class, include_raw=True)
             
             # Pass messages list (already built)
@@ -120,7 +120,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             fingerprint = raw_message.response_metadata.get("system_fingerprint")
 
             telemetry_service.capture(
-                model_name=FLASH_MODEL,
+                model_name=FLASH_2_MODEL,
                 duration=duration,
                 output_data=raw_message,
                 messages=messages,
@@ -159,11 +159,30 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
 
 class RealExecutorService:
     async def process_subskills(self, state: MainState, subskills: List[Any], telemetry_service: Any) -> List[dict]:
-        tasks = [
-            process_single_subskill(state, selected_skill, i + 1, telemetry_service)
-            for i, selected_skill in enumerate(subskills)
-        ]
-        return await asyncio.gather(*tasks)
+        if not subskills:
+            return []
+
+        results = []
+        
+        # 1. Warmup: Process the first subskill sequentially to establish cache
+        # This ensures subsequent parallel calls hit the cache entry created here.
+        first_skill = subskills[0]
+        logger.info("Executing warmup subskill (cache primer)", extra={"skill_name": first_skill.skill_name})
+        warmup_result = await process_single_subskill(state, first_skill, 1, telemetry_service)
+        results.append(warmup_result)
+
+        # 2. Process remaining subskills in parallel
+        remaining_skills = subskills[1:]
+        if remaining_skills:
+            logger.info("Executing remaining subskills in parallel", extra={"count": len(remaining_skills)})
+            tasks = [
+                process_single_subskill(state, selected_skill, i + 2, telemetry_service)
+                for i, selected_skill in enumerate(remaining_skills)
+            ]
+            parallel_results = await asyncio.gather(*tasks)
+            results.extend(parallel_results)
+            
+        return results
 
 from langchain_core.runnables import RunnableConfig
 

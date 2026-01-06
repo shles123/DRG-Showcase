@@ -8,33 +8,35 @@ def extract_token_metrics(raw_message):
         "output_tokens": 0,
         "total_tokens": 0,
         "cache_read": 0,    # Gemini Specific
-        "cache_creation": 0 # Gemini Specific
+        # "cache_creation": 0 # Gemini Specific
     }
     
-    usage = None
+    # 1. Identify the usage object (Gemini: usage_metadata | OpenAI: usage)
+    # Object extraction
+    usage = getattr(raw_message, "usage_metadata", None) or getattr(raw_message, "usage", None)
+    
+    # Fallback Dict extraction
+    if not usage and hasattr(raw_message, "get"):
+        usage = raw_message.get("usage_metadata") or raw_message.get("usage")
 
-    # 1. Try standard attribute
-    if hasattr(raw_message, "usage_metadata") and raw_message.usage_metadata:
-        usage = raw_message.usage_metadata
+    if not usage:
+        return metrics
 
-    # 2. Fallback: Check inside response_metadata
-    # Gemini often hides the dict here under 'usage_metadata' or 'token_usage'
-    elif hasattr(raw_message, "response_metadata"):
-        meta = raw_message.response_metadata
-        usage = meta.get("usage_metadata") or meta.get("token_usage")
+    # Helper to handle both object attributes and dictionary keys
+    def get_val(obj, *keys):
+        for key in keys:
+            val = getattr(obj, key, None) if not isinstance(obj, dict) else obj.get(key)
+            if val is not None: return val
+        return 0
 
-    if usage:
-        # Normalize Keys (Gemini uses 'input_tokens', OpenAI uses 'prompt_tokens')
-        metrics["input_tokens"] = usage.get("input_tokens") or usage.get("prompt_tokens", 0)
-        metrics["output_tokens"] = usage.get("output_tokens") or usage.get("completion_tokens", 0)
-        metrics["total_tokens"] = usage.get("total_tokens", 0)
+    # --- Standard metrics extraction ---
+    metrics["input_tokens"] = get_val(usage, "input_tokens", "prompt_tokens")
+    metrics["output_tokens"] = get_val(usage, "output_tokens", "completion_tokens")
+    metrics["total_tokens"] = get_val(usage, "total_tokens")
 
-        # Extract Gemini Cache Hits (usually nested in input_token_details)
-        # Note: 'input_token_details' might be a dict or object depending on version
-        input_details = usage.get("input_token_details", {})
-        if isinstance(input_details, dict):
-             metrics["cache_read"] = input_details.get("cache_read", 0) or input_details.get("cache_read_count", 0)
-        
-        metrics["cache_creation"] = usage.get("cache_creation_input_tokens", 0)
+    # --- Implicit Cache Extraction ---
+    prompt_details = get_val(usage, "input_token_details", "prompt_tokens_details")
+    metrics["cache_read"] = prompt_details.get("cache_read", 0)
+    # metrics["cache_creation"] = prompt_details.get("cache_creation_input_tokens", 0)
 
     return metrics
