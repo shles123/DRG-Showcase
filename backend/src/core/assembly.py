@@ -1,12 +1,11 @@
 from typing import Any, List, Dict
 from pydantic import BaseModel
-from core.formatting import format_agent_state, format_subskill_outputs
+from core.formatting import format_agent_state, format_subskill_outputs, format_template_variables
 from langchain_core.messages import HumanMessage, SystemMessage
 from core.prompt_loader import (
     get_global_system_context,
-    get_canonical_template, 
     load_all_subskill_metadata, 
-    load_split_prompt,
+    load_template,
     load_behavior_snippet,
     load_subskill,
     load_few_shot_examples,
@@ -40,15 +39,19 @@ def build_node_messages(state: BaseModel, node_type: str, **kwargs) -> List:
         "executor": EXECUTOR_TEMPLATE_PATH,
         "aggregator": AGGREGATOR_TEMPLATE_PATH
     }
-
-    template_path = template_map.get(node_type)
-
-    global_context = get_global_system_context()
-    sys_instruction, task_content = load_split_prompt(template_path, variables)
     
+    # Load and format template
+    template_path = template_map.get(node_type)
+    raw_template = load_template(template_path)
+    formatted_content = format_template_variables(raw_template, variables)
+    
+    # Get global system context
+    global_context = get_global_system_context()
+    
+    # Construct messages identically for all node types
     return [
         SystemMessage(content=global_context),
-        HumanMessage(content=f"### INSTRUCTIONS ###\n{sys_instruction}\n\n### TASK CONTEXT ###\n{task_content}")
+        HumanMessage(content=formatted_content)
     ]
 
 
@@ -67,13 +70,11 @@ def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[s
     
     canonical_node = state.cur_canonical_node
     required_fields = get_required_fields(canonical_node)
-    template = get_canonical_template(canonical_node)
     
     variables = {
         "canonical_node": canonical_node,
         "stage": state.cur_stage,
-        "accumulated_state": format_agent_state(state, required_fields),
-        "explanation": template["explanation"]
+        "accumulated_state": format_agent_state(state, required_fields)
     }
 
     # --- PLANNER NODE ---
@@ -92,8 +93,6 @@ def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[s
         subskill_outputs = kwargs.get("subskill_outputs", [])
         
         variables.update({
-            "aggregator_task": template.get("aggregator_task", f"Aggregate outputs for {canonical_node}"),
-            "aggregator_output_instruction": template.get("aggregator_output", "Provide a comprehensive summary."),
             "subskill_outputs_text": format_subskill_outputs(subskill_outputs),
             "examples": load_few_shot_examples("aggregator", canonical_node)
         })

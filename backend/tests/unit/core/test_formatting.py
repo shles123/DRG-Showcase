@@ -1,8 +1,7 @@
 
 import pytest
 from unittest.mock import MagicMock, patch
-from core.formatting import format_agent_state, format_subskill_outputs, format_template_variables, split_formatted_template
-from core.constants import PROMPT_SPLIT_DELIMITER
+from core.formatting import format_agent_state, format_subskill_outputs, format_template_variables
 
 # --- format_agent_state TESTS ---
 def test_format_agent_state_simple_string():
@@ -64,15 +63,3 @@ def test_format_template_variables_missing():
     with pytest.raises(KeyError):
         format_template_variables(template, {})
 
-# --- split_formatted_template TESTS ---
-def test_split_formatted_template_success():
-    tpl = f"System Part {PROMPT_SPLIT_DELIMITER} Human Part"
-    sys, hum = split_formatted_template(tpl)
-    assert sys == "System Part"
-    assert hum == "Human Part"
-
-def test_split_formatted_template_fallback():
-    tpl = "Only One Part"
-    sys, hum = split_formatted_template(tpl)
-    assert sys == "Only One Part"
-    assert hum == "Please proceed." # Fallback default

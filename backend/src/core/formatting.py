@@ -1,7 +1,6 @@
 import json
 from typing import List, Any, Dict
 from core.state_ops import extract_state_value
-from core.constants import PROMPT_SPLIT_DELIMITER
 
 # --- CONFIGURATION MAPPINGS ---
 
@@ -135,26 +134,3 @@ def format_template_variables(template: str, variables: dict) -> str:
         return template.format(**variables)
     except KeyError as e:
         raise KeyError(f"Missing required template variable: {e}")
-
-
-def split_formatted_template(formatted_template: str) -> tuple[str, str]:
-    """
-    Splits a formatted template into System and Human components using a delimiter.
-    
-    Args:
-        formatted_template: The template string after variable formatting.
-        
-    Returns:
-        Tuple of (system_part, human_part).
-    """
-    parts = formatted_template.split(PROMPT_SPLIT_DELIMITER)
-    
-    if len(parts) == 2:
-        system_part = parts[0].strip()
-        human_part = parts[1].strip()
-    else:
-        # Fallback: Treat entire text as System if no split found
-        system_part = formatted_template.strip()
-        human_part = "Please proceed."
-
-    return system_part, human_part

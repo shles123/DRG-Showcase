@@ -1,9 +1,10 @@
 import sys
 import asyncio
 import uuid
-import copy
 from datetime import datetime, timezone
 from dotenv import load_dotenv
+from langfuse.langchain import CallbackHandler
+from langfuse import get_client
 from graph.builder import build_graph
 from utils.logger import get_logger, setup_llm_tracer, save_crash_report
 from storage.ingestor import persist_run_data
@@ -25,6 +26,8 @@ async def main():
     run_id = str(uuid.uuid4())
     thread_id = run_id
     
+    langfuse_handler = CallbackHandler()
+    
     logger.info(f"Initializing DRG Cycle (Run ID: {run_id})")
     
     final_status = "failed" # Default to failed until success
@@ -41,7 +44,16 @@ async def main():
             except Exception as e:
                 logger.warning(f"Failed to setup checkpointer indices (might already exist): {e}")
 
-        config = {"recursion_limit": 75, "configurable": {"thread_id": thread_id}}
+        config = {
+            "recursion_limit": 75,
+            "configurable": {"thread_id": thread_id},
+            "callbacks": [langfuse_handler],
+            "metadata": {
+                "langfuse_user_id": "optional-user-id", # Useful for filtering in Langfuse
+                "langfuse_session_id": thread_id,       # Links all turns in a conversation
+                "langfuse_tags": ["local-dev", "gemini-test"]
+            }
+        }
 
         start_time = datetime.now(timezone.utc)
         # Use astream with stream_mode="values" to capture state at every step
@@ -83,6 +95,10 @@ async def main():
                 metadata={"environment": "local_dev", "interrupted": final_status == "interrupted"}
             )
             logger.info("Data persistence completed.")
+
+            langfuse = get_client()
+            langfuse.flush()
+            logger.info("Langfuse traces flushed.")
         except Exception as e:
             logger.error(f"Critical Error: Failed to persist run data: {e}")
         

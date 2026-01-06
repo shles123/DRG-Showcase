@@ -1,12 +1,13 @@
 services:
-  # --- Frontend ---
-  frontend:
-    build: ./frontend
-    image: drg-frontend:latest
+  # --- Dashboard ---
+  dashboard:
+    build: ./dashboard
+    image: drg-dashboard:latest
+    container_name: drg-dashboard
     ports:
       - "8501:8501"
     volumes:
-      - ./frontend:/app
+      - ./dashboard:/app
     environment:
       DATABASE_URL: postgresql://postgres:password@postgres:5432/telemetry
     depends_on:

@@ -1,9 +1,9 @@
 from typing import Any, Protocol, Dict, List, Optional
 from langchain_core.language_models import BaseChatModel
-from core.constants import FLASH_MODEL, DEFAULT_TEMPERATURE
+from core.constants import FLASH_2_MODEL, DEFAULT_TEMPERATURE
 
 class LLMFactory(Protocol):
-    def create(self, model: str = FLASH_MODEL, temperature: float = DEFAULT_TEMPERATURE) -> BaseChatModel:
+    def create(self, model: str = FLASH_2_MODEL, temperature: float = DEFAULT_TEMPERATURE) -> BaseChatModel:
         ...
 
 class ExecutorService(Protocol):

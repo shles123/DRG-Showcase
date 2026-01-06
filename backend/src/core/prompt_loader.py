@@ -4,10 +4,8 @@ from pathlib import Path
 from typing import List
 
 from core.constants import GLOBAL_SYSTEM_PROMPT_PATH
-from core.formatting import format_template_variables, split_formatted_template
 
 BASE_PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
-CANONICAL_NODES_DIR = BASE_PROMPTS / "canonical_nodes"
 SUBSKILL_BASE = BASE_PROMPTS / "subskills"
 
 def load_prompt_string(relative_path: str) -> str:
@@ -69,7 +67,6 @@ def load_markdown_with_frontmatter(path: Path) -> dict:
 
     return data
 
-
 def load_template(file_path: str) -> str:
     """
     Loads a raw template from a file without any variable formatting.
@@ -78,45 +75,9 @@ def load_template(file_path: str) -> str:
     path = BASE_PROMPTS / file_path
     return path.read_text(encoding="utf-8")
 
-
-def load_split_prompt(file_path: str, variables: dict) -> tuple[str, str]:
-    """
-    Loads a template, formats the variables, and splits it into 
-    System and Human components based on a delimiter.
-
-    Args:
-        file_path: Relative path to template.
-        variables: Dictionary of variables to format into the template.
-        
-    Returns:
-        Tuple of (system_part, human_part).
-    """
-    
-    raw_template = load_template(file_path)
-    formatted_template = format_template_variables(raw_template, variables)
-    
-    return split_formatted_template(formatted_template)
-
 def get_global_system_context() -> str:
     path = BASE_PROMPTS / GLOBAL_SYSTEM_PROMPT_PATH
     return path.read_text(encoding="utf-8")
-
-
-def get_canonical_template(canonical_name: str) -> dict:
-    """Get template for any canonical node (works for planner, executor, aggregator)"""
-    
-    file_path = CANONICAL_NODES_DIR / f"{canonical_name}.md"
-    return load_markdown_with_frontmatter(file_path)
-
-
-def get_aggregator_template(canonical_name: str) -> dict:
-    """Extract aggregator-specific fields from canonical template"""
-    template = get_canonical_template(canonical_name)
-    return {
-        "task_description": template.get("aggregator_task", f"Aggregate outputs for {canonical_name}"),
-        "output_format": template.get("aggregator_output", "Provide a comprehensive summary less than 100 words")
-    }
-
 
 def load_all_subskill_metadata(graph: str, node: str) -> List[dict]:
     folder = SUBSKILL_BASE / graph / node
