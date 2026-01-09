@@ -43,7 +43,6 @@ def test_prepare_node_variables_executor(mock_load_examples, mock_fmt_state, moc
 
 @patch("core.assembly.prepare_node_variables")
 @patch("core.assembly.get_global_system_context")
-@patch("core.assembly.load_split_prompt")
 def test_build_node_messages(mock_split, mock_global, mock_prep, mock_state):
     """Test that build_node_messages assembles the final list of messages."""
     

@@ -1,4 +1,34 @@
 services:
+  # --- Frontend (Next.js) ---
+  frontend:
+    build: ./frontend
+    image: drg-frontend:latest
+    container_name: drg-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+    command: npx next dev --webpack
+
+  # --- Backend ---
+  backend:
+    build: ./backend
+    ports:
+      - "5001:5001"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    command: npm run dev
+
   # --- Dashboard ---
   dashboard:
     build: ./dashboard
@@ -13,12 +43,12 @@ services:
     depends_on:
       - postgres
 
-  # --- Backend ---
-  backend:
-    build: ./backend
-    image: drg-backend:latest
+  # --- Engine ---
+  engine:
+    build: ./engine
+    image: drg-engine:latest
     volumes:
-      - ./backend:/app
+      - ./engine:/app
     command: tail -f /dev/null
     ports:
       - "5678:5678"

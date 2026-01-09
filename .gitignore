@@ -1,37 +1,37 @@
-# --- Packaging Artifacts ---
-*.egg-info/
-build/
-dist/
+# --- System & IDE ---
+.DS_Store
+.vscode/
+.idea/
+*.log
+*.swp
+*.swo
 
-
-# --- Python Specifics ---
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.venv/
+# --- Dependencies (Covers Root, Frontend, and Backend) ---
+node_modules/
+jspm_packages/
 venv/
+.venv/
+
+# --- Build & Packaging ---
+dist/
+build/
+.next/
+out/
+.vercel/
+*.egg-info/
+logs/
 
 # --- Environment & Secrets ---
 .env
 .env.*
+!.env.example
+src/config/keys.js
 
-# --- IDEs ---
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# --- Testing & Logs ---
+# --- Tools & Cache ---
+__pycache__/
 .pytest_cache/
+.langgraph_api/
+*.so
+.agent/
 .coverage
 htmlcov/
-logs/
-docs/
-.agent/
-
-# --- LangGraph ---
-.langgraph_api/
-
-# --- OS Files ---
-.DS_Store

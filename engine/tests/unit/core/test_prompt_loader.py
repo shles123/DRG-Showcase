@@ -5,7 +5,6 @@ from unittest.mock import patch, MagicMock
 from pathlib import Path
 from core.prompt_loader import (
     load_few_shot_examples, 
-    load_split_prompt, 
     load_prompt_string,
     load_markdown_with_frontmatter
 )
@@ -83,24 +82,5 @@ def test_load_prompt_string_file_not_found(mock_base_prompts):
     
     with pytest.raises(FileNotFoundError):
         load_prompt_string("non_existent.txt")
-
-@patch("core.prompt_loader.load_template")
-@patch("core.prompt_loader.format_template_variables")
-def test_load_split_prompt(mock_split, mock_format, mock_load):
-    """Test that load_split_prompt correctly orchestrates loading, formatting and splitting."""
-    
-    # Setup mocks
-    mock_load.return_value = "Raw Template"
-    mock_format.return_value = "Formatted Template"
-    mock_split.return_value = ("System Prompt", "User Prompt")
-    
-    variables = {"key": "value"}
-    
-    # Assert
-    mock_load.assert_called_once_with("test_prompt.txt")
-    mock_format.assert_called_once_with("Raw Template", variables)
-    mock_split.assert_called_once_with("Formatted Template")
-    
-    assert result == ("System Prompt", "User Prompt")
 
 
