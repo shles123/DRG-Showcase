@@ -55,6 +55,14 @@ def build_node_messages(state: BaseModel, node_type: str, **kwargs) -> List:
     ]
 
 
+def _add_few_shot_header(examples: str) -> str:
+    if examples and examples.strip():
+        # Check if it's a placeholder
+        if "no" in examples.lower() and "few shots" in examples.lower():
+             return ""
+        return f"### FEW-SHOT EXAMPLES\n{examples}"
+    return ""
+
 def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[str, Any]:
     """
     This function prepares all variables needed for prompt interpolation.
@@ -68,24 +76,24 @@ def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[s
         Dictionary of variables ready for template formatting.
     """
     
-    canonical_node = state.cur_canonical_node
-    required_fields = get_required_fields(canonical_node)
+    expert = state.cur_expert
+    required_fields = get_required_fields(expert)
     
     variables = {
-        "canonical_node": canonical_node,
-        "stage": state.cur_stage,
+        "expert": expert,
+        "phase": state.cur_phase,
         "accumulated_state": format_agent_state(state, required_fields)
     }
 
     # --- PLANNER NODE ---
     if node_type == "planner":
-        available_subskills = load_all_subskill_metadata(state.cur_stage, canonical_node)
+        available_subskills = load_all_subskill_metadata(state.cur_phase, expert)
         
         variables.update({
             "available_subskills": "\n".join([f"- {s['skill_name']}: {s['when_to_use']}" for s in available_subskills]),
             "min_subskills": PLANNER_MIN_SUBSKILLS,
             "max_subskills": PLANNER_MAX_SUBSKILLS,
-            "examples": load_few_shot_examples("planner", canonical_node)
+            "examples": _add_few_shot_header(load_few_shot_examples("planner", expert))
         })
         
     # --- AGGREGATOR NODE ---
@@ -94,7 +102,7 @@ def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[s
         
         variables.update({
             "subskill_outputs_text": format_subskill_outputs(subskill_outputs),
-            "examples": load_few_shot_examples("aggregator", canonical_node)
+            "examples": _add_few_shot_header(load_few_shot_examples("aggregator", expert))
         })
 
     # --- EXECUTOR NODE ---
@@ -105,14 +113,14 @@ def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[s
             
         justification = kwargs.get("justification", "")
 
-        metadata = load_subskill(state.cur_stage, canonical_node, skill_name)    
+        metadata = load_subskill(state.cur_phase, expert, skill_name)    
         
         # Tool Guidance / Constraints Logic
         tool_guidance = ""
         output_constraints = ""
         
         # Check if canonical node has tools enabled
-        node_tools = get_node_tools(canonical_node)
+        node_tools = get_node_tools(expert)
 
         if node_tools:
             tool_guidance = load_behavior_snippet("parallel_tool_use")
@@ -132,7 +140,7 @@ def prepare_node_variables(state: BaseModel, node_type: str, **kwargs) -> Dict[s
             "justification": justification,
             "subskill_prompt": final_subskill_prompt,
             "output_constraints": output_constraints,
-            "examples": load_few_shot_examples("executor", canonical_node) # Load per-canonical-node examples
+            "examples": _add_few_shot_header(load_few_shot_examples("executor", expert)) # Load per-expert examples
         })
 
     else:

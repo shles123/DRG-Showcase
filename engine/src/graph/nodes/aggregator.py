@@ -18,21 +18,21 @@ def aggregator_node(state: MainState, config: RunnableConfig, deps: AgentDepende
     
     logger.info(
         "Aggregator node entered",
-        extra={"canonical_node": state.cur_canonical_node, "stage": state.cur_stage},
+        extra={"cur_expert": state.cur_expert, "phase": state.cur_phase},
     )
     
     try:
-        field_name = get_node_config(state.cur_canonical_node).output_field
+        field_name = get_node_config(state.cur_expert).output_field
         
-        stage_state = getattr(state, state.cur_stage)
-        canonical_output = getattr(stage_state, field_name)
+        cur_phase_state = getattr(state, state.cur_phase)
+        expert_output = getattr(cur_phase_state, field_name)
 
         # 1. Pre-calculate rigid threshold for critique nodes (fallback/guideline)
-        if state.cur_canonical_node in CRITIQUE_NODE_NAMES:
+        if state.cur_expert in CRITIQUE_NODE_NAMES:
             individual_thresholds = []
-            logger.debug("Extracting critique thresholds", extra={"canonical_node": state.cur_canonical_node})
+            logger.debug("Extracting critique thresholds", extra={"expert": state.cur_expert})
             
-            for output in canonical_output.subskill_outputs:
+            for output in expert_output.subskill_outputs:
                 if 'threshold' in output:
                     individual_thresholds.append(output['threshold'])
                 else:
@@ -41,16 +41,16 @@ def aggregator_node(state: MainState, config: RunnableConfig, deps: AgentDepende
             
             if individual_thresholds:
                 avg_threshold = sum(individual_thresholds) / len(individual_thresholds)
-                canonical_output.threshold = avg_threshold
+                expert_output.threshold = avg_threshold
                 logger.info("Calculated preliminary average critique threshold", extra={"threshold": avg_threshold})
             else:
                 logger.error("No critique thresholds found; defaulting to 0.0")
-                canonical_output.threshold = 0.0
+                expert_output.threshold = 0.0
         
 
         # 2. Prepare Prompt
-        messages = build_node_messages(state, "aggregator", subskill_outputs=canonical_output.subskill_outputs)
-        logger.debug("Aggregator prompt prepared", extra={"canonical_node": state.cur_canonical_node})
+        messages = build_node_messages(state, "aggregator", subskill_outputs=expert_output.subskill_outputs)
+        logger.debug("Aggregator prompt prepared", extra={"expert": state.cur_expert})
         
         # 3. Execute LLM with Structured Output
         llm = deps.llm_factory.create(model=FLASH_2_MODEL, temperature=DEFAULT_TEMPERATURE)
@@ -75,7 +75,7 @@ def aggregator_node(state: MainState, config: RunnableConfig, deps: AgentDepende
             output_data=result, # Log full result including raw/parsed
             messages=messages,
             node="aggregator", 
-            canonical_node=state.cur_canonical_node,
+            expert=state.cur_expert,
             step_order=state.step_order,
             metrics=metrics,
             finish_reason=finish_reason,
@@ -88,17 +88,17 @@ def aggregator_node(state: MainState, config: RunnableConfig, deps: AgentDepende
              raise ValueError("Aggregator failed to produce structured output")
 
         # Store the rich object
-        canonical_output.aggregator = parsed_output
+        expert_output.aggregator = parsed_output
         
         # Sync legacy fields
-        canonical_output.aggregate_summary = parsed_output.summary
+        expert_output.aggregate_summary = parsed_output.summary
         
         # Update threshold if the LLM provided a specific score (intelligence override)
         if parsed_output.score is not None:
-            canonical_output.threshold = parsed_output.score
+            expert_output.threshold = parsed_output.score
             logger.info("Updated threshold from Aggregator judgment", extra={"new_threshold": parsed_output.score})
 
-        setattr(stage_state, field_name, canonical_output)
+        setattr(cur_phase_state, field_name, expert_output)
 
     except Exception as e:
         logger.error("Error in Aggregator Node", extra={"error": str(e)})
@@ -106,6 +106,7 @@ def aggregator_node(state: MainState, config: RunnableConfig, deps: AgentDepende
 
     logger.info(
         "Aggregator finished task",
-        extra={"canonical_node": state.cur_canonical_node},
+        extra={"expert": state.cur_expert},
     )
     return state
+

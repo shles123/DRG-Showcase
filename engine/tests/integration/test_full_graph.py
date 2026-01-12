@@ -91,8 +91,8 @@ async def test_critique_loop_behavior(fake_dependencies):
 
     final_state = await app.ainvoke(initial_state, config=config)
     
-    assert final_state["cur_stage"] == "done"
-    assert final_state["crs"].status == "done"
+    assert final_state["cur_phase"] == "done"
+    assert final_state["crp"].status == "done"
     
     # CRS(6 mocked) + PDMS(3 min) + RDS(3 min) = 12 minimum calls
     assert llm_factory.aggregator_runnable.invoke.call_count >= 12
@@ -120,8 +120,8 @@ async def test_critique_forced_pass_behavior(fake_dependencies):
     
     final_state = await app.ainvoke(initial_state, config=config)
     
-    assert final_state["cur_stage"] == "done"
-    assert final_state["crs"].status == "done"
+    assert final_state["cur_phase"] == "done"
+    assert final_state["crp"].status == "done"
     
     assert llm_factory.aggregator_runnable.invoke.call_count > 10
 
@@ -171,7 +171,7 @@ async def test_state_integrity_on_finish(fake_dependencies):
     state = await app.ainvoke(initial_state, config=config)
     
     # Check Status
-    assert state["cur_stage"] == "done"
+    assert state["cur_phase"] == "done"
     assert state["crs"].status == "done"
     
     # Check Data Propagation

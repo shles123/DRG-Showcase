@@ -8,14 +8,16 @@ from core.state_ops import extract_state_value
 # Mapping for state field headers (used by format_agent_state)
 HEADER_MAPPING = {
     "input_text": "### ORIGINAL INPUT TEXT ###",
-    "ctx_research": "### CONTEXTUAL RESEARCH FINDINGS ###",
-    "ctx_synthesis": "### SYNTHESIZED CONTEXT ###",
     "context": "### CONTEXTUAL BACKGROUND ###",
-    "psy_profile": "### PSYCHOLOGICAL PROFILE ###",
-    "psy_analysis": "### PSYCHOLOGICAL ANALYSIS ###",
-    "psy_classifier": "### PSYCHOLOGICAL CLASSIFICATION ###",
-    "psy_nudge": "### STRATEGIC NUDGE BLUEPRINT ###",
-    "draft_generator": "### DRAFT OPTIONS ###"
+    "crp_research": "### RESEARCH DISCOVERY ###",
+    "crp_synthesis": "### CONTEXTUAL BRIEF ###",
+    "crp_critique": "### CONTEXTUAL CRITIQUE ###",
+    "pdmp_classifier": "### PSYCHOLOGICAL PROFILE ###",
+    "pdmp_nudge": "### INTERVENTION STRATEGY ###",
+    "pdmp_critique": "### CRITIQUE ANALYSIS ###",
+    "rgp_drafts": "### DRAFT RESPONSE ###",
+    "rgp_finalized": "### FINALIZED RESPONSE ###",
+    "rgp_critique": "### DRAFT CRITIQUE ###"
 }
 
 # TODO: Move to constants.py

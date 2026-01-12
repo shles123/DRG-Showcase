@@ -114,22 +114,15 @@ def load_behavior_snippet(name: str) -> str:
     return file_path.read_text(encoding="utf-8")
 
 
-def load_few_shot_examples(node_type: str, canonical_node: str) -> str:
+def load_few_shot_examples(precedural_node_type: str, cur_expert: str) -> str:
     """
     Loads few-shot examples with hierarchical fallback:
-    1. src/prompts/few_shot/{node_type}/{canonical_node}.md
-    2. src/prompts/few_shot/{node_type}/default.md
+    1. src/prompts/few_shot/{precedural_node_type}/{cur_expert}.md
     """
-    base_dir = BASE_PROMPTS / "few_shot" / node_type
-
-    # 1. Try specific canonical node example
-    specific_path = base_dir / f"{canonical_node}.md"
+    base_dir = BASE_PROMPTS / "few_shot" / precedural_node_type
+    specific_path = base_dir / f"{cur_expert}.md"
+    
     if specific_path.exists():
         return specific_path.read_text(encoding="utf-8")
-
-    # 2. Try default for that node type
-    default_path = base_dir / "default.md"
-    if default_path.exists():
-        return default_path.read_text(encoding="utf-8")
     
     return ""

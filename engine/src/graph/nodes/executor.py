@@ -11,7 +11,7 @@ from agents.research import ResearchAgent
 from tools.submission import create_submission_tool
 from llms.factory import create_llm
 from graph.state import MainState
-from schemas.structures import CanonicalNodeSchema
+from schemas.structures import ExpertOutputSchema
 from core.node_registry import get_node_tools, get_output_schema, get_node_config
 from core.constants import (
     FLASH_2_MODEL, 
@@ -32,8 +32,8 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
     )
     
     try:
-        pydantic_class = get_output_schema(state.cur_canonical_node)
-        node_tools = get_node_tools(state.cur_canonical_node)
+        pydantic_class = get_output_schema(state.cur_expert)
+        node_tools = get_node_tools(state.cur_expert)
         
         messages = build_node_messages(
             state, 
@@ -54,7 +54,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                 agent_llm, 
                 tools,
                 telemetry_service=telemetry_service,
-                canonical_node=state.cur_canonical_node,
+                cur_expert=state.cur_expert,
                 subskill=selected_skill.skill_name,
                 step_order=state.step_order,
                 max_tool_calls=EXECUTOR_MAX_TOOL_CALLS
@@ -127,7 +127,7 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                 
                 # additional kwargs
                 node="executor", 
-                canonical_node=state.cur_canonical_node,
+                cur_expert=state.cur_expert,
                 step_order=state.step_order,
                 subskill=selected_skill.skill_name,
                 metrics=metrics,
@@ -162,25 +162,13 @@ class RealExecutorService:
         if not subskills:
             return []
 
-        results = []
+        logger.info("Executing subskills in parallel", extra={"count": len(subskills)})
         
-        # 1. Warmup: Process the first subskill sequentially to establish cache
-        # This ensures subsequent parallel calls hit the cache entry created here.
-        first_skill = subskills[0]
-        logger.info("Executing warmup subskill (cache primer)", extra={"skill_name": first_skill.skill_name})
-        warmup_result = await process_single_subskill(state, first_skill, 1, telemetry_service)
-        results.append(warmup_result)
-
-        # 2. Process remaining subskills in parallel
-        remaining_skills = subskills[1:]
-        if remaining_skills:
-            logger.info("Executing remaining subskills in parallel", extra={"count": len(remaining_skills)})
-            tasks = [
-                process_single_subskill(state, selected_skill, i + 2, telemetry_service)
-                for i, selected_skill in enumerate(remaining_skills)
-            ]
-            parallel_results = await asyncio.gather(*tasks)
-            results.extend(parallel_results)
+        tasks = [
+            process_single_subskill(state, selected_skill, i + 1, telemetry_service)
+            for i, selected_skill in enumerate(subskills)
+        ]
+        results = await asyncio.gather(*tasks)
             
         return results
 
@@ -189,7 +177,7 @@ from langchain_core.runnables import RunnableConfig
 async def execute_skills_node(state: MainState, config: RunnableConfig, deps: AgentDependencies) -> MainState:
     logger.info(
         "Executor started task",
-        extra={"canonical_node": state.cur_canonical_node, "stage": state.cur_stage},
+        extra={"expert": state.cur_expert, "phase": state.cur_phase},
     )
     
     try:
@@ -200,15 +188,15 @@ async def execute_skills_node(state: MainState, config: RunnableConfig, deps: Ag
 
         logger.info(
             "Completed executing subskills",
-            extra={"canonical_node": state.cur_canonical_node, "num_outputs": len(results)},
+            extra={"expert": state.cur_expert, "num_outputs": len(results)},
         )
 
-        output = CanonicalNodeSchema(subskill_outputs=results)
-        stage = state.cur_stage
+        output = ExpertOutputSchema(subskill_outputs=results)
+        stage = state.cur_phase
         substate = getattr(state, stage)
         
         # DECOUPLED: Get the correct output field name from registry
-        field_name = get_node_config(state.cur_canonical_node).output_field
+        field_name = get_node_config(state.cur_expert).output_field
         setattr(substate, field_name, output)
 
     except Exception as e:
@@ -216,6 +204,6 @@ async def execute_skills_node(state: MainState, config: RunnableConfig, deps: Ag
 
     logger.info(
         "Executor finished task",
-        extra={"canonical_node": state.cur_canonical_node},
+        extra={"expert": state.cur_expert},
     )
     return state

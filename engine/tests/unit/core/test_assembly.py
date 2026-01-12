@@ -6,8 +6,8 @@ from core.assembly import prepare_node_variables, build_node_messages
 @pytest.fixture
 def mock_state():
     state = MagicMock()
-    state.cur_canonical_node = "ctx_research"
-    state.cur_stage = "crs"
+    state.cur_expert = "crp_research"
+    state.cur_phase = "crp"
     return state
 @patch("core.assembly.get_node_tools")
 @patch("core.assembly.get_required_fields")
@@ -39,7 +39,7 @@ def test_prepare_node_variables_executor(mock_load_examples, mock_fmt_state, moc
 
             assert variables["examples"] == "Few Shot Content"
             mock_behavior.assert_any_call("parallel_tool_use") 
-            mock_load_examples.assert_called_with("executor", mock_state.cur_canonical_node)
+            mock_load_examples.assert_called_with("executor", mock_state.cur_expert)
 
 @patch("core.assembly.prepare_node_variables")
 @patch("core.assembly.get_global_system_context")

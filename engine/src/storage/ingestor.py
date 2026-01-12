@@ -91,7 +91,7 @@ async def persist_run_data(
         orm_traces.append(LLMTrace(
              run_id=run_uuid,
              timestamp=datetime.fromisoformat(t["timestamp"]),
-             node_name=t.get("canonical_node"),
+             node_name=t.get("cur_expert"),
              checkpoint_id=checkpoint_id,
              node_type=t.get("node"),
              subskill=t.get("subskill"),

@@ -1,13 +1,13 @@
 from .structures import (
     SubskillSchema,
-    PlannerSchema,
-    CanonicalNodeSchema,
+    StrategicPlannerSchema,
+    ExpertOutputSchema,
     OUTPUT_SCHEMA_REGISTRY,
 )
 
 __all__ = [
     "SubskillSchema",
-    "PlannerSchema",
-    "CanonicalNodeSchema",
+    "StrategicPlannerSchema",
+    "ExpertOutputSchema",
     "OUTPUT_SCHEMA_REGISTRY"
 ]

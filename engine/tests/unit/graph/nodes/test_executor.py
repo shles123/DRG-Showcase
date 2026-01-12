@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch, MagicMock, AsyncMock
 from graph.nodes.executor import process_single_subskill
-from schemas.structures import SubskillSchema, ResearchSchema, PsyClassifierSchema
+from schemas.structures import SubskillSchema, ResearchDiscoverySchema, ContextualBriefSchema, ContextCritiqueSchema, CognitiveProfileSchema, InterventionStrategySchema, CritiquePsychAnalysisSchema, DraftCompositionSchema, FinalPolishSchema, CritiqueResponseSchema
 
 # Use Real Objects for Data
 TEST_SUBSKILL = SubskillSchema(skill_name="Test Skill", justification="Justification")
@@ -9,7 +9,7 @@ TEST_SUBSKILL = SubskillSchema(skill_name="Test Skill", justification="Justifica
 @pytest.fixture
 def mock_state():
     state = MagicMock()
-    state.cur_canonical_node = "ctx_research"
+    state.cur_expert = "crp_research"
     return state
 
 @pytest.mark.asyncio
@@ -17,7 +17,7 @@ def mock_state():
     # Case 1: Tools Available -> ResearchAgent used
     (
         ["tavily_tool"], 
-        ResearchSchema, 
+        ResearchDiscoverySchema, 
         {
             "skill_name": "Test Skill", 
             "identified_topics": ["A"], 
@@ -28,7 +28,7 @@ def mock_state():
     # Case 2: No Tools -> Standard Structured LLM used
     (
         [], 
-        PsyClassifierSchema, 
+        CognitiveProfileSchema, 
         {
             "skill_name": "Test Skill",
             "stage_label": "3.0", 

@@ -3,9 +3,8 @@ import time
 from core.assembly import build_node_messages
 from utils.logger import get_logger
 from utils.metrics import extract_token_metrics
-from llms.factory import create_llm
 from graph.state import MainState
-from schemas.structures import PlannerSchema
+from schemas.structures import StrategicPlannerSchema
 from graph.dependencies import AgentDependencies
 from langchain_core.runnables import RunnableConfig
 from core.constants import (
@@ -25,25 +24,25 @@ def planner_node(state: MainState, config: RunnableConfig, deps: AgentDependenci
     
     logger.info(
         "Planner started task",
-        extra={"canonical_node": state.cur_canonical_node, "stage": state.cur_stage},
+        extra={"expert": state.cur_expert, "phase": state.cur_phase},
     )
 
     try:
         # Build Messages via Assembly
         messages = build_node_messages(state, "planner")
-        logger.debug("Planner prompt prepared", extra={"canonical_node": state.cur_canonical_node})
+        logger.debug("Planner prompt prepared", extra={"expert": state.cur_expert})
         
         # Create LLM via DI
         llm = deps.llm_factory.create(model=FLASH_2_MODEL, temperature=DEFAULT_TEMPERATURE)
 
-        structured_llm = llm.with_structured_output(PlannerSchema, include_raw=True)
+        structured_llm = llm.with_structured_output(StrategicPlannerSchema, include_raw=True)
         
         # Invoke LLM
         start = time.perf_counter()
         result = structured_llm.invoke(messages)
         duration = time.perf_counter() - start
         
-        parsed_output: PlannerSchema = result["parsed"]
+        parsed_output: StrategicPlannerSchema = result["parsed"]
         raw_message = result["raw"]
 
         metrics = extract_token_metrics(raw_message)
@@ -58,7 +57,7 @@ def planner_node(state: MainState, config: RunnableConfig, deps: AgentDependenci
             
             # additional kwargs
             node="planner", 
-            canonical_node=state.cur_canonical_node,
+            expert=state.cur_expert,
             step_order=state.step_order,
             metrics=metrics,
             finish_reason=finish_reason,
@@ -76,6 +75,6 @@ def planner_node(state: MainState, config: RunnableConfig, deps: AgentDependenci
 
     logger.info(
         "Planner finished task",
-        extra={"canonical_node": state.cur_canonical_node},
+        extra={"Expert": state.cur_expert},
     )
     return state

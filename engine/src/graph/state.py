@@ -3,30 +3,34 @@ from schemas import *
 from pydantic import BaseModel
 
 # TODO: Move to constants.py
-StageProgress = Literal["pending", "in_progress", "done"]
-StageName = Literal["crs", "pdms", "rds", "done"]
-CanonicalNodeName = Literal["ctx_research", "ctx_synthesis", "ctx_critique", "psy_classifier", "psy_nudge", "psy_critique", "draft_generator", "draft_finalizer", "draft_critique"]
+PhaseProgress = Literal["pending", "in_progress", "done"]
+PhaseName = Literal["crp", "pdmp", "rgp", "done"]
+ExpertName = Literal[
+    "crp_researcher", "crp_synthesizer", "crp_critiquer", 
+    "pdmp_classifier", "pdmp_nudger", "pdmp_critiquer", 
+    "rgp_generator", "rgp_finalizer", "rgp_critiquer"
+]
 
-class CrsState(BaseModel):
-    status: StageProgress = "pending"
+class CrpState(BaseModel):
+    status: PhaseProgress = "pending"
     retry_count: int = 0
-    ctx_research: Optional[CanonicalNodeSchema] = None
-    ctx_synthesis: Optional[CanonicalNodeSchema] = None
-    ctx_critique: Optional[CanonicalNodeSchema] = None
+    crp_research: Optional[ExpertOutputSchema] = None
+    crp_synthesis: Optional[ExpertOutputSchema] = None
+    crp_critique: Optional[ExpertOutputSchema] = None
 
-class PdmsState(BaseModel):
-    status: StageProgress = "pending"
+class PdmpState(BaseModel):
+    status: PhaseProgress = "pending"
     retry_count: int = 0
-    psy_classifier: Optional[CanonicalNodeSchema] = None
-    psy_nudge: Optional[CanonicalNodeSchema] = None
-    psy_critique: Optional[CanonicalNodeSchema] = None
+    pdmp_classifier: Optional[ExpertOutputSchema] = None
+    pdmp_nudge: Optional[ExpertOutputSchema] = None
+    pdmp_critique: Optional[ExpertOutputSchema] = None
 
-class RdsState(BaseModel):
-    status: StageProgress = "pending"
+class RgpState(BaseModel):
+    status: PhaseProgress = "pending"
     retry_count: int = 0
-    draft_responses: Optional[CanonicalNodeSchema] = None
-    draft_finalized: Optional[CanonicalNodeSchema] = None
-    draft_critique: Optional[CanonicalNodeSchema] = None
+    rgp_drafts: Optional[ExpertOutputSchema] = None
+    rgp_finalized: Optional[ExpertOutputSchema] = None
+    rgp_critique: Optional[ExpertOutputSchema] = None
 
 class MainState(BaseModel):
     input_text: str
@@ -34,13 +38,13 @@ class MainState(BaseModel):
     psy_analysis: Optional[str] = None     
     nudge_strategy: Optional[str] = None
     response: Optional[str] = None
-    cur_stage: StageName = "crs"
-    cur_canonical_node: Optional[CanonicalNodeName] = None
+    cur_phase: PhaseName = "crp"
+    cur_expert: Optional[ExpertName] = None
     selected_subskills: Optional[List[SubskillSchema]] = None
     step_order: int = 0
     
     # NOTE: nested substates
-    crs: CrsState = CrsState()
-    pdms: PdmsState = PdmsState()
-    rds: RdsState = RdsState()
+    crp: CrpState = CrpState()
+    pdmp: PdmpState = PdmpState()
+    rgp: RgpState = RgpState()
     

@@ -1,5 +1,5 @@
 ### OPERATIONAL MODE: PLANNER
-**Active Domain:** {canonical_node}
+**Active Expert:** {expert}
 **Constraint:** Min {min_subskills} / Max {max_subskills}
 
 ### CURRENT AGENT STATE

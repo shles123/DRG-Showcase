@@ -6,9 +6,7 @@ from langchain_core.messages import SystemMessage, BaseMessage
 from langgraph.graph import StateGraph, START, END, MessagesState
 from langgraph.prebuilt import ToolNode
 from core.constants import RESEARCH_MAX_TOOL_CALLS, FLASH_2_MODEL
-from core.interactions import log_interaction
 from utils.metrics import extract_token_metrics
-
 llm_tracer = logging.getLogger("llm_tracer")
 
 class ResearchAgent:
@@ -24,14 +22,14 @@ class ResearchAgent:
         telemetry_service: Any,
         subskill: str = "",
         step_order: int = 0,
-        canonical_node: str = "", 
+        cur_expert: str = "", 
         max_tool_calls: int = RESEARCH_MAX_TOOL_CALLS
     ):
         self.max_tool_calls = max_tool_calls
         self.tools = tools
         self.subskill = subskill
         self.step_order = step_order
-        self.canonical_node = canonical_node
+        self.cur_expert = cur_expert
         self.telemetry_service = telemetry_service
         self.llm_with_tools = llm.bind_tools(tools)
         self.tool_node = ToolNode(tools)
@@ -62,7 +60,7 @@ class ResearchAgent:
             messages=messages,
             # additional kwargs
             node="RESEARCH AGENT", 
-            canonical_node=self.canonical_node,
+            cur_expert=self.cur_expert,
             subskill=self.subskill,
             step_order=self.step_order,
             metrics=metrics,

@@ -1,5 +1,5 @@
 ### OPERATIONAL MODE: EXECUTOR
-**Active Domain:** {canonical_node}
+**Active Expert:** {expert}
 **Assigned Subskill:** {skill_name}
 **Justification for subskill assignment:** {justification}
 
@@ -9,8 +9,6 @@
 ### CURRENT AGENT STATE
 {accumulated_state}
 
-### FEW-SHOT EXAMPLES
 {examples}
 
-### OUTPUT CONSTRAINTS
 {output_constraints}

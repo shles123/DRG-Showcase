@@ -3,19 +3,19 @@ import pytest
 import unittest
 from unittest.mock import MagicMock
 from graph.nodes.aggregator import aggregator_node
-from schemas.structures import AggregatorSchema, CanonicalNodeSchema
+from schemas.structures import AggregatorSchema, ExpertOutputSchema
 from graph.dependencies import AgentDependencies
 
 @pytest.fixture
 def mock_state():
     state = MagicMock()
-    state.cur_canonical_node = "ctx_research"
-    state.cur_stage = "crs"
+    state.cur_expert = "crp_research"
+    state.cur_phase = "crp"
     
     # Setup substate
     state.crs = MagicMock()
     # Create the canonical output object that lives on the state
-    canon_output = CanonicalNodeSchema(subskill_outputs=[])
+    canon_output = ExpertOutputSchema(subskill_outputs=[])
     state.crs.ctx_research = canon_output
     
     return state
@@ -61,15 +61,15 @@ def test_aggregator_node_success(mock_state, mock_deps):
 def test_aggregator_critique_threshold(mock_state, mock_deps):
     """Test critique threshold calculation."""
     # Setup Config to mimic a critique node
-    mock_state.cur_canonical_node = "ctx_critique"
-    state_output = CanonicalNodeSchema(subskill_outputs=[
+    mock_state.cur_expert = "crp_critique"
+    state_output = ExpertOutputSchema(subskill_outputs=[
         {"skill_name": "A", "threshold": 0.8},
         {"skill_name": "B", "threshold": 0.6}
     ])
-    mock_state.crs.ctx_critique = state_output
+    mock_state.crp.crp_synthesis = state_output
     
     with unittest.mock.patch("graph.nodes.aggregator.get_node_config") as mock_config, \
-         unittest.mock.patch("graph.nodes.aggregator.CRITIQUE_NODE_NAMES", ["ctx_critique"]):
+         unittest.mock.patch("graph.nodes.aggregator.CRITIQUE_NODE_NAMES", ["crp_critique"]):
         
         mock_config.return_value.output_field = "ctx_critique"
         

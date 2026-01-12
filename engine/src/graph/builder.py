@@ -21,9 +21,9 @@ def build_graph(deps: AgentDependencies = None):
 
     # Inject dependencies into Supervisors as well
     builder.add_node("global_supervisor", partial(global_supervisor_node, deps=deps))
-    builder.add_node("crs_supervisor",    partial(crs_supervisor_node, deps=deps))
-    builder.add_node("pdms_supervisor",   partial(pdms_supervisor_node, deps=deps))
-    builder.add_node("rds_supervisor",    partial(rds_supervisor_node, deps=deps))
+    builder.add_node("crp_supervisor",    partial(crp_supervisor_node, deps=deps))
+    builder.add_node("pdmp_supervisor",   partial(pdmp_supervisor_node, deps=deps))
+    builder.add_node("rgp_supervisor",    partial(rgp_supervisor_node, deps=deps))
 
     builder.add_node("planner",           partial(planner_node, deps=deps))
     builder.add_node("executor",          partial(execute_skills_node, deps=deps))
@@ -34,18 +34,18 @@ def build_graph(deps: AgentDependencies = None):
 
     builder.add_conditional_edges(
         "global_supervisor",
-        lambda state: state.cur_stage,   # NOTE: returns "crs" | "pdms" | "rds" | "done"
+        lambda state: state.cur_phase,   # NOTE: returns "crp" | "pdmp" | "rgp" | "done"
         {
-            "crs":  "crs_supervisor",
-            "pdms": "pdms_supervisor",
-            "rds":  "rds_supervisor",
+            "crp":  "crp_supervisor",
+            "pdmp": "pdmp_supervisor",
+            "rgp":  "rgp_supervisor",
             "done": END,
         }
     )
 
     builder.add_conditional_edges(
-        "crs_supervisor",
-        lambda state: "done" if state.crs.status == "done" else "in_progress",
+        "crp_supervisor",
+        lambda state: "done" if state.crp.status == "done" else "in_progress",
         {
             "done": "global_supervisor",
             "in_progress": "planner"
@@ -53,8 +53,8 @@ def build_graph(deps: AgentDependencies = None):
     )
 
     builder.add_conditional_edges(
-        "pdms_supervisor",
-        lambda s: "done" if s.pdms.status == "done" else "in_progress",
+        "pdmp_supervisor",
+        lambda s: "done" if s.pdmp.status == "done" else "in_progress",
         {
             "done":        "global_supervisor",
             "in_progress": "planner",
@@ -62,8 +62,8 @@ def build_graph(deps: AgentDependencies = None):
     )
 
     builder.add_conditional_edges(
-        "rds_supervisor",
-        lambda s: "done" if s.rds.status == "done" else "in_progress",
+        "rgp_supervisor",
+        lambda s: "done" if s.rgp.status == "done" else "in_progress",
         {
             "done":        "global_supervisor",
             "in_progress": "planner",
@@ -75,11 +75,11 @@ def build_graph(deps: AgentDependencies = None):
     builder.add_edge("executor",          "aggregator")
     builder.add_conditional_edges(
         "aggregator",
-        lambda s: s.cur_stage,              # NOTE: route back to supervisor of cur_stage
+        lambda s: s.cur_phase,              # NOTE: route back to supervisor of cur_phase
         {
-            "crs": "crs_supervisor", 
-            "pdms": "pdms_supervisor",
-            "rds":  "rds_supervisor",
+            "crp": "crp_supervisor", 
+            "pdmp": "pdmp_supervisor",
+            "rgp":  "rgp_supervisor",
         }
     )
 

@@ -6,7 +6,7 @@ def extract_state_value(state: BaseModel, field_name: str) -> Any:
         value = getattr(state, field_name)
         return _extract_clean_content(value)
     
-    for substate in ["crs", "pdms", "rds"]:
+    for substate in ["crp", "pdmp", "rgp"]:
         if hasattr(state, substate):
             sub = getattr(state, substate)
             if hasattr(sub, field_name):
