@@ -79,21 +79,29 @@ def get_global_system_context() -> str:
     path = BASE_PROMPTS / GLOBAL_SYSTEM_PROMPT_PATH
     return path.read_text(encoding="utf-8")
 
-def load_all_subskill_metadata(graph: str, node: str) -> List[dict]:
-    folder = SUBSKILL_BASE / graph / node
-    subskills = []
+def load_all_skills_metadata(expert: str) -> List[dict]:
+    """
+    Loads metadata for all skills available to an expert.
+    Path: src/prompts/experts/{expert}/skills/*.md
+    """
+    folder = BASE_PROMPTS / "experts" / expert / "skills"
+    skills = []
 
     for file in folder.glob("*.md"):
         data = load_markdown_with_frontmatter(file)
-        subskills.append({
+        skills.append({
             "skill_name": data.get("skill_name"),
             "when_to_use": data.get("when_to_use")
         })
-    return subskills
+    return skills
 
 
-def load_subskill(stage: str, node: str, skill_name: str) -> dict:
-    file = SUBSKILL_BASE / stage / node / f"{skill_name}.md"
+def load_skill(expert: str, skill_name: str) -> dict:
+    """
+    Loads a specific skill definition.
+    Path: src/prompts/experts/{expert}/skills/{skill_name}.md
+    """
+    file = BASE_PROMPTS / "experts" / expert / "skills" / f"{skill_name}.md"
     
     data = load_markdown_with_frontmatter(file)
     
@@ -114,15 +122,43 @@ def load_behavior_snippet(name: str) -> str:
     return file_path.read_text(encoding="utf-8")
 
 
-def load_few_shot_examples(precedural_node_type: str, cur_expert: str) -> str:
+def load_aggregator_task(expert: str) -> str:
     """
-    Loads few-shot examples with hierarchical fallback:
-    1. src/prompts/few_shot/{precedural_node_type}/{cur_expert}.md
+    Loads the aggregator task instructions for a specific expert.
+    Path: src/prompts/experts/{expert}/aggregator_task.md
     """
-    base_dir = BASE_PROMPTS / "few_shot" / precedural_node_type
-    specific_path = base_dir / f"{cur_expert}.md"
+    file_path = BASE_PROMPTS / "experts" / expert / "aggregator_task.md"
     
-    if specific_path.exists():
-        return specific_path.read_text(encoding="utf-8")
+    if file_path.exists():
+        return file_path.read_text(encoding="utf-8")
+    
+    return "Aggregator task not found."
+
+
+def load_few_shot_examples(procedural_node_type: str, cur_expert: str, skill_name: str = "") -> str:
+    """
+    Loads few-shot examples from the experts directory.
+    
+    Paths:
+    - planner: experts/{expert}/planner_few_shot.md
+    - aggregator: experts/{expert}/aggregator_few_shot.md
+    - executor: experts/{expert}/skills_fewshot/general_few_shot.md
+               (Future: can use skill_name for specific skills)
+    """
+    expert_dir = BASE_PROMPTS / "experts" / cur_expert
+    
+    if procedural_node_type == "planner":
+        file_path = expert_dir / "planner_few_shot.md"
+    elif procedural_node_type == "aggregator":
+        file_path = expert_dir / "aggregator_few_shot.md"
+    elif procedural_node_type == "executor":
+        # Currently mapping all executor calls to the general file
+        # In future, can check for specific skill file first
+        file_path = expert_dir / "skills_fewshot" / "general_few_shot.md"
+    else:
+        return ""
+        
+    if file_path.exists():
+        return file_path.read_text(encoding="utf-8")
     
     return ""

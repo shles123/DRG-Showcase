@@ -64,14 +64,14 @@ The DRG intelligence engine is organized into three Phases, each housing special
 
 * **Expert:** The Context Synthesizer (crp_synthesis): Acts as a structural analyst that integrates the original post, findings from crp_researcher, and specialized reasoning to construct a coherent narrative. Rather than merely summarizing factual content, it aims to expose the post’s core essence—its persuasive architecture, emotional tone, social positioning, and implied worldview. It contextualizes the discourse historically, culturally, and psychologically, while identifying motivating narratives, framings, and logical fallacies. The resulting comprehensive report is not constrained by retrieved content alone but is grounded in an integrative logic that prepares later modules to respond in psychologically precise and socially aware ways.
 
-* **Expert:** The Red-Team Context Auditor (crp_critique): Functions as a recursive evaluator that reviews synthesized context for overlooked angles, implicit assumptions, or logical flaws stemming from automated reasoning. It challenges deductions and probes coherence to trigger a deeper reassessment of interpretive layers that might hinder downstream psychological interventions.
+* **Expert:** The Red-Team Context Auditor (crp_critiquer): Functions as a recursive evaluator that reviews synthesized context for overlooked angles, implicit assumptions, or logical flaws stemming from automated reasoning. It challenges deductions and probes coherence to trigger a deeper reassessment of interpretive layers that might hinder downstream psychological interventions.
 
 ### 3.3 Phase II: Psychological Development Phase (PDMP)
 * **Expert:** The STAGES Diagnostic (pdmp_classifier): Performs in-depth psychological analysis through the lens of Terri O’Fallon’s STAGES model. It identifies dominant emotional tones, cognitive complexity, and communicative intent to classify the subject’s current developmental meaning-making structure.
 
 * **Expert:** The Strategic Interventionist (pdmp_nudge): Formulates a stage-appropriate psychological intervention. It outlines a skeletal strategy—a guiding frame defining the direction of intended growth and the psychological levers (e.g., empathy, dissonance, reframe) required to honor the subject’s current stage while prompting development.
 
-* **Expert:** The Clinical Peer-Reviewer (pdmp_critique): Acts as a psychological quality-control layer. It audits the classification and nudge plan to ensure the developmental framing is sound, coherent, and constructive, catching misinterpretations or mismatched stage assumptions.
+* **Expert:** The Clinical Peer-Reviewer (pdmp_critiquer): Acts as a psychological quality-control layer. It audits the classification and nudge plan to ensure the developmental framing is sound, coherent, and constructive, catching misinterpretations or mismatched stage assumptions.
 
 ### 3.4 Phase III: Response Generation Phase (RGP)
 * **Expert:** The Internet-Native Rhetorician (rgp_generator): Crafts 2–3 response drafts that feel like organic, spontaneous social media comments. It translates abstract psychological intent into tangible, internet-native rhetoric, using strategies like tonal mimicry or gentle irony while avoiding formal or academic phrasing.
