@@ -3,9 +3,21 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# Reset LLMManager singleton before each test
+@pytest.fixture(autouse=True)
+def reset_llm_manager():
+    """Reset LLMManager singleton before each test to ensure clean state."""
+    from llms.llm_manager import LLMManager
+    LLMManager._instance = None
+    LLMManager._clients = {}
+    yield
+    # Cleanup after test
+    LLMManager._instance = None
+    LLMManager._clients = {}
+
 from langchain_core.messages import AIMessage
-from schemas.structures import (
-    PlannerSchema, 
+from schemas import (
+    StrategicPlannerSchema, 
     SubskillSchema, 
     AggregatorSchema
 )
@@ -27,19 +39,22 @@ def create_planner_output(num_skills=2):
         for i in range(num_skills)
     ]
     return {
-        "parsed": PlannerSchema(selected_subskills=skills),
+        "parsed": StrategicPlannerSchema(selected_subskills=skills),
         "raw": create_mock_ai_message()
     }
 
 def create_aggregator_output(score=0.9, verdict="Pass", summary="Test Summary"):
     """Creates a mock AggregatorSchema output."""
+    from unittest.mock import MagicMock
+    m = MagicMock()
+    m.score = score
+    m.summary = summary
+    m.verdict = verdict
+    m.selected_draft = None  # Ensure this attribute exists and doesn't return a MagicMock
+    m.model_dump.return_value = {"summary": summary, "score": score, "verdict": verdict}
+
     return {
-        "parsed": AggregatorSchema(
-            summary=summary,
-            key_insights=["Insight 1"],
-            verdict=verdict,
-            score=score
-        ),
+        "parsed": m,
         "raw": create_mock_ai_message()
     }
 
@@ -55,7 +70,6 @@ def fake_dependencies():
     logger_service = FakeLoggerService()
     
     deps = AgentDependencies(
-        llm_factory=llm_factory,
         executor_service=executor_service,
         telemetry_service=logger_service
     )

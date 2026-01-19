@@ -21,14 +21,13 @@ def test_extract_token_metrics_gemini():
 
 def test_extract_token_metrics_openai():
     """Test extraction from response_metadata openai (fallback)."""
-    msg = MagicMock()
+    msg = MagicMock(spec=["usage_metadata", "response_metadata"])
     msg.usage_metadata = None
-    msg.response_metadata = {
-        "token_usage": {
-            "prompt_tokens": 100,
-            "completion_tokens": 200,
-            "total_tokens": 300
-        }
+    msg.response_metadata = {}
+    msg.usage = {
+        "prompt_tokens": 100,
+        "completion_tokens": 200,
+        "total_tokens": 300
     }
     
     metrics = extract_token_metrics(msg)

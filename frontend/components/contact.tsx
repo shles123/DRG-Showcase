@@ -109,8 +109,8 @@ export function ContactForm() {
             value={formData.message}
             onChange={handleChange}
             required
-            rows={4}
-            className="w-full bg-transparent border-b border-gray-800 text-white px-0 py-3 focus:outline-none focus:border-white transition-colors duration-300 resize-none placeholder:text-gray-600"
+            rows={2}
+            className="w-full bg-transparent border-b border-gray-800 text-white px-0 py-0 focus:outline-none focus:border-white transition-colors duration-300 resize-none placeholder:text-gray-600"
             placeholder="Tell us about your project..."
           />
         </div>

@@ -18,7 +18,7 @@ class FakeChatModel(BaseChatModel):
 class FakeLLMFactory:
     def __init__(self):
         from unittest.mock import MagicMock
-        from schemas.structures import PlannerSchema, AggregatorSchema
+        from schemas import StrategicPlannerSchema, AggregatorSchema
         
         # Mocks for verification
         self.planner_runnable = MagicMock()
@@ -29,7 +29,7 @@ class FakeLLMFactory:
         
         def _route_structured_output(schema, **kwargs):
             # Check schema type safely (it might be the class or something else)
-            if schema == PlannerSchema:
+            if schema == StrategicPlannerSchema:
                 return self.planner_runnable
             elif schema == AggregatorSchema:
                 return self.aggregator_runnable

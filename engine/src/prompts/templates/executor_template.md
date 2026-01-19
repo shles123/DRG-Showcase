@@ -6,4 +6,14 @@
 ### SUBSKILL PROMPT
 {subskill_prompt}
 
-{tool_guidance}
+---
+
+### [FEW-SHOT EXAMPLES (FORMAT REFERENCE ONLY)]
+{few_shot_examples}
+
+---
+
+### [EXECUTION_DIRECTIVE]
+The system instructions are complete.
+
+**Begin Analysis of the Human Message now.**

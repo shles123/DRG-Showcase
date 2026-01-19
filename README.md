@@ -44,11 +44,17 @@ Our nonprofit platform combines cutting-edge AI with developmental psychology to
 - **Language**: Python 3.13+
 - **Agent Framework**: LangChain / LangGraph
 - **Search Engine**: Tavily API
-- **LLMs**: Google (Gemini), OpenAI (GPT-4)
+- **LLMs**: Google (Gemini), OpenAI (GPT-4) - configurable via `LLM_PROVIDER` env var
+- **Observability**: Langfuse (LLM tracing & analytics)
+
+### Frontend & API
+- **Web App**: Next.js (React)
+- **Backend API**: Node.js
+- **Engine API**: FastAPI with SSE streaming
 
 ### Infrastructure
 - **Containerization**: Docker & Docker Compose
-- **Database (Relational)**: PostgreSQL (`asyncpg`, `SQLAlchemy`)
+- **Database (Relational)**: PostgreSQL (`asyncpg`)
 - **Database (Key-Value)**: Redis (`redis-stack`)
 - **Dashboard**: Streamlit
 
@@ -57,37 +63,48 @@ Our nonprofit platform combines cutting-edge AI with developmental psychology to
 ```
 DRG/
 ├── .github/                # CI/CD Operations
-├── backend/                # Core Agent Logic & API
+├── frontend/               # Next.js Web Application
 │   ├── src/
-│   │   ├── agents/         # Specific Agent Implementations
-│   │   ├── core/           # Configuration, Constants & State Management
-│   │   ├── graph/          # LangGraph Nodes & Edges (main logic)
-│   │   ├── llms/           # LLM Provider Factories
-│   │   ├── prompts/        # Prompt Templates & Few-Shot Examples (Markdown/Jinja2)
+│   └── Dockerfile
+├── backend/                # Node.js API Service
+│   ├── src/
+│   └── Dockerfile
+├── engine/                 # Core Agent Logic (Python)
+│   ├── src/
+│   │   ├── agents/         # Research Orchestrator & Specialized Agents
+│   │   ├── core/           # Configuration, Constants, Prompt Assembly & State Ops
+│   │   ├── graph/          # LangGraph Nodes, State & Builder
+│   │   │   └── nodes/      # Supervisors, Planner, Executor, Aggregator
+│   │   ├── llms/           # LLM Provider Factories (OpenAI, Gemini)
+│   │   ├── prompts/        # Prompt Templates & Expert Skills (Markdown)
+│   │   │   └── experts/    # CRP, PDMP, RGP Phase Experts
 │   │   ├── schemas/        # Shared Pydantic Models
-│   │   ├── storage/        # Database Models & Asynchronous Ingestion
-│   │   ├── tools/          # Agent Tools
-│   │   └── utils/          # Logging, Tracing & Metrics
+│   │   ├── storage/        # Async Database Ingestion
+│   │   ├── tools/          # Agent Tools (Tavily Search, etc.)
+│   │   └── utils/          # Logging, Tracing & Crash Reports
 │   ├── tests/              # Unit & Integration Tests
-│   ├── scripts/            # Utility Scripts
-│   ├── main.py             # Application Entry Point
-│   ├── Dockerfile          # Backend Container Config
-│   └── requirements.txt    # Backend Dependencies
-├── dashboard/              # User Interface
+│   ├── server.py           # FastAPI Server with SSE Streaming
+│   ├── main.py             # CLI Entry Point
+│   └── Dockerfile
+├── dashboard/              # Streamlit Analytics Dashboard
 │   ├── app.py
-│   ├── Dockerfile          # Dashboard Container Config
-│   └── requirements.txt    # Dashboard Dependencies
-├── logs/                   # Execution Logs & Traces (GitIgnored)
-└── docker-compose.yml      # Orchestration Service Definition
+│   └── Dockerfile
+├── docker-compose.yml      # Development Orchestration
+└── docker-compose.prod.yml # Production Orchestration
 ```
 
 ## 🔄 Logic Flow
 
-1.  **Input**: The user invokes the agent via the **Dashboard** or API, providing an initial prompt/task.
-2.  **Orchestration**: The **Backend** receives the request and initializes a `LangGraph` workflow.
-3.  **Execution Loop**:
-    - The **Planner** node analyzes the request and breaks it down.
-    - **Executor** nodes perform specific actions (search, code, analysis).
-    - The **Aggregator** compiles results.
-4.  **State Management**: At every step, the graph state is checkpointed to **Redis** to ensure resilience.
-5.  **Persistence**: Upon completion (or failure), the `ingestor` service asynchronously flushes all logs, traces, and run metadata to **PostgreSQL** for permanent storage. 
+1.  **Input**: User submits content via the **Frontend** or API endpoint.
+2.  **Orchestration**: The **Engine** receives the request and initializes a `LangGraph` workflow with three phases:
+    - **CRP (Contextual Research Phase)**: Research, Synthesis, and Critique experts analyze the input
+    - **PDMP (Psychological Development Mapping Phase)**: Classifier, Nudger, and Critique experts identify psychological patterns
+    - **RGP (Response Generation Phase)**: Generator, Finalizer, and Critique experts craft the intervention
+3.  **Execution Loop** (per phase):
+    - **Supervisor** determines which expert to activate
+    - **Planner** selects relevant skills for the expert
+    - **Executor** runs skills in parallel (e.g., Tavily search, psychological analysis)
+    - **Aggregator** compiles and synthesizes results
+4.  **State Management**: At every step, graph state is checkpointed to **Redis** for resilience.
+5.  **Persistence**: Upon completion (or failure), the `ingestor` asynchronously flushes logs, traces, and run metadata to **PostgreSQL**.
+6.  **Observability**: All LLM calls are traced via **Langfuse** for monitoring and debugging. 

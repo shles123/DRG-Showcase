@@ -87,7 +87,7 @@ export const GraphSymbol = () => {
     }
 
     return (
-        <div className="relative w-full h-full flex items-center justify-center bg-black p-10">
+        <div className="relative w-full h-full flex items-center justify-center bg-dark-blue p-10">
             <svg width="700" height="700" viewBox="0 0 861 753" fill="none" className="w-full max-w-4xl overflow-visible">
                 <defs>
                     {/* Glow filter for comet effect */}

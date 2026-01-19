@@ -63,7 +63,7 @@ def save_crash_report(exception, state: Any = None):
     if state:
         try:
             state_dict = state.dict() if hasattr(state, 'dict') else state
-        except:
+        except Exception:
             state_dict = str(state)
 
     report = {

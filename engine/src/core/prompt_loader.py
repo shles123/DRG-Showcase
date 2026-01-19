@@ -1,12 +1,13 @@
-import re
 import frontmatter
 from pathlib import Path
 from typing import List
 
 from core.constants import GLOBAL_SYSTEM_PROMPT_PATH
+from utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 BASE_PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
-SUBSKILL_BASE = BASE_PROMPTS / "subskills"
 
 def load_prompt_string(relative_path: str) -> str:
     """
@@ -18,52 +19,21 @@ def load_prompt_string(relative_path: str) -> str:
 def load_markdown_with_frontmatter(path: Path) -> dict:
     """
     Loads a markdown file with YAML frontmatter.
-    
+
     Returns a dict with:
     - Keys from the YAML frontmatter
-    - Keys from parsed H1 headers in the markdown body (e.g. 'explanation', 'aggregator_task')
     - 'content' key containing the full body text
     """
-
     if not path.exists():
         raise FileNotFoundError(f"File not found: {path}")
 
-    # Use python-frontmatter to parse
     try:
         post = frontmatter.load(str(path))
         data = post.metadata
-        body = post.content
+        data["content"] = post.content.strip()
     except Exception as e:
-        print(f"Error parsing frontmatter in {path}: {e}")
-        # Fallback to empty data / raw text if parse fails completely
-        data = {}
-        body = path.read_text(encoding="utf-8")
-    
-    data["content"] = body.strip()
-    
-    header_pattern = re.compile(r'^#\s+(.+)$', re.MULTILINE)
-    headers = list(header_pattern.finditer(body))
-    
-    # helper to add section if check passes
-    def add_section(name, content):
-        data[name.strip().lower().replace(" ", "_")] = content.strip()
-
-    if headers:
-        for i, match in enumerate(headers):
-            header_name = match.group(1)
-            start = match.end()
-            end = headers[i+1].start() if i + 1 < len(headers) else len(body)
-            add_section(header_name, body[start:end])
-    else:
-        # Fallback: Parse common ALL CAPS headers (ROLE:, GOAL:, STEPS:) if no markdown headers found
-        # This supports legacy subskill format
-        caps_headers = list(re.finditer(r'^(ROLE|GOAL|STEPS):', body, re.MULTILINE))
-        if caps_headers:
-             for i, match in enumerate(caps_headers):
-                header_name = match.group(1)
-                start = match.end()
-                end = caps_headers[i+1].start() if i + 1 < len(caps_headers) else len(body)
-                add_section(header_name, body[start:end])
+        logger.warning(f"Error parsing frontmatter in {path}: {e}")
+        data = {"content": path.read_text(encoding="utf-8")}
 
     return data
 
@@ -122,12 +92,12 @@ def load_behavior_snippet(name: str) -> str:
     return file_path.read_text(encoding="utf-8")
 
 
-def load_aggregator_task(expert: str) -> str:
+def load_aggregator_instructions(expert: str) -> str:
     """
-    Loads the aggregator task instructions for a specific expert.
-    Path: src/prompts/experts/{expert}/aggregator_task.md
+    Loads the aggregator instructions for a specific expert.
+    Path: src/prompts/experts/{expert}/aggregator_instructions.md
     """
-    file_path = BASE_PROMPTS / "experts" / expert / "aggregator_task.md"
+    file_path = BASE_PROMPTS / "experts" / expert / "aggregator_instructions.md"
     
     if file_path.exists():
         return file_path.read_text(encoding="utf-8")
@@ -161,4 +131,15 @@ def load_few_shot_examples(procedural_node_type: str, cur_expert: str, skill_nam
     if file_path.exists():
         return file_path.read_text(encoding="utf-8")
     
+    return ""
+
+
+def load_planner_instructions(expert: str) -> str:
+    """
+    Loads expert-specific planner instructions if available.
+    Path: src/prompts/experts/{expert}/planner_instructions.md
+    """
+    file_path = BASE_PROMPTS / "experts" / expert / "planner_instructions.md"
+    if file_path.exists():
+        return file_path.read_text(encoding="utf-8")
     return ""

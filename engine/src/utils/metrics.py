@@ -36,7 +36,9 @@ def extract_token_metrics(raw_message):
 
     # --- Implicit Cache Extraction ---
     prompt_details = get_val(usage, "input_token_details", "prompt_tokens_details")
-    metrics["cache_read"] = prompt_details.get("cache_read", 0)
-    # metrics["cache_creation"] = prompt_details.get("cache_creation_input_tokens", 0)
+    if isinstance(prompt_details, dict):
+        metrics["cache_read"] = prompt_details.get("cache_read", 0)
+    else:
+        metrics["cache_read"] = 0
 
     return metrics

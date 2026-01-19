@@ -18,14 +18,14 @@ def test_load_few_shot_examples_specific_exists(mock_base_prompts):
     mock_specific_file.read_text.return_value = "Specific Content"
     
     # Mock directory traversal
-    mock_base_prompts.__truediv__.return_value.__truediv__.return_value.__truediv__.return_value = mock_specific_file
+    mock_base_prompts.__truediv__.return_value.__truediv__.return_value.__truediv__.return_value.__truediv__.return_value = mock_specific_file
     
     result = load_few_shot_examples("executor", "ctx_research")
     assert result == "Specific Content"
 
 def test_load_markdown_with_frontmatter_pars():
-    """Test full parsing with frontmatter and headers using the new library."""
-    
+    """Test full parsing with frontmatter using the new library."""
+
     content = """---
 description: "A test prompt"
 model: "gemini-pro"
@@ -36,21 +36,20 @@ This is the context.
 # Instructions
 Do the thing.
     """
-    
+
     with tempfile.NamedTemporaryFile(mode='w+', delete=False, suffix=".md") as tmp:
         tmp.write(content)
         tmp_path = Path(tmp.name)
-        
+
     try:
         data = load_markdown_with_frontmatter(tmp_path)
-        
+
         assert data['description'] == "A test prompt"
         assert data['model'] == "gemini-pro"
+        # Body content is stored in 'content' key (headers are not parsed separately)
         assert "This is the context" in data['content']
-        # Check custom header parsing logic
-        assert data['context'] == "This is the context."
-        assert data['instructions'] == "Do the thing."
-        
+        assert "Do the thing" in data['content']
+
     finally:
         os.remove(tmp_path)
 
@@ -62,14 +61,14 @@ Just a raw markdown file.
     with tempfile.NamedTemporaryFile(mode='w+', delete=False, suffix=".md") as tmp:
         tmp.write(content)
         tmp_path = Path(tmp.name)
-        
+
     try:
         data = load_markdown_with_frontmatter(tmp_path)
-        
-        # Should rely on fallback/empty metadata
-        assert data.get('content').strip() == content.strip()
-        assert data['objective'] == "Just a raw markdown file."
-        
+
+        # Without frontmatter, content is the full file body
+        assert "# Objective" in data['content']
+        assert "Just a raw markdown file" in data['content']
+
     finally:
         os.remove(tmp_path)
 

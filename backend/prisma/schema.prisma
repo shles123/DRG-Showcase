@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model agent_runs {
+  run_id          String            @id @db.Uuid
+  thread_id       String            @db.VarChar
+  start_time      DateTime          @db.Timestamptz(6)
+  end_time        DateTime?         @db.Timestamptz(6)
+  status          runstatus
+  total_tokens    Int
+  metadata_info   Json?
+  llm_traces      llm_traces[]
+  state_snapshots state_snapshots[]
+
+  @@index([thread_id], map: "ix_agent_runs_thread_id")
+}
+
+model alembic_version {
+  version_num String @id(map: "alembic_version_pkc") @db.VarChar(32)
+}
+
+model llm_traces {
+  trace_id      String     @id @db.Uuid
+  run_id        String     @db.Uuid
+  timestamp     DateTime   @db.Timestamptz(6)
+  node_name     String?    @db.VarChar
+  subskill      String?    @db.VarChar
+  model         String?    @db.VarChar
+  latency_ms    Int
+  input_tokens  Int
+  output_tokens Int
+  cached_tokens Int
+  messages      Json?
+  response_data Json?
+  node_type     String?    @db.VarChar
+  checkpoint_id String?    @db.VarChar
+  agent_runs    agent_runs @relation(fields: [run_id], references: [run_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([run_id], map: "ix_llm_traces_run_id")
+}
+
+model state_snapshots {
+  snapshot_id   String     @id @db.Uuid
+  run_id        String     @db.Uuid
+  timestamp     DateTime   @db.Timestamptz(6)
+  step_order    Int
+  state_data    Json
+  checkpoint_id String?    @db.VarChar
+  agent_runs    agent_runs @relation(fields: [run_id], references: [run_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([run_id], map: "ix_state_snapshots_run_id")
+}
+
+enum runstatus {
+  SUCCESS
+  FAILED
+  RUNNING
+  CRASHED
+  INTERRUPTED
+}
+
+model users {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  password  String
+  role      String   @default("user")
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+}

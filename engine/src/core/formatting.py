@@ -9,15 +9,27 @@ from core.state_ops import extract_state_value
 HEADER_MAPPING = {
     "input_text": "### ORIGINAL INPUT TEXT ###",
     "context": "### CONTEXTUAL BACKGROUND ###",
-    "crp_research": "### RESEARCH DISCOVERY ###",
-    "crp_synthesis": "### CONTEXTUAL BRIEF ###",
-    "crp_critique": "### CONTEXTUAL CRITIQUE ###",
-    "pdmp_classifier": "### PSYCHOLOGICAL PROFILE ###",
-    "pdmp_nudge": "### INTERVENTION STRATEGY ###",
-    "pdmp_critique": "### CRITIQUE ANALYSIS ###",
-    "rgp_drafts": "### DRAFT RESPONSE ###",
-    "rgp_finalized": "### FINALIZED RESPONSE ###",
-    "rgp_critique": "### DRAFT CRITIQUE ###"
+    # CRP Phase
+    "crp_research_exe": "### RESEARCH DISCOVERY ###",
+    "crp_research_agg": "### RESEARCH SUMMARY ###",
+    "crp_synthesis_exe": "### CONTEXTUAL BRIEF ###",
+    "crp_synthesis_agg": "### SYNTHESIS SUMMARY ###",
+    "crp_critique_exe": "### CONTEXTUAL CRITIQUE ###",
+    "crp_critique_agg": "### CRITIQUE SUMMARY ###",
+    # PDMP Phase
+    "pdmp_classifier_exe": "### PSYCHOLOGICAL PROFILE ###",
+    "pdmp_classifier_agg": "### CLASSIFICATION SUMMARY ###",
+    "pdmp_nudge_exe": "### INTERVENTION STRATEGY ###",
+    "pdmp_nudge_agg": "### NUDGE STRATEGY SUMMARY ###",
+    "pdmp_critique_exe": "### CRITIQUE ANALYSIS ###",
+    "pdmp_critique_agg": "### PSYCH CRITIQUE SUMMARY ###",
+    # RGP Phase
+    "rgp_drafts_exe": "### DRAFT RESPONSE ###",
+    "rgp_drafts_agg": "### DRAFTS SUMMARY ###",
+    "rgp_finalized_exe": "### FINALIZED RESPONSE ###",
+    "rgp_finalized_agg": "### FINALIZED SUMMARY ###",
+    "rgp_critique_exe": "### DRAFT CRITIQUE ###",
+    "rgp_critique_agg": "### RESPONSE CRITIQUE SUMMARY ###",
 }
 
 # TODO: Move to constants.py
@@ -72,7 +84,7 @@ def format_agent_state(state: Any, fields: List[str]) -> str:
         if isinstance(value, (dict, list)):
             try:
                 value = json.dumps(value, indent=2, ensure_ascii=False)
-            except:
+            except (TypeError, ValueError):
                 value = str(value)
         else:
             value = str(value)

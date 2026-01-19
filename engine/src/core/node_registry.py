@@ -1,6 +1,6 @@
 from typing import Optional, List, Dict, Type
 from pydantic import BaseModel
-from schemas.structures import (
+from schemas.executor import (
     ResearchDiscoverySchema,
     ContextualBriefSchema,
     ContextCritiqueSchema,
@@ -11,6 +11,17 @@ from schemas.structures import (
     FinalPolishSchema,
     CritiqueResponseSchema,
 )
+from schemas.aggregator import (
+    CrpResearchAggregatorSchema,
+    CrpSynthesisAggregatorSchema,
+    CrpCritiqueAggregatorSchema,
+    PdmpClassifierAggregatorSchema,
+    PdmpNudgeAggregatorSchema,
+    PdmpCritiqueAggregatorSchema,
+    RgpGeneratorAggregatorSchema,
+    RgpFinalizerAggregatorSchema,
+    RgpCritiqueAggregatorSchema,
+)
 
 
 class NodeConfig(BaseModel):
@@ -18,8 +29,10 @@ class NodeConfig(BaseModel):
     expert_name: str
     phase: str
     required_fields: List[str]
-    output_schema: Type[BaseModel]
-    output_field: str
+    output_schema: Type[BaseModel]        # Executor output schema
+    aggregator_schema: Type[BaseModel]    # Aggregator output schema
+    output_field: str                     # State field for executor output
+    aggregator_field: str                 # State field for aggregator output
     description: str = ""
     tools: List[str] = []
 
@@ -31,26 +44,32 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
     "crp_researcher": NodeConfig(
         expert_name="crp_researcher",
         phase="crp",
-        required_fields=["input_text", "crp_research", "crp_synthesis"],
+        required_fields=["crp_research_exe", "crp_synthesis_exe"],
         output_schema=ResearchDiscoverySchema,
-        output_field="crp_research",
+        aggregator_schema=CrpResearchAggregatorSchema,
+        output_field="crp_research_exe",
+        aggregator_field="crp_research_agg",
         description="Dynamic research assistant that identifies references and worldviews",
         tools=["tavily_tool"]
     ),
     "crp_synthesizer": NodeConfig(
         expert_name="crp_synthesizer",
         phase="crp",
-        required_fields=["input_text", "crp_research", "crp_synthesis"],
+        required_fields=["crp_research_agg", "crp_synthesis_exe"],
         output_schema=ContextualBriefSchema,
-        output_field="crp_synthesis",
+        aggregator_schema=CrpSynthesisAggregatorSchema,
+        output_field="crp_synthesis_exe",
+        aggregator_field="crp_synthesis_agg",
         description="Synthesizes research findings into coherent context"
     ),
     "crp_critiquer": NodeConfig(
         expert_name="crp_critiquer",
         phase="crp",
-        required_fields=["input_text", "crp_research", "crp_synthesis"],
+        required_fields=["crp_research_agg", "crp_synthesis_agg", "crp_critique_agg"],
         output_schema=ContextCritiqueSchema,
-        output_field="crp_critique",
+        aggregator_schema=CrpCritiqueAggregatorSchema,
+        output_field="crp_critique_exe",
+        aggregator_field="crp_critique_agg",
         description="Critiques synthesized context for quality and completeness"
     ),
     
@@ -58,91 +77,94 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
     "pdmp_classifier": NodeConfig(
         expert_name="pdmp_classifier",
         phase="pdmp",
-        required_fields=["input_text", "context", "pdmp_classifier", "pdmp_nudge"],
+        required_fields=["pdmp_classifier_exe", "pdmp_nudge_exe"],
         output_schema=CognitiveProfileSchema,
-        output_field="pdmp_classifier",
+        aggregator_schema=PdmpClassifierAggregatorSchema,
+        output_field="pdmp_classifier_exe",
+        aggregator_field="pdmp_classifier_agg",
         description="Classifies psychological developmental stage using STAGES model"
     ),
     "pdmp_nudger": NodeConfig(
         expert_name="pdmp_nudger",
         phase="pdmp",
-        required_fields=["input_text", "context", "pdmp_classifier", "pdmp_nudge"],
+        required_fields=["pdmp_classifier_agg", "pdmp_nudge_exe"],
         output_schema=InterventionStrategySchema,
-        output_field="pdmp_nudge",
+        aggregator_schema=PdmpNudgeAggregatorSchema,
+        output_field="pdmp_nudge_exe",
+        aggregator_field="pdmp_nudge_agg",
         description="Generates stage-appropriate psychological nudge strategies"
     ),
     "pdmp_critiquer": NodeConfig(
         expert_name="pdmp_critiquer",
         phase="pdmp",
-        required_fields=["input_text", "context", "pdmp_classifier", "pdmp_nudge"],
+        required_fields=["pdmp_classifier_agg", "pdmp_nudge_agg", "pdmp_critique_exe"],
         output_schema=CritiquePsychAnalysisSchema,
-        output_field="pdmp_critique",
+        aggregator_schema=PdmpCritiqueAggregatorSchema,
+        output_field="pdmp_critique_exe",
+        aggregator_field="pdmp_critique_agg",
         description="Critiques nudge strategies for effectiveness and appropriateness"
     ),
     
-    # --- RDS Stage (Response Drafting System) ---
+    # --- RGP Stage (Response Generation Phase) ---
     "rgp_generator": NodeConfig(
         expert_name="rgp_generator",
         phase="rgp",
-        required_fields=["input_text", "context", "psy_analysis", "nudge_strategy", "rgp_drafts", "rgp_finalized"],
+        required_fields=["rgp_drafts_exe", "rgp_finalized_agg"],
         output_schema=DraftCompositionSchema,
-        output_field="rgp_drafts",
+        aggregator_schema=RgpGeneratorAggregatorSchema,
+        output_field="rgp_drafts_exe",
+        aggregator_field="rgp_drafts_agg",
         description="Crafts organic, spontaneous social media response drafts"
     ),
     "rgp_finalizer": NodeConfig(
         expert_name="rgp_finalizer",
         phase="rgp",
-        required_fields=["input_text", "context", "pdmp_analysis", "rgp_drafts", "rgp_finalized"],
+        required_fields=["rgp_drafts_agg", "rgp_finalized_exe"],
         output_schema=FinalPolishSchema,
-        output_field="rgp_finalized",
+        aggregator_schema=RgpFinalizerAggregatorSchema,
+        output_field="rgp_finalized_exe",
+        aggregator_field="rgp_finalized_agg",
         description="Polishes and finalizes selected draft responses"
     ),
     "rgp_critiquer": NodeConfig(
         expert_name="rgp_critiquer",
         phase="rgp", 
-        required_fields=["input_text", "context", "psy_analysis", "nudge_strategy", "rgp_drafts", "rgp_finalized"],
+        required_fields=["rgp_drafts_agg", "rgp_finalized_agg", "rgp_critique_agg"],
         output_schema=CritiqueResponseSchema,
-        output_field="rgp_critique",
+        aggregator_schema=RgpCritiqueAggregatorSchema,
+        output_field="rgp_critique_exe",
+        aggregator_field="rgp_critique_agg",
         description="Critiques finalized drafts for quality and alignment"
     ),
 }
 
-def get_node_config(expert: str) -> NodeConfig:
-    """
-    Get the configuration metadata for a specific canonical node.
-    """
 
+def get_node_config(expert: str) -> NodeConfig:
+    """Get the configuration metadata for a specific canonical node."""
     if expert not in NODE_CONFIGS:
         raise ValueError(f"Unknown expert: {expert}")
     return NODE_CONFIGS[expert]
 
 
 def get_required_fields(expert: str) -> List[str]:
-    """
-    Get the list of required state fields for a node's Planner context.
-    """
-
+    """Get the list of required state fields for a node's Planner context."""
     config = get_node_config(expert)
     return config.required_fields
 
 
 def get_output_schema(expert: str) -> Type[BaseModel]:
-    """
-    Get the Pydantic output schema for a node's Executor validation.
-    """
-
+    """Get the Pydantic output schema for a node's Executor validation."""
     config = get_node_config(expert)
     return config.output_schema
 
 
+def get_aggregator_schema(expert: str) -> Type[BaseModel]:
+    """Get the Pydantic aggregator schema for an expert."""
+    config = get_node_config(expert)
+    return config.aggregator_schema
+
+
 def get_node_tools(expert: str) -> List[str]:
-    """
-    Get the list of tools available to a node.
-    """
+    """Get the list of tools available to a node."""
     config = get_node_config(expert)
     return config.tools
-
-
-
-
-

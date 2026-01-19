@@ -1,0 +1,403 @@
+# DRG Project Rules for AI Coding Assistants
+
+> **Last Updated**: 2026-01-18
+> **Purpose**: Behavioral guardrails and coding standards for AI agents working on the Digital Resilience Group codebase
+
+---
+
+## Core Principles
+
+### 1. Async-First Development
+- **All I/O operations MUST use async/await** - No blocking operations in the engine
+- Use `asyncio`, `asyncpg`, `httpx.AsyncClient` for non-blocking execution
+- Database queries must use `async with` context managers
+
+### 2. Type Safety
+- **Python**: Use Pydantic for validation, type hints for all functions
+- **TypeScript**: Use strict TypeScript for frontend/backend
+- Never use `any` type unless absolutely necessary
+
+### 3. Testing Requirements
+- **All new functions require unit tests** (engine uses pytest)
+- Use dependency injection pattern (`AgentDependencies`) for testability
+- Mock external services (LLM, Tavily, DB) in tests
+
+---
+
+## Forbidden Patterns
+
+> [!CAUTION]
+> Violating these patterns will cause bugs, cache misses, or data corruption
+
+### ❌ NEVER Instantiate LLM Clients Directly
+**DON'T:**
+```python
+llm = ChatGoogleGenerativeAI(model="gemini-2.0-flash")
+```
+
+**DO:**
+```python
+from llms.llm_manager import LLMManager
+llm = LLMManager().get_client(model="gemini-2.0-flash", temperature=0.7)
+```
+
+**Why**: LLMManager caches clients to prevent rate limiting and memory leaks
+
+---
+
+### ❌ NEVER Modify Prisma Schema Directly
+**DON'T:**
+```prisma
+// backend/prisma/schema.prisma
+model agent_runs {
+  id String @id  // Don't add fields here!
+}
+```
+
+**DO:**
+```bash
+# 1. Create Alembic migration first
+docker compose exec engine alembic -c /app/../db/alembic.ini revision --autogenerate -m "add new column"
+
+# 2. Apply migration
+docker compose exec engine alembic -c /app/../db/alembic.ini upgrade head
+
+# 3. Then sync Prisma
+cd backend && npx prisma db pull && npx prisma generate
+```
+
+**Why**: Alembic owns the schema. Prisma introspects from it.
+
+---
+
+### ❌ NEVER Put Dynamic Content in SystemMessage
+**DON'T:**
+```python
+SystemMessage(content=f"You are a researcher. Research: {state.input_text}")
+```
+
+**DO:**
+```python
+SystemMessage(content="You are a research expert"),  # Static = cacheable
+HumanMessage(content=f"Research this: {state.input_text}")  # Dynamic
+```
+
+**Why**: Breaking the 3-layer message structure invalidates prompt cache
+
+---
+
+### ❌ NEVER Commit Secrets or API Keys
+**DON'T:**
+```python
+GOOGLE_API_KEY = "AIzaSyC..." # Never hardcode!
+```
+
+**DO:**
+```python
+from core.config import GOOGLE_API_KEY  # Loaded from .env
+```
+
+**Why**: Security. Use `.env` files (gitignored) for all credentials
+
+---
+
+### ❌ NEVER Run Synchronous I/O in Async Context
+**DON'T:**
+```python
+async def node_function(state):
+    result = requests.get(url)  # Blocking!
+```
+
+**DO:**
+```python
+async def node_function(state):
+    async with httpx.AsyncClient() as client:
+        result = await client.get(url)
+```
+
+**Why**: Blocks the event loop, kills performance
+
+---
+
+## Required Patterns
+
+> [!IMPORTANT]
+> Follow these patterns for consistency and maintainability
+
+### ✅ ALWAYS Use LLMManager Singleton
+```python
+from llms.llm_manager import LLMManager
+
+# Thread-safe, cached client
+llm = LLMManager().get_client(model="gemini-2.0-flash", temperature=0.7)
+response = await llm.ainvoke(messages)
+```
+
+---
+
+### ✅ ALWAYS Use Dependency Injection
+**For Graph Nodes:**
+```python
+def my_node(state: MainState, config: RunnableConfig, deps: AgentDependencies):
+    deps.telemetry.capture(...)  # Mock-friendly!
+    return state
+```
+
+**For Tests:**
+```python
+deps = AgentDependencies(
+    executor_service=MockExecutorService(),
+    telemetry_service=MockTelemetryService()
+)
+app = build_graph(deps=deps)
+```
+
+**Why**: Makes code testable without hitting real APIs
+
+---
+
+### ✅ ALWAYS Persist Data in Finally Blocks
+**Pattern from `main.py`:**
+```python
+try:
+    app = build_graph()
+    async for _ in app.astream(state_input, config):
+        pass
+    final_status = "success"
+except Exception as e:
+    final_status = "failed"
+finally:
+    await persist_run_data(run_id, ..., status=final_status)
+```
+
+**Why**: Ensures telemetry is saved even on crashes
+
+---
+
+### ✅ ALWAYS Use Alembic for Database Migrations
+```bash
+# Create migration (auto-detects schema changes)
+docker compose exec engine alembic -c /app/../db/alembic.ini revision --autogenerate -m "description"
+
+# Apply to database
+docker compose exec engine alembic -c /app/../db/alembic.ini upgrade head
+
+# Sync Prisma (backend)
+cd backend && npx prisma db pull && npx prisma generate
+```
+
+**Never**: Manually edit SQL or use Prisma migrations
+
+---
+
+### ✅ ALWAYS Use Node Registry for Expert Configuration
+**DON'T:**
+```python
+# Hardcoded config scattered across files
+if expert == "crp_researcher":
+    schema = ResearchDiscoverySchema
+    tools = [tavily_tool]
+```
+
+**DO:**
+```python
+from core.node_registry import get_node_config, get_node_tools
+
+config = get_node_config("crp_researcher")
+schema = config.output_schema
+tools = get_node_tools("crp_researcher")
+```
+
+**Why**: Centralized configuration in `core/node_registry.py`
+
+---
+
+## Code Generation Guidelines
+
+### Naming Conventions
+- **Experts**: Verb-like names (`crp_researcher`, `pdmp_nudger`, `rgp_generator`)
+- **State Fields**: Noun-like names (`crp_research_exe`, `context`, `psy_analysis`)
+- **Python**: `snake_case` for functions/variables, `PascalCase` for classes
+- **TypeScript**: `camelCase` for functions/variables, `PascalCase` for types/interfaces
+
+### When to Add Docstrings
+**ALWAYS** for:
+- Public functions/classes
+- Complex logic (non-obvious algorithms)
+- Entry points (`main.py`, `build_graph`)
+
+**OPTIONAL** for:
+- Private functions (`_helper_function`)
+- Self-evident code
+
+### Type Hints
+**Required** for:
+- All function signatures in Python
+- All exported functions in TypeScript
+
+**Example:**
+```python
+async def persist_run_data(
+    run_id: str,
+    thread_id: str,
+    status: str = "success"
+) -> bool:
+    """Persists run data to backend API."""
+    ...
+```
+
+### Error Handling
+**Pattern for Graph Nodes:**
+```python
+def my_node(state: MainState, config: RunnableConfig, deps: AgentDependencies):
+    try:
+        # Node logic
+        result = await some_operation()
+        return state
+    except Exception as e:
+        logger.error(f"Node failed: {e}")
+        raise  # Re-raise to trigger checkpoint save
+```
+
+**Why**: Errors propagate to `main.py` finally block for persistence
+
+---
+
+## Testing Standards
+
+### Unit Test Requirements
+- **File Naming**: `test_{module_name}.py` (e.g., `test_llm_manager.py`)
+- **Test Naming**: `test_{function}_{scenario}` (e.g., `test_build_graph_with_mock_deps`)
+- **Location**: Mirror source structure in `tests/` directory
+
+### Mock Patterns
+**Use AgentDependencies for Mocking:**
+```python
+class MockLLMFactory:
+    async def ainvoke(self, messages):
+        return AIMessage(content="Mock response")
+
+deps = AgentDependencies(llm_factory=MockLLMFactory())
+app = build_graph(deps=deps)
+```
+
+**Why**: Avoids hitting real LLM APIs during tests
+
+### Test Coverage
+- **Minimum**: 80% coverage for core modules (`core/`, `graph/`)
+- **Focus**: Edge cases, error handling, state transitions
+
+---
+
+## File Structure Conventions
+
+### Adding a New Expert
+1. Add to `core/node_registry.py`:
+```python
+"new_expert": NodeConfig(
+    expert_name="new_expert",
+    phase="crp",
+    required_fields=["input_text"],
+    output_schema=NewSchema,
+    aggregator_schema=NewAggregatorSchema,
+    output_field="new_expert_exe",
+    aggregator_field="new_expert_agg",
+    tools=[]
+)
+```
+
+2. Create prompt files:
+```
+engine/src/prompts/experts/new_expert/
+├── planner_instructions.md
+├── planner_few_shot.md
+├── aggregator_instructions.md
+└── aggregator_few_shot.md
+```
+
+3. Add to state schema (`graph/state.py`):
+```python
+class CrpState(BaseModel):
+    new_expert_exe: Optional[ExecutorOutputSchema] = None
+    new_expert_agg: Optional[NewAggregatorSchema] = None
+```
+
+---
+
+## Common Pitfalls
+
+### 1. Forgetting to Update State Schema
+**Symptom**: `AttributeError: 'CrpState' object has no attribute 'new_field'`
+
+**Fix**: Add field to state class in `graph/state.py`
+
+### 2. Breaking Prompt Cache
+**Symptom**: High latency, increased costs
+
+**Fix**: Ensure SystemMessages are static (see Forbidden Patterns above)
+
+### 3. Redis Checkpoints Growing Too Large
+**Symptom**: Slow checkpoint saves
+
+**Fix**: Reduce verbosity in state fields, use Redis TTL
+
+### 4. Database Schema Out of Sync
+**Symptom**: Prisma queries fail
+
+**Fix**: Run `prisma db pull && prisma generate` after Alembic migrations
+
+---
+
+## Quick Reference
+
+| Task | Command |
+|------|---------|
+| **Run Engine Tests** | `docker compose exec engine pytest tests/ -v` |
+| **Create Migration** | `docker compose exec engine alembic -c /app/../db/alembic.ini revision --autogenerate -m "message"` |
+| **Apply Migration** | `docker compose exec engine alembic -c /app/../db/alembic.ini upgrade head` |
+| **Sync Prisma** | `cd backend && npx prisma db pull && npx prisma generate` |
+| **View Logs** | `docker compose logs -f engine` |
+| **Attach Debugger** | VSCode: "Engine" launch config (port 5678) |
+| **Check Redis** | `http://localhost:8001` (RedisInsight) |
+
+---
+
+## Environment Variables
+
+### Required `.env` Files
+
+**`engine/.env`:**
+```bash
+GOOGLE_API_KEY=your_key_here
+OPENAI_API_KEY=your_key_here
+TAVILY_API_KEY=your_key_here
+DATABASE_URL=postgresql://user:pass@db:5432/drg
+REDIS_URL=redis://redis:6379
+```
+
+**`backend/.env`:**
+```bash
+DATABASE_URL=postgresql://user:pass@db:5432/drg
+PORT=5001
+```
+
+---
+
+## When to Ask for Help
+
+If you (as an AI agent) are unsure about:
+- Whether to create a new expert vs. modify existing
+- Database schema changes (Alembic migration needed?)
+- Performance optimizations
+- Security implications
+
+**Ask the human developer first** - don't guess!
+
+---
+
+## Additional Resources
+
+- **Root AGENTS.md**: Cross-service architecture overview
+- **engine/AGENTS.md**: Engine-specific patterns
+- **ARCHITECTURE.md**: Deep technical architecture (data flow, state management)
+- **engine/DATAFLOW.md**: State transitions and graph execution flow

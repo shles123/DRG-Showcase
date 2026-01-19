@@ -1,0 +1,9 @@
+{
+    "css.lint.unknownAtRules": "ignore",
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.expand": false,
+    "explorer.fileNesting.patterns": {
+        "package.json": "package-lock.json, tsconfig.json, next.config.js, tailwind.config.ts, postcss.config.js, next-env.d.ts, .gitignore, docker-compose.yml, Dockerfile, .dockerignore",
+        "layout.tsx": "page.tsx, globals.css, error.tsx, loading.tsx"
+    }
+}

@@ -1,23 +1,17 @@
 import asyncio
 import time
-import json
 
 from typing import Any, List
+from langfuse import propagate_attributes
 from core.assembly import build_node_messages
 from utils.logger import get_logger
-from utils.metrics import extract_token_metrics
-from tools.registry import get_tools
-from agents.research import ResearchAgent
-from tools.submission import create_submission_tool
-from llms.factory import create_llm
+from llms.llm_manager import LLMManager
 from graph.state import MainState
-from schemas.structures import ExpertOutputSchema
+from schemas.executor import ExecutorOutputSchema
+from agents.research_orchestrator import ResearchOrchestrator
+from langchain_core.runnables import RunnableConfig
 from core.node_registry import get_node_tools, get_output_schema, get_node_config
-from core.constants import (
-    FLASH_2_MODEL, 
-    DEFAULT_TEMPERATURE, 
-    EXECUTOR_MAX_TOOL_CALLS
-)
+from core.prompt_loader import load_skill
 from graph.dependencies import AgentDependencies
 
 logger = get_logger(__name__)
@@ -42,87 +36,40 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
             justification=selected_skill.justification
         )
         
-        # --- PATH A: RESEARCH (Tools + Schema) ---
+        # --- PATH A: RESEARCH (Two-step LLM + Parallel Tavily) ---
         if node_tools:
-            # Create the dynamic submission tool
-            final_report_tool = create_submission_tool(pydantic_class)
-            search_tools = get_tools(node_tools)
-            tools = [final_report_tool] + search_tools
+            skill_metadata = load_skill(state.cur_expert, selected_skill.skill_name)
+            skill_prompt = skill_metadata.get("subskill_prompt", "")
             
-            agent_llm = create_llm(model=FLASH_2_MODEL, temperature=DEFAULT_TEMPERATURE)
-            agent_builder = ResearchAgent(
-                agent_llm, 
-                tools,
-                telemetry_service=telemetry_service,
-                cur_expert=state.cur_expert,
-                subskill=selected_skill.skill_name,
-                step_order=state.step_order,
-                max_tool_calls=EXECUTOR_MAX_TOOL_CALLS
-            )
-            research_agent = agent_builder.compile()
-            
-            # Agent expects a list of messages
-            agent_input = {"messages": messages}
+            orchestrator = ResearchOrchestrator(telemetry_service=telemetry_service)
             
             start = time.perf_counter()
-            agent_result = await research_agent.ainvoke(agent_input)
+            response = await orchestrator.execute(
+                messages=messages,
+                output_schema=pydantic_class,
+                cur_expert=state.cur_expert,
+                step_order=state.step_order,
+                subskill=selected_skill.skill_name,
+                skill_prompt=skill_prompt
+            )
             duration = time.perf_counter() - start
             
-            last_msg = agent_result["messages"][-1]
-            
-            if last_msg.tool_calls and last_msg.tool_calls[0]["name"] == "Submit_Final_Report":
-                    tool_args = last_msg.tool_calls[0]["args"]
-                    response = pydantic_class(**tool_args)
-            else:
-                logger.warning("Agent did not call Submit_Final_Report. Attempting fallback parse.", extra={"content": last_msg.content})
-                # FALLBACK: Try to parse text as JSON
-                try:
-                    content = last_msg.content.strip()
-                    # Handle code blocks
-                    if content.startswith("```json"): 
-                        content = content[7:]
-                    if content.endswith("```"):
-                        content = content[:-3]
-                    
-                    content = content.strip()
-                    data = json.loads(content)
-                    
-                    # Validate against schema
-                    response = pydantic_class(**data)
-                    logger.info("Successfully parsed raw JSON fallback.")
-                except Exception as e:
-                    logger.error("Fallback parsing failed", extra={"error": str(e)})
-                    raise ValueError(f"Agent failed to call Submit_Final_Report and fallback JSON parse failed: {str(e)}")
-
-            # Metrics
-            metrics = extract_token_metrics(last_msg)
-            finish_reason = last_msg.response_metadata.get("finish_reason")
-            fingerprint = last_msg.response_metadata.get("system_fingerprint")
-
+            logger.info(f"Research orchestrator complete in {duration:.2f}s")
 
         # --- PATH B: STANDARD (Structured Output) ---
         else:
-            llm = create_llm(model=FLASH_2_MODEL, temperature=DEFAULT_TEMPERATURE)
-            structured_llm = llm.with_structured_output(pydantic_class, include_raw=True)
-            
-            # Pass messages list (already built)
-
             start = time.perf_counter()
-            result = await structured_llm.ainvoke(messages)
+            response, metadata = await LLMManager().generate_with_schema_async(
+                messages=messages,
+                pydantic_class=pydantic_class,
+                model=None, 
+            )
             duration = time.perf_counter() - start
-            
-            response = result["parsed"]
-            raw_message = result["raw"]
-            
-            # Log Standard
-            metrics = extract_token_metrics(raw_message)
-            finish_reason = raw_message.response_metadata.get("finish_reason")
-            fingerprint = raw_message.response_metadata.get("system_fingerprint")
 
             telemetry_service.capture(
-                model_name=FLASH_2_MODEL,
+                model_name=metadata.get("model", "unknown"),
                 duration=duration,
-                output_data=raw_message,
+                output_data=response.model_dump(),
                 messages=messages,
                 
                 # additional kwargs
@@ -130,10 +77,8 @@ async def process_single_subskill(state: MainState, selected_skill: Any, order: 
                 cur_expert=state.cur_expert,
                 step_order=state.step_order,
                 subskill=selected_skill.skill_name,
-                metrics=metrics,
-                finish_reason=finish_reason,
-                fingerprint=fingerprint,
-
+                metrics=metadata.get("usage_metadata", {}),
+                cached=metadata.get("cached", False),
             )
 
         logger.debug("Skill execution complete", extra={"skill_name": selected_skill.skill_name})
@@ -168,22 +113,36 @@ class RealExecutorService:
             process_single_subskill(state, selected_skill, i + 1, telemetry_service)
             for i, selected_skill in enumerate(subskills)
         ]
-        results = await asyncio.gather(*tasks)
-            
-        return results
+        results = await asyncio.gather(*tasks, return_exceptions=True)
 
-from langchain_core.runnables import RunnableConfig
+        # Filter out exceptions and log them, return only successful results
+        successful_results = []
+        for i, result in enumerate(results):
+            if isinstance(result, Exception):
+                logger.error(f"Subskill {i + 1} failed: {result}")
+            else:
+                successful_results.append(result)
+
+        return successful_results
 
 async def execute_skills_node(state: MainState, config: RunnableConfig, deps: AgentDependencies) -> MainState:
     logger.info(
         "Executor started task",
         extra={"expert": state.cur_expert, "phase": state.cur_phase},
     )
-    
-    try:
+
+    # Use propagate_attributes to add metadata to all auto-instrumented Gemini calls
+    with propagate_attributes(
+        tags=[f"executor:{state.cur_expert}", state.cur_phase],
+        metadata={
+            "expert": state.cur_expert,
+            "phase": state.cur_phase,
+            "num_subskills": str(len(state.selected_subskills) if state.selected_subskills else 0),
+        }
+    ):
         # Use Injected Service (Pure DI)
         state.step_order += 1
-        
+
         results = await deps.executor_service.process_subskills(state, state.selected_subskills, deps.telemetry)
 
         logger.info(
@@ -191,16 +150,13 @@ async def execute_skills_node(state: MainState, config: RunnableConfig, deps: Ag
             extra={"expert": state.cur_expert, "num_outputs": len(results)},
         )
 
-        output = ExpertOutputSchema(subskill_outputs=results)
+        output = ExecutorOutputSchema(subskill_outputs=results)
         stage = state.cur_phase
         substate = getattr(state, stage)
-        
+
         # DECOUPLED: Get the correct output field name from registry
         field_name = get_node_config(state.cur_expert).output_field
         setattr(substate, field_name, output)
-
-    except Exception as e:
-        raise
 
     logger.info(
         "Executor finished task",

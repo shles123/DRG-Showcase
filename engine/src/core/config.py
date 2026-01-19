@@ -23,3 +23,17 @@ LANGFUSE_SECRET_KEY = _require_env_var('LANGFUSE_SECRET_KEY')
 LANGFUSE_BASE_URL = _require_env_var('LANGFUSE_BASE_URL')
 REDIS_URL = _require_env_var('REDIS_URL')
 DATABASE_URL = _require_env_var('DATABASE_URL')
+BACKEND_API_URL = _require_env_var('BACKEND_API_URL')
+
+# LLM Provider Selection (gemini, openai)
+LLM_PROVIDER = os.getenv('LLM_PROVIDER', 'gemini')
+
+# CORS Configuration (comma-separated list of allowed origins, defaults to * for development)
+CORS_ORIGINS = os.getenv('CORS_ORIGINS', '*').split(',')
+
+# Redis connection pool size
+REDIS_MAX_CONNECTIONS = int(os.getenv('REDIS_MAX_CONNECTIONS', '20'))
+
+# Server configuration
+SERVER_HOST = os.getenv('SERVER_HOST', '0.0.0.0')
+SERVER_PORT = int(os.getenv('SERVER_PORT', '8000'))

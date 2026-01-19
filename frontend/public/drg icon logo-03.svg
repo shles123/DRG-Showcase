@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.49 128.11">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+        stroke: #fff;
+        stroke-miterlimit: 10;
+        stroke-width: 5px;
+      }
+    </style>
+  </defs>
+  <circle class="cls-1" cx="53.1" cy="79.49" r="25.31"/>
+  <circle class="cls-1" cx="88" cy="79.49" r="25.31"/>
+  <circle class="cls-1" cx="70.7" cy="49.04" r="25.31"/>
+</svg>
