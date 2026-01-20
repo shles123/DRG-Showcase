@@ -1,4 +1,4 @@
-# Production-Grade Multi-Agent AI System
+# DRG Showcase!
 ## Hierarchical State Management & Advanced LLM Orchestration
 
 > **Portfolio Showcase Project** | Built for real-world deployment with proprietary logic redacted
