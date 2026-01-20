@@ -1,5 +1,13 @@
-### Aggregator Task 
-Integrate all ctx_synthesis subskill outputs into one cohesive narrative by consolidating their interpretations, reconciling differences, and unifying their perspectives.
+# Generic Analysis Instructions
 
-### Aggregator Output 
-Set aggregate_summary to a plain-text block of 4–6 sentences.
+## Objective
+Perform systematic analysis to identify key patterns and insights from the accumulated state.
+
+## Methodology
+1. Review all available information in the current state
+2. Identify relevant analytical dimensions
+3. Apply appropriate analytical frameworks
+4. Synthesize findings into actionable insights
+
+## Output Format
+Provide structured analysis with clear evidence grounding and logical coherence.

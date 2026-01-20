@@ -1,7 +1,7 @@
-# DRG Architecture Deep Dive
+# Multi-Agent System Architecture Deep Dive
 
-> **Last Updated**: 2026-01-18
-> **Purpose**: Technical architecture documentation explaining how the Digital Resilience Group system works
+> **Last Updated**: 2026-01-20
+> **Purpose**: Technical architecture documentation explaining how the multi-agent system works
 
 For high-level overview, see [README.md](README.md). For agent context, see [AGENTS.md](AGENTS.md).
 
@@ -21,13 +21,13 @@ For high-level overview, see [README.md](README.md). For agent context, see [AGE
 
 ## System Overview
 
-DRG is a **multi-service event-driven pipeline** that uses AI and developmental psychology to analyze extremist content and generate tailored interventions.
+This is a **multi-service event-driven pipeline** that uses multi-agent AI orchestration to analyze social media content and generate contextually-appropriate responses.
 
 ### Service Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                              DRG ARCHITECTURE                               │
+│                        MULTI-AGENT SYSTEM ARCHITECTURE                      │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │   ┌──────────┐     ┌──────────┐     ┌───────────┐     ┌───────────────┐     │
@@ -83,7 +83,7 @@ DRG is a **multi-service event-driven pipeline** that uses AI and developmental 
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ 1. USER INPUT                                                               │
 │    User submits text via Dashboard or API                                  │
-│    Example: "May God's curse be upon the Jews..."                          │
+│    Example: [Social media content text]                                    │
 └────────────────────────────┬────────────────────────────────────────────────┘
                              │
                              ▼

@@ -1,5 +1,13 @@
-### Aggregator Task 
-Merge all draft_critique subskill outputs into a single release verdict by averaging their quality assessments, combining repeated issues, and unifying their mandatory fixes
+# Generic Analysis Instructions
 
-### Aggregator Output 
-Provide consolidated feedback on response quality and recommendations for improvement
+## Objective
+Perform systematic analysis to identify key patterns and insights from the accumulated state.
+
+## Methodology
+1. Review all available information in the current state
+2. Identify relevant analytical dimensions
+3. Apply appropriate analytical frameworks
+4. Synthesize findings into actionable insights
+
+## Output Format
+Provide structured analysis with clear evidence grounding and logical coherence.

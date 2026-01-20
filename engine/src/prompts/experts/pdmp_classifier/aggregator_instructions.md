@@ -1,5 +1,13 @@
-### Aggregator Task 
-Combine all pdmp_classifier subskill outputs into one definitive stage profile by identifying consensus signals, merging supporting evidence, and reconciling disagreements strictly based on the subskills’ analyses
+# Generic Analysis Instructions
 
-### Aggregator Output 
-Set aggregate_summary to structured plain text keeping word count under 300. Do not return JSON or bullets.
+## Objective
+Perform systematic analysis to identify key patterns and insights from the accumulated state.
+
+## Methodology
+1. Review all available information in the current state
+2. Identify relevant analytical dimensions
+3. Apply appropriate analytical frameworks
+4. Synthesize findings into actionable insights
+
+## Output Format
+Provide structured analysis with clear evidence grounding and logical coherence.

@@ -47,11 +47,12 @@ export function Navbar() {
 
     const userImage = (() => {
         const email = session?.user?.email?.toLowerCase() || ""
-        if (email.includes("noah")) return "/images/noah_schlesinger.jpg"
-        if (email.includes("goni")) return "/images/goni_rosenman.jpg"
-        if (email.includes("jack")) return "/images/jack_kessel.jpg"
-        if (email.includes("rami")) return "/images/rami_alsaman.jpg"
-        return "/images/jack_kessel.jpg" // Fallback
+        // Map emails to generic user avatars
+        if (email.includes("user1")) return "/images/placeholder_1.jpg"
+        if (email.includes("user2")) return "/images/placeholder_2.jpg"
+        if (email.includes("user3")) return "/images/placeholder_3.jpg"
+        if (email.includes("user4")) return "/images/placeholder_4.jpg"
+        return "/images/default_avatar.jpg" // Fallback
     })()
 
     return (

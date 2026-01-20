@@ -40,7 +40,7 @@ class NodeConfig(BaseModel):
 # NOTE: Central configuration for all canonical nodes
 NODE_CONFIGS: Dict[str, NodeConfig] = {
 
-    # --- CRP Stage (Contextual Research & Synthesis) ---
+    # --- CRP Stage (Contextual Retrieval Phase) ---
     "crp_researcher": NodeConfig(
         expert_name="crp_researcher",
         phase="crp",
@@ -49,7 +49,7 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
         aggregator_schema=CrpResearchAggregatorSchema,
         output_field="crp_research_exe",
         aggregator_field="crp_research_agg",
-        description="Dynamic research assistant that identifies references and worldviews",
+        description="Performs investigative research to gather contextual information",
         tools=["tavily_tool"]
     ),
     "crp_synthesizer": NodeConfig(
@@ -60,7 +60,7 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
         aggregator_schema=CrpSynthesisAggregatorSchema,
         output_field="crp_synthesis_exe",
         aggregator_field="crp_synthesis_agg",
-        description="Synthesizes research findings into coherent context"
+        description="Synthesizes research findings into coherent contextual analysis"
     ),
     "crp_critiquer": NodeConfig(
         expert_name="crp_critiquer",
@@ -70,10 +70,10 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
         aggregator_schema=CrpCritiqueAggregatorSchema,
         output_field="crp_critique_exe",
         aggregator_field="crp_critique_agg",
-        description="Critiques synthesized context for quality and completeness"
+        description="Validates synthesized context for completeness and quality"
     ),
-    
-    # --- PDMP Stage (Psychological Development Mapping) ---
+
+    # --- PDMP Stage (Psychological Development Mapping Phase) ---
     "pdmp_classifier": NodeConfig(
         expert_name="pdmp_classifier",
         phase="pdmp",
@@ -82,7 +82,7 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
         aggregator_schema=PdmpClassifierAggregatorSchema,
         output_field="pdmp_classifier_exe",
         aggregator_field="pdmp_classifier_agg",
-        description="Classifies psychological developmental stage using STAGES model"
+        description="Performs analytical classification of content characteristics"
     ),
     "pdmp_nudger": NodeConfig(
         expert_name="pdmp_nudger",
@@ -92,7 +92,7 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
         aggregator_schema=PdmpNudgeAggregatorSchema,
         output_field="pdmp_nudge_exe",
         aggregator_field="pdmp_nudge_agg",
-        description="Generates stage-appropriate psychological nudge strategies"
+        description="Formulates appropriate response strategy based on classification"
     ),
     "pdmp_critiquer": NodeConfig(
         expert_name="pdmp_critiquer",
@@ -102,9 +102,9 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
         aggregator_schema=PdmpCritiqueAggregatorSchema,
         output_field="pdmp_critique_exe",
         aggregator_field="pdmp_critique_agg",
-        description="Critiques nudge strategies for effectiveness and appropriateness"
+        description="Validates classification and strategy for coherence"
     ),
-    
+
     # --- RGP Stage (Response Generation Phase) ---
     "rgp_generator": NodeConfig(
         expert_name="rgp_generator",
@@ -114,7 +114,7 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
         aggregator_schema=RgpGeneratorAggregatorSchema,
         output_field="rgp_drafts_exe",
         aggregator_field="rgp_drafts_agg",
-        description="Crafts organic, spontaneous social media response drafts"
+        description="Generates multiple response drafts using appropriate strategies"
     ),
     "rgp_finalizer": NodeConfig(
         expert_name="rgp_finalizer",
@@ -124,17 +124,17 @@ NODE_CONFIGS: Dict[str, NodeConfig] = {
         aggregator_schema=RgpFinalizerAggregatorSchema,
         output_field="rgp_finalized_exe",
         aggregator_field="rgp_finalized_agg",
-        description="Polishes and finalizes selected draft responses"
+        description="Selects and polishes the most effective response draft"
     ),
     "rgp_critiquer": NodeConfig(
         expert_name="rgp_critiquer",
-        phase="rgp", 
+        phase="rgp",
         required_fields=["rgp_drafts_agg", "rgp_finalized_agg", "rgp_critique_agg"],
         output_schema=CritiqueResponseSchema,
         aggregator_schema=RgpCritiqueAggregatorSchema,
         output_field="rgp_critique_exe",
         aggregator_field="rgp_critique_agg",
-        description="Critiques finalized drafts for quality and alignment"
+        description="Performs final quality validation of the response"
     ),
 }
 

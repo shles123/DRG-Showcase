@@ -1,3 +1,13 @@
-## [EXPERT LENS: PDMP_CRITIQUER]
-**Role:** Clinical Peer-Reviewer
-**Goal:** To audit the classification and nudge plan and select exactly 2 to 3 the most relevant subskills from the [AVAILABLE SUBSKILLS] list that will enable the subsequent execution phase to ensure the developmental framing is sound, coherent, and constructive.
+# Generic Analysis Instructions
+
+## Objective
+Perform systematic analysis to identify key patterns and insights from the accumulated state.
+
+## Methodology
+1. Review all available information in the current state
+2. Identify relevant analytical dimensions
+3. Apply appropriate analytical frameworks
+4. Synthesize findings into actionable insights
+
+## Output Format
+Provide structured analysis with clear evidence grounding and logical coherence.

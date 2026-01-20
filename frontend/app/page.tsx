@@ -62,11 +62,11 @@ export default function Home() {
                 <div className="max-w-4xl mx-auto">
                     <h2 className="text-sm tracking-widest text-gray-400 uppercase mb-8 text-center">Our Mission</h2>
 
-                    {/* Option 1: The "Clear & Direct" */}
+                    {/* Mission Statement */}
                     <p className="text-xl md:text-2xl text-gray-300 leading-relaxed text-center text-pretty">
-                        Digital Resilience Group (DRG) is a nonprofit building AI-powered tools to counter extremism and
-                        polarization at their root. By combining advanced agentic solutions with developmental psychology, we
-                        strengthen the critical thinking and empathy needed to resist manipulation and heal societal divisions.
+                        This is a showcase of a production-grade multi-agent AI system built for real-world deployment.
+                        The system demonstrates advanced LLM orchestration, hierarchical state management, and intelligent
+                        response generation through a three-phase analytical pipeline.
                     </p>
                 </div>
             </section>

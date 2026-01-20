@@ -1,0 +1,112 @@
+services:
+  # --- Frontend (Next.js) ---
+  frontend:
+    build: ./frontend
+    image: multi-agent-frontend:latest
+    container_name: multi-agent-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - WATCHPACK_POLLING=true
+      - CHOKIDAR_USEPOLLING=true
+    command: npx next dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # --- Backend ---
+  backend:
+    build: ./backend
+    ports:
+      - "5001:5001"
+      - "9229:9229"  # Debug port
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-app_db}
+    command: npx ts-node-dev --inspect=0.0.0.0:9229 --respawn src/index.ts
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # --- Dashboard ---
+  dashboard:
+    build: ./dashboard
+    image: multi-agent-dashboard:latest
+    container_name: multi-agent-dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./dashboard:/app
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-app_db}
+    depends_on:
+      - postgres
+
+  # --- Engine ---
+  engine:
+    build: ./engine
+    image: multi-agent-engine:latest
+    volumes:
+      - ./engine:/app
+    command: python -m uvicorn server:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+      - "5678:5678"  # Debug port
+    environment:
+      - POSTGRES_HOST=postgres
+      - REDIS_HOST=redis
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-app_db}
+      - REDIS_URL=redis://redis:6379/0
+      - BACKEND_API_URL=http://backend:5001
+      - PYTHONPATH=/app/src
+    env_file:
+      - ./engine/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # --- Data Stores ---
+  redis:
+    image: redis/redis-stack:latest
+    ports:
+      - "6379:6379"  # Redis
+      - "8001:8001"  # RedisInsight UI
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changeme}
+      - POSTGRES_DB=${POSTGRES_DB:-app_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-app_db}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  redis_data:
+  postgres_data:

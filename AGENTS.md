@@ -4,7 +4,7 @@
 
 ## Project Overview
 
-**Digital Resilience Group (DRG)** is a nonprofit platform that uses AI and developmental psychology to combat extremism and polarization. The system analyzes social media posts to identify psychological vulnerabilities and generates tailored, stage-appropriate interventions.
+This is a **multi-agent AI system** that analyzes social media content through multiple analytical lenses and generates contextually-appropriate responses. The system uses a three-phase approach: Contextual Retrieval, Psychological Development Mapping, and Response Generation.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -47,13 +47,13 @@
 
 #### Three Processing Phases
 ```
-CRP (Contextual Research & Synthesis)
+CRP (Contextual Retrieval Phase)
   └── crp_researcher → crp_synthesizer → crp_critiquer
 
-PDMP (Psychological Development Mapping)  
+PDMP (Psychological Development Mapping Phase)
   └── pdmp_classifier → pdmp_nudger → pdmp_critiquer
 
-RGP (Response Generation & Polish)
+RGP (Response Generation Phase)
   └── rgp_generator → rgp_finalizer → rgp_critiquer
 ```
 

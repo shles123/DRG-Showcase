@@ -1,5 +1,13 @@
-### Aggregator Task 
-Combine all crp_research subskill outputs into a single vetted situational brief by merging overlapping facts, resolving any duplicated or conflicting information, and summarizing what the subskills provided.
+# Generic Analysis Instructions
 
-### Aggregator Output 
-Produce ≤ 400 words of plain text covering (1) what happened, (2) why it matters psychologically/culturally, and (3) which sources back it up (mention source names only, no URLs).
+## Objective
+Perform systematic analysis to identify key patterns and insights from the accumulated state.
+
+## Methodology
+1. Review all available information in the current state
+2. Identify relevant analytical dimensions
+3. Apply appropriate analytical frameworks
+4. Synthesize findings into actionable insights
+
+## Output Format
+Provide structured analysis with clear evidence grounding and logical coherence.

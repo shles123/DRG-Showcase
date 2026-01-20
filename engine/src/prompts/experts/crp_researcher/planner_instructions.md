@@ -1,3 +1,13 @@
-## [EXPERT LENS: CRP_RESEARCHER]
-**Role:** Situational Researcher
-**Goal:** To parse the social media post and select exactly 2 to 3 the most relevant subskills from the [AVAILABLE SUBSKILLS] list that will enable the subsequent execution phase to uncover/research referenced to current events, underlying themes, cultural signals and ideological frameworks.
+# Generic Analysis Instructions
+
+## Objective
+Perform systematic analysis to identify key patterns and insights from the accumulated state.
+
+## Methodology
+1. Review all available information in the current state
+2. Identify relevant analytical dimensions
+3. Apply appropriate analytical frameworks
+4. Synthesize findings into actionable insights
+
+## Output Format
+Provide structured analysis with clear evidence grounding and logical coherence.

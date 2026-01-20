@@ -5,24 +5,24 @@ import { Card, CardContent } from "./ui/card"
 
 const teamMembers = [
     {
-        name: "Jack Kessel",
+        name: "Team Member 1",
         role: "Director of Operations",
-        image: "/images/jack_kessel.jpg",
+        image: "/images/placeholder_1.jpg",
     },
     {
-        name: "Goni Rosenman",
+        name: "Team Member 2",
         role: "Technical Director",
-        image: "/images/goni_rosenman.jpg",
+        image: "/images/placeholder_2.jpg",
     },
     {
-        name: "Noah Schlesinger",
+        name: "Team Member 3",
         role: "Lead Engineer",
-        image: "/images/noah_schlesinger.jpg",
+        image: "/images/placeholder_3.jpg",
     },
     {
-        name: "Rami Alsaman",
-        role: "Principle of Consciousness",
-        image: "/images/rami_alsaman.jpg",
+        name: "Team Member 4",
+        role: "Strategic Advisor",
+        image: "/images/placeholder_4.jpg",
     },
 ]
 
